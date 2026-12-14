@@ -2,7 +2,8 @@
 
 ## Security claim
 
-The six requested endpoints use `leanSphincs.Model.StronglyUnforgeable`
+The 18 [wire security theorems](Graft/WireTargets.lean) use
+`leanSphincs.Model.StronglyUnforgeable`
 from the upstream [SUF-CMA model](Upstream/Model/SufCma.lean). The game
 samples independent seeds for one fixed profile. It gives the adversary
 all public keys, coins, adaptive signing requests, and forward and inverse
@@ -17,25 +18,46 @@ conditions are part of the event. The game counts repeated requests and
 failed attempts to sign. The quota of 32,610,000 requests applies only to
 the user named in the forgery. There is no key corruption oracle.
 
-| Users | Bits | Work charged to q |
-|---|---:|---|
-| 1 | 143 | Direct permutation queries and final verification calls |
-| Every number from 1 through 2^40 | 130 | Direct permutation queries, every signing request for every user, and final verification calls |
+Each of Verify, Short and Steady has the following bounds. The comparison
+column uses the Automated profile of
+[leanSPHINCS](Upstream/Statements/Security.lean) with the same quota and
+counting mode.
 
-These are the Automated single-user endpoint and the last Automated
-sign-mode endpoint in [upstream security](Upstream/Statements/Security.lean).
-The intermediate 139-, 136- and 133-bit tiers, the separate all-calls
-counting mode, mixed profiles, seed recovery and a signing-time tail bound
-lie outside these six claims. A classical random permutation theorem
-does not establish a quantum bound or security of the fixed real-world
-Keccak-f implementation.
+| Users | GRAFT bits | Upstream bits | Work charged to q |
+|---|---:|---:|---|
+| 1 | 143 | 143 | Direct permutation queries and final verification calls |
+| 1 through 2^10 | 143 | 139 | Direct queries, every signing request across all users and final verification calls |
+| 1 through 2^20 | 140 | 136 | Same signing-request mode |
+| 1 through 2^30 | 135 | 133 | Same signing-request mode |
+| 1 through 2^40 | 130 | 130 | Same signing-request mode |
+| 1 through 2^k | 143 − k | 143 − k | All permutation calls, including key generation, signing and final verification |
+
+The last row is quantified over every natural k. Subtraction saturates
+at zero, so this bound is vacuous when k ≥ 143. A signing request counts
+as one in the signing-request mode regardless of the number of hashes
+needed to answer it. In the all-calls mode, every permutation call used
+to answer a request is charged separately.
+
+[Correctness](Graft/Correctness.lean) uses the upstream
+[correctness game](Upstream/Model/Correctness.lean), with failure at most
+`q² / 2^436` on each profile. The adversary chooses the 32-byte seed and
+the 36-byte message after its oracle queries. The bound includes signer
+failure and rejection of an honest response.
+
+This comparison covers the upstream Automated strong unforgeability and
+correctness statements. Separate [seed recovery](Upstream/Statements/SeedRecovery.lean)
+and [honest-party cost](Upstream/Statements/Costs.lean) statements in
+the upstream repository have no corresponding public claim here. Mixed
+profiles, quantum adversaries and security of the fixed real-world
+Keccak-f implementation are outside this model.
 
 ## GP3 identity
 
-I checked the formal definitions against the GP3 parameter generator,
-the independent reference and the Ethereum prototype. The reference
-inputs are preserved in `../reference/sets.py`, `../reference/reference.py`,
-`../reference/ethereum/params.inc` and `../reference/ethereum/gs.hpp` with the wide configuration. This comparison is
+The formal definitions were checked against the original parameter
+generator, independent reference and Ethereum prototype. This checkout
+includes the [selected profiles](../reference/sets.py), [reference
+decoder](../reference/check.py) and [wide implementation](../reference/ethereum).
+This comparison is
 source review and arithmetic cross-checking. It does not certify the
 C++, Rust, EVM, assembler, compiler, timing or cache implementation.
 
@@ -81,8 +103,8 @@ used by the reduction. The work in the game counts real oracle calls.
   set, followed by mixed-radix reduction with the graph index first, then
   initial owner, then repeated slot and lexicographic word index. WOTS
   uses complete copies of the unrestricted mixed-radix space and a sum
-  test. I recomputed both 32-byte cutoffs from the formal parameters and
-  found byte-for-byte matches to `params.inc` for all three profiles.
+  test. Recomputing both 32-byte cutoffs from the formal parameters
+  gave byte-for-byte matches to `params.inc` for all three profiles.
 - [Search](Graft/Search.lean), [signing](Graft/Sign.lean) and
   [verification](Graft/Verify.lean) use the first passing counter of each
   search in the range 0 through `2^32 - 1`. A fixed seed, message and
@@ -92,9 +114,12 @@ used by the reduction. The work in the game counts real oracle calls.
   charges these calls conservatively in the permutation transfer. Its
   key-generation and signing costs describe this mathematical evaluation
   strategy. The prototype computes only selected portions and caches the
-  upper tree.
+  upper tree. It can evaluate two counter values together. The formal
+  all-calls theorem refers to calls made by the Lean scheme. Applying
+  the same all-calls claim to a faster implementation would require a
+  separate argument about its call counts.
 
-## Proof boundaries
+## Proof chain
 
 [Hashing](Graft/Hashing.lean) and [Transfer](Graft/Transfer.lean) use the
 upstream Keccak-256 and SHAKE256 sponge definitions with the same underlying
@@ -103,26 +128,72 @@ loss `Q² / 2^509`, including key generation and honest signing. Its random
 oracle premise is proved in [RomSecurity](Graft/RomSecurity.lean), with
 arbitrary byte-string oracle queries and an adaptive randomized adversary.
 
-[Targets](Graft/Targets.lean) states the intermediate reductions. The
-coverage premises have been discharged in [CoverageProof](Graft/CoverageProof.lean).
-[LocalProof](Graft/LocalProof.lean) certifies local moment tables through
-eight visits. [LevelSound](Graft/LevelSound.lean) proves the layered
-integer evaluator conservative. The level runs recompute every required
-numerator by kernel reduction. [LevelBudget](Graft/LevelBudget.lean)
-and [LevelChecked](Graft/LevelChecked.lean) connect these results to
-the probability bounds. [ConcreteSecurity](Graft/ConcreteSecurity.lean)
-has the six final results for the typed scheme.
+[Targets](Graft/Targets.lean) gives conditional reductions.
+[CoverageProof](Graft/CoverageProof.lean) closes their coverage premises.
+[LocalProof](Graft/LocalProof.lean) verifies the local moment tables for
+up to eight visits. [TestedInputs](Graft/TestedInputs.lean) connects them
+to the checked transition and square-root bounds. [LevelSound](Graft/LevelSound.lean)
+bounds the conditional means and squared means. The per-profile level
+runs prove the numerator equalities used in [LevelBudget](Graft/LevelBudget.lean)
+and [LevelChecked](Graft/LevelChecked.lean). The level sums charge the
+remaining occupancy tail. The maximum over users uses a second moment
+on the low-occupancy part and a first moment on the rest.
 
-[Sign](Graft/Sign.lean) proves correctness of every returned signature.
-[CorrectTyped](Graft/CorrectTyped.lean) bounds failure including exhaustion
-for an adaptively chosen seed and message. These statements use typed
-inputs and outputs. The implementation comparison is a source review.
+[ConcreteSecurity](Graft/ConcreteSecurity.lean) combines these results
+for one user and for up to 2^40 users with no remaining coverage
+hypotheses. [TierBound](Graft/TierBound.lean) uses the same checked
+moments with separate population limits and positive Young parameters.
+[TierRate](Graft/TierRate.lean) bounds the WOTS rate before accounting
+for shared prefixes by `63 / 2^150`. For the intermediate tiers its
+combined setup, structural, WOTS, guessing and permutation-transfer
+bound is `6 / 2^146` per charged unit for q up to the inverse target
+rate. Larger q use the probability bound of one.
+[SignMode](Graft/SignMode.lean) discharges each of the nine intermediate
+population bounds. [AllCalls](Graft/AllCalls.lean) converts the one-user
+result into the upstream auxiliary one-key game and applies the upstream
+guessing reduction for the all-calls mode.
+
+[Sign](Graft/Sign.lean) proves honest verification for every returned
+signature and every oracle table. [CorrectSwap](Graft/CorrectSwap.lean)
+bounds the probability of missing every accepted output at distinct
+counter inputs by counting a swap of two permutation images.
+[CorrectKeccak](Graft/CorrectKeccak.lean) connects this to the one-block
+Keccak inputs and the 256-bit output projection. [CorrectNumbers](Graft/CorrectNumbers.lean)
+checks that each decoder accepts at least 2⁻¹⁷ of the possible digests.
+[CorrectContexts](Graft/CorrectContexts.lean) uses a union bound over at
+most 2^800 contexts for each search. A single good permutation works for
+every seed and message. [CorrectTyped](Graft/CorrectTyped.lean) proves
+the full failure bound, including exhaustion of either search.
+
+[WireFields](Graft/WireFields.lean) proves that each parser accepts
+exactly the canonical output of its encoder. [WireCodec](Graft/WireCodec.lean)
+defines the 17-byte prefix followed by a 19-byte left-aligned root in
+the public key. The signature consists of a 24-byte salt, two 4-byte
+big-endian counters and one densely packed bit stream. The opening
+labels occur by increasing layer and digit, then owner siblings,
+bottom siblings, WOTS chain labels and top siblings. Only the final
+byte of the stream is padded, with zero low bits. Verify and Steady
+have 162 labels and four unused bits. Short has 133 labels and six
+unused bits. The parser rejects incorrect lengths, trailing bytes and
+nonzero padding.
+
+[WireScheme](Graft/WireScheme.lean) exposes a 32-byte seed and a fixed
+36-byte message. Key and signature inputs to verification are arbitrary
+byte lists. The formal verifier rejects malformed lengths or padding
+before hashing. The prototype can evaluate the message challenge before
+checking payload padding. These inputs cannot win either game.
+[WireRun](Graft/WireRun.lean) proves that adaptive signing requests
+preserve the transcript and every query count under translation.
+[WireSecurity](Graft/WireSecurity.lean) proves that a winning byte-level
+run gives a typed win with those same counts. [WireTargets](Graft/WireTargets.lean)
+instantiates the resulting security statements and [Correctness](Graft/Correctness.lean)
+gives the three wire correctness statements and the exact encoded sizes.
 
 ## Source provenance and packaging
 
 The vendored source is from
 [ethereum/lean-sphincs at a6d1db6](https://github.com/ethereum/lean-sphincs/tree/a6d1db60a25539857124079b45ddc0c08d9fca65/formal).
-I compared all 540 vendored Lean files against the pinned checkout.
+The source comparison covered all 540 vendored Lean files.
 `Model` (6), `Scheme` (3), `Proof` (526) and `Statements` (5) match byte
 for byte. Both [MIT](Upstream/LICENSE-MIT) and
 [Apache-2.0](Upstream/LICENSE-APACHE) notices match as well. Retain those
@@ -162,11 +233,15 @@ mkdir -p logs
 python3 scripts/local_tables.py
 python3 scripts/levels.py
 python3 scripts/level_constants.py
+python3 scripts/level_runs.py
 ```
 
-The optional `--cross-check` flag reads the sibling reference implementation. Python produces candidate data only. The local proofs
-and level budget inequalities are checked by Lean. The audit modules
-reported only `propext`, `Classical.choice` and `Quot.sound` among their
-dependencies, with the concrete numerical budget theorems requiring only
-`propext`. Upstream's separate global checks, test vectors and certificate
-regeneration tools are not part of this vendored subset.
+The optional `--cross-check` flag to the first script uses the sibling
+[reference directory](../reference). A clean temporary regeneration using the four
+scripts above reproduced all six generated Lean modules byte for byte.
+Python produces candidate data only. Lean checks the local proofs and
+level budget inequalities. A direct `#print axioms`
+inspection of all 18 wire security theorems, three correctness theorems
+and three size theorems returned only `propext`, `Classical.choice` and
+`Quot.sound`. Upstream's separate global checks, test vectors and
+certificate regeneration tools are outside this vendored subset.

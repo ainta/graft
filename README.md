@@ -27,8 +27,8 @@ The comparison labels identify the use case and signing quota. The GRAFT profile
 * [Parameters](website/downloads/parameters.csv) lists the nine primary profiles. [All measurements](measurements/benchmark-data.csv) include the comparators and alternative configurations.
 * [Reference](reference) contains C++ implementations, independent Python verification, test vectors and the integer probability calculation.
 * [Paired measurements](measurements/paired) contains all three rotated runs against SLH-DSA-SHAKE-128s and 128f on an Apple M4. Signing and key generation used ten workers. Verification ran on one core.
-* [Lean proofs](lean) establish strong unforgeability and correctness for the three typed GP3 schemes. [Audit.lean](lean/Audit.lean) lists the nine endpoints.
-* [Earlier papers](paper/archive) preserves the Prefix Guards manuscripts. They describe an earlier construction. Current parameters live in the reference code and website.
+* [Lean proofs](lean) establish strong unforgeability and correctness for all three GRAFT-ETH profiles with canonical byte encodings. [Audit.lean](lean/Audit.lean) checks the axioms of 18 security, three correctness and three size theorems. The two other families have numerical analyses only.
+* [Earlier papers](paper/archive) preserve the Prefix Guards manuscripts. They describe an earlier construction. Current parameters live in the reference code and website.
 
 ```sh
 python3 -m venv .venv
@@ -41,4 +41,3 @@ python3 audit.py
 ```
 
 See [reference/README.md](reference/README.md) for compiler flags and native benchmark commands. All included key and message fixtures use deterministic public test inputs. Keep this implementation out of production.
-
