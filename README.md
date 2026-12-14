@@ -27,6 +27,7 @@ The comparison labels identify the use case and signing quota. The GRAFT profile
 * [Parameters](website/downloads/parameters.csv) lists the nine primary profiles. [All measurements](measurements/benchmark-data.csv) include the comparators and alternative configurations.
 * [Reference](reference) contains C++ implementations, independent Python verification, test vectors and the integer probability calculation.
 * [Paired measurements](measurements/paired) contains all three rotated runs against SLH-DSA-SHAKE-128s and 128f on an Apple M4. Signing and key generation used ten workers. Verification ran on one core.
+* [Lean proofs](lean) establish strong unforgeability and correctness for the three typed GP3 schemes. [Audit.lean](lean/Audit.lean) lists the nine endpoints.
 * [Earlier papers](paper/archive) preserves the Prefix Guards manuscripts. They describe an earlier construction. Current parameters live in the reference code and website.
 
 ```sh
