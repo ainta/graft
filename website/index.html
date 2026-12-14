@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f9f8f0">
+<meta name="description" content="GRAFT is a family of stateless hash-based digital signatures built with guarded sharing. Explore the design, parameter sets, benchmarks, and reference code.">
+<title>GRAFT — Stateless hash-based signatures</title>
+<link rel="icon" type="image/svg+xml" href="assets/sprig.svg">
+<link rel="stylesheet" href="assets/main.css">
+<script defer src="assets/data.js"></script>
+<script defer src="assets/main.js"></script>
+<script defer src="assets/local.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="away" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+<symbol id="get" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 3l-4 18"/></symbol>
+</svg>
+<header id="top">
+ <div class="wrap nav">
+  <a class="brand" href="#top" aria-label="GRAFT home"><img src="assets/sprig.svg" width="35" height="40" alt="">GRAFT</a>
+  <button class="menu" aria-controls="navigation" aria-expanded="false" type="button" aria-label="Open menu"><span></span><span></span></button>
+  <nav id="navigation" aria-label="Main">
+   <a href="#parameters">Parameters</a><a href="#design">Design</a><a href="#security">Security</a><a href="#resources">Resources</a>
+   <a class="code" href="downloads/graft-reference.zip" download><svg class="ico"><use href="#code"/></svg> Source code <svg class="ico"><use href="#get"/></svg></a>
+  </nav>
+ </div>
+</header>
+<main id="main">
+ <section class="wrap hero" aria-labelledby="mast">
+  <div class="intro">
+   <h1 id="mast">GRAFT</h1>
+   <h2>Stateless hash-based signatures</h2>
+   <p>GRAFT uses guarded sharing to keep digital signatures short. The smallest profile produces a 1,999-byte signature with a 34-byte public key.</p>
+   <div class="actions">
+    <a class="button" href="specification.html">Read the specification <svg class="ico"><use href="#away"/></svg></a>
+    <a class="ghost" href="#parameters">Explore parameters <svg class="ico"><use href="#down"/></svg></a>
+   </div>
+  </div>
+  <figure class="specimen"><img src="assets/citrus.png" width="1402" height="1122" alt="Botanical engraving of an orange branch with a graft tied below the fork." fetchpriority="high"></figure>
+ </section>
+ <section class="wrap ruled" id="parameters">
+  <div class="sectionbar"><h2>Parameter sets</h2>
+   <a class="inline" href="downloads/parameters.csv" download>Download CSV <svg class="ico"><use href="#get"/></svg></a>
+  </div>
+  <div class="choices" role="tablist" aria-label="Parameter family">
+   <button role="tab" id="ethereum" type="button" aria-controls="parameter-view" aria-selected="true">Ethereum <span>143-bit</span></button>
+   <button role="tab" id="limited" type="button" aria-controls="parameter-view" aria-selected="false" tabindex="-1">SP 800-230</button>
+   <button role="tab" id="general" type="button" aria-controls="parameter-view" aria-selected="false" tabindex="-1">FIPS 205</button>
+  </div>
+  <div id="parameter-view" role="tabpanel" aria-labelledby="ethereum">
+   <div id="paramRows"></div>
+   <noscript><p>Read the <a href="specification.html">technical notes</a> or <a href="downloads/parameters.csv">full table of parameters</a>.</p></noscript>
+  </div>
+  <div class="bench-note">
+    <p>Timings are means on an Apple M4 with 36-byte messages. Key generation and signing use ten threads. Verification uses one.</p>
+    <a class="inline" href="benchmarks.html">Benchmark details <svg class="ico"><use href="#away"/></svg></a>
+  </div>
+ </section>
+ <section class="wrap ruled columns" id="design">
+  <div>
+   <p class="kicker">Construction</p><h2>Guarded sharing</h2>
+   <p>GRAFT lets several authentication paths share parts of a hash graph. A guard is a short hash chain attached to a particular branch. It limits which paths a signer can open with the values already revealed.</p>
+   <p>Each message selects a graph and a route through it. The verifier follows that route to reconstruct a root, then checks it against the public key. Signing requires no running index.</p>
+   <a class="textlink" href="specification.html#scheme">How GRAFT works <svg class="ico"><use href="#go"/></svg></a>
+  </div>
+  <figure class="routes">
+   <svg viewBox="0 0 480 255" id="tree" role="img" aria-label="A simplified graph of three routes using an overlapping pair of branches. A square marks the guard on each route.">
+    <g id="links" fill="none"></g><g id="vertices"></g>
+   </svg>
+   <figcaption><span>Choose a route</span><div id="routes" aria-label="Example route"><button aria-pressed="true">A</button><button aria-pressed="false">B</button><button aria-pressed="false">C</button></div></figcaption>
+  </figure>
+ </section>
+ <section class="wrap ruled columns" id="security">
+  <div><p class="kicker">Security model</p><h2>What the bounds cover</h2>
+   <p>GRAFT targets strong unforgeability against classical adversaries with access to an ideal permutation. The analysis accounts for signatures requested adaptively across many keys.</p>
+   <p>The numerical bounds are research results. Work on the end-to-end Lean proof is ongoing. A concrete quantum security bound remains open.</p>
+   <a class="textlink" href="specification.html#bounds">Assumptions and proof status <svg class="ico"><use href="#go"/></svg></a>
+  </div>
+  <div class="facts">
+   <h3>Ethereum profiles</h3>
+   <dl><div><dt>Single-user target</dt><dd>143 bits</dd></div>
+   <div><dt>Multi-user target</dt><dd>130 bits</dd></div>
+   <div><dt>Users in the model</dt><dd>2<sup>40</sup></dd></div>
+   <div><dt>Signatures per key</dt><dd>32,610,000</dd></div></dl>
+  </div>
+ </section>
+ <section class="wrap ruled" id="resources">
+  <div class="sectionbar"><h2>Resources</h2></div>
+  <div class="resources">
+   <a href="specification.html"><small>HTML</small><div><h3>Scheme specification</h3><p>Algorithms, encoding, parameter choices and security model</p></div><svg class="ico"><use href="#away"/></svg></a>
+   <a href="downloads/graft-reference.zip" download><small>ZIP</small><div><h3>Reference implementation</h3><p>Research code, test vectors and reproducibility instructions</p></div><svg class="ico"><use href="#get"/></svg></a>
+   <a href="benchmarks.html"><small>HTML</small><div><h3>Benchmarks</h3><p>Native timings, EVM execution gas and leanVM aggregation</p></div><svg class="ico"><use href="#away"/></svg></a>
+   <a href="downloads/measurements.zip" download><small>ZIP</small><div><h3>Measurement data</h3><p>Timing samples, gas traces and aggregation results</p></div><svg class="ico"><use href="#get"/></svg></a>
+  </div>
+ </section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#top"><img src="assets/sprig.svg" width="29" height="33" alt="">GRAFT</a><span>Research prototype · December 2026</span><a class="inline" href="#top">Back to top ↑</a></div></footer>
+</body></html>

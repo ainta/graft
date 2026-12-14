@@ -1,0 +1,2578 @@
+% Self-contained LaTeX manuscript. All figures and references are inline.
+% Build with "tectonic Prefix-Guards.tex" or run LaTeX until references settle.
+% The author line and PDF author metadata are anonymous. Edit both together.
+% Standard LaTeX packages only. No shell escape or external data required.
+
+\documentclass[11pt,a4paper]{article}
+\newcommand{\shorttitle}{Prefix guards for stateless hash-based signatures}
+% --- Begin common.tex ---
+% Shared, standard TeX packages only. Built with the XeTeX engine in Tectonic.
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,textwidth=153mm,textheight=233mm,top=28mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,tabularx,array,enumitem,xcolor,tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit}
+\usepackage{fancyhdr}
+\definecolor{ink}{HTML}{142A43}
+\definecolor{teal}{HTML}{00655F}
+\definecolor{rust}{HTML}{9C481F}
+\definecolor{slate}{HTML}{435462}
+\definecolor{pale}{HTML}{E4F2EF}
+\definecolor{line}{HTML}{AABBC1}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=teal,urlcolor=teal,bookmarksnumbered=true]{hyperref}
+\urlstyle{same}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{slate}\shorttitle}
+\fancyhead[R]{\small\color{slate}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\thefootnote}{\arabic{footnote}}
+\renewcommand{\arraystretch}{1.13}
+\setlength{\tabcolsep}{5pt}
+\setlength{\abovecaptionskip}{7pt}
+\setlength{\belowcaptionskip}{4pt}
+\setlength{\emergencystretch}{1.5em}
+\setlist{leftmargin=*,topsep=4pt,itemsep=2pt,parsep=0pt}
+\raggedbottom
+\clubpenalty=5000 \widowpenalty=5000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\concat}{\mathbin{\|}}
+\newcommand{\algo}[1]{\mathsf{#1}}
+\newcommand{\kw}[1]{\textbf{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathbb N}
+\newcommand{\HH}{\mathsf{H}}
+\newcommand{\XX}{\mathsf{X}}
+\newcommand{\cut}[2]{\lfloor #1\rfloor_{#2}}
+\newcommand{\sig}{\sigma}
+\newcommand{\pk}{\mathsf{pk}}
+\newcommand{\sk}{\mathsf{sk}}
+\newcommand{\ind}[1]{\mathbf{1}_{\{#1\}}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\integers}[1]{\{0,\ldots,#1-1\}}
+\newcommand{\prb}{\mathop{\mathrm{Pr}}}
+\newcommand{\perm}{\textnormal{Keccak-}f[1600]}
+\newcommand{\lean}{\textsf{leanSPHINCS}}
+\newcommand{\splus}{\textsf{SPHINCS}$^{+}$}
+\newcommand{\scplus}{\textsf{SPHINCS+C}}
+\newcommand{\status}{Anonymous research draft}
+\newcommand{\draftdate}{14 December 2026}
+\newenvironment{procedure}[1]{%
+  \par\smallskip\noindent\hrule height .4pt\relax\vspace{4pt}\par\noindent
+  \textbf{#1}\par\nopagebreak\vspace{2pt}\hrule height .2pt\relax
+  \small\begin{enumerate}[label=\arabic*.,leftmargin=2em,itemsep=1.5pt,topsep=4pt]}%
+  {\end{enumerate}\hrule height .4pt\relax\par\smallskip}
+\newcommand{\file}[1]{\path{#1}}
+% --- End common.tex ---
+\hypersetup{pdftitle={Prefix Guards for Stateless Hash-Based Signatures},
+  pdfauthor={Anonymous},pdfsubject={Classical security and concrete costs of a stateless hash-based signature}}
+\newcommand{\ver}{\algo{Verify}}
+\newcommand{\gen}{\algo{KeyGen}}
+\newcommand{\sign}{\algo{Sign}}
+\newcommand{\Cov}{\mathsf{Cov}}
+\newcommand{\chain}{\mathsf{Chain}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Cset}{\mathcal C}
+\newcommand{\wg}{\mathcal W}
+\newcommand{\stepnum}{\mathcal A}
+\newcommand{\hist}{\mathcal T}
+\newcommand{\loss}{\beta}
+\newcommand{\VV}{\mathsf V}
+\newcommand{\id}{\mathsf{id}}
+\newcommand{\ctr}{\mathsf{ctr}}
+\newcommand{\acc}{\mathsf{acc}}
+\newcommand{\code}{\mathsf{code}}
+\newcommand{\slot}{\mathsf{slot}}
+\newcommand{\rootval}{\mathsf{root}}
+\newcommand{\kg}{\mathsf K}
+\newcommand{\GS}{\mathsf{G}}
+\newcommand{\wit}{\mathsf{W}}
+\newcommand{\Z}{\mathsf{Z}}
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries Prefix Guards for Stateless\\[3pt]Hash-Based Signatures\par}
+  \vspace{10pt}
+  {\large\status\par}
+  \vspace{3pt}
+  {\draftdate\par}
+\end{center}
+\begin{abstract}
+We study stateless hash-based signatures for users who can generate a key
+once, keep a modest immutable cache, and spend about 77,000 Keccak
+permutations per signature. In the guarded-sharing construction of Ren
+and Yu, a secret at each selected leaf protects a link into a shared
+subgraph. We place additional secret chains at selected internal
+prefixes. Their depth trades the cost of generating secrets against the
+number of previous openings that can supply them. We give a finite
+count for the resulting disclosure process and a classical
+strong-unforgeability argument that accounts for adaptive signing and
+the work of verifying a forgery.
+
+For 340,000 signing requests, our main parameters give a 4,064-byte
+signature, a 36-byte public key and 605 permutations per successful
+verification. Against the December 2026 \lean{} reference this saves
+28.0\% in signature bytes and 27.0\% in verification permutations at
+similar mean signing work. A second set gives 2,749 bytes and 440
+permutations with much more expensive key generation. Our single-user
+bound is $q/2^{143}$ for charged work $q$ in the classical random
+permutation model. A 5,166-byte variant gives this bound for up to
+$2^{40}$ users when the request limit applies to the eventual target
+and requests across all users are charged. In a separate setting
+with $2^{24}$ requests, a 128-bit target and a larger signing budget,
+we obtain 1,760 bytes and 365 verification permutations.
+We provide independent implementations, integer probability
+bounds and Lean proofs of selected lemmas. The full reduction is
+a paper proof.
+\end{abstract}
+\noindent\textbf{Keywords}\quad Stateless signatures, hash chains, guarded sharing,
+concrete security, Keccak.
+
+\section{Introduction}\label{sec:intro}
+A stateless signer can start from the same seed on two devices without
+coordinating a counter. The price is that both devices may select the
+same few-time key. The signature must remain secure after the information
+from \emph{all} such visits has been pooled. How much does it cost to
+protect a signing key that will receive a few hundred thousand requests,
+if many more parties verify than sign?
+
+We study this question in the setting of \lean{} \cite{lean}, a recent
+Ethereum design in the tradition of SPHINCS and \splus{}
+\cite{SPHINCS,SPHINCSPlus}. Its public key and message are both 36 bytes.
+At its standard signing limit it specifies 5,646 signature bytes, a
+36,990-byte tree cache and 829 permutations for verification. Its
+formal security statement is particularly useful for comparison. It
+specifies which work is counted and how many times the key can be used.
+We use its one-user and many-user classical work measures.
+Table~\ref{tab:headline} compares the main parameters. The two
+rows marked Multi are designed for a choice among $2^{40}$ users.
+
+\begin{table}[t]
+\centering\small
+\caption{Standalone signatures. Work is counted in $\perm$ permutations.
+Sign is the expected work budget rounded up, including all retry loops.
+Cache counts retained tree nodes. Compact reduces transmission
+and verification costs at the expense of much greater setup work.}
+\label{tab:headline}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Scheme & Bytes & Verify & Sign & Key generation & Cache (B)\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{340,000 requests per key}}\\
+\lean{} standard & 5,646 & 829 & 76,707 & 565,258 & 36,990\\
+\textbf{Standard} & \textbf{4,064} & \textbf{605} & 76,429 & 513,024 & 25,916\\
+Compact & 2,749 & 440 & 76,446 & 137,887,744 & 6,640,956\\
+Multi-Standard & 5,166 & 587 & 76,703 & 557,056 & 25,916\\
+\addlinespace
+\multicolumn{6}{@{}l}{\emph{32,610,000 requests per key}}\\
+\lean{} automated & 5,646 & 829 & 76,452 & 144,703,488 & 9,437,166\\
+Frequent & 4,064 & 568 & 74,921 & 115,605,504 & 6,640,956\\
+Multi-Frequent & 4,881 & 607 & 76,284 & 115,605,504 & 6,640,956\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The design choice.}
+Consider a binary tree with sixteen leaves. The signer chooses one
+leaf and opens the four siblings along its path. If each leaf contains
+a secret chain, computing a complete tree requires sixteen chains.
+A second chain placed at the parent of each leaf pair costs eight such
+chains. Its opening can now be supplied by an earlier visit to either
+leaf. The central question is whether the saved work pays for this loss.
+For the main parameters, moving the second chain from depth four to
+depth three saves 9,538 permutations in building the graph. The cost of
+restoring the same coverage bound by additional message-hash trials is
+about 3,100 permutations. A further move to depth two loses the benefit.
+Section~\ref{sec:ablation} gives the experiment.
+
+\paragraph{Contributions.}
+We extend the guarded-sharing graph and its counting procedure
+\cite{RY} to several guards at arbitrary prefix depths and to unequal
+chain lengths. The extra coordinate at a prefix is available to exactly
+those previous routes that share the prefix and disclose a sufficiently
+early point. This leads to a small change to the local counting formula
+and a substantial change in the cost of generating a graph. We prove
+why pooling openings and propagating all public hash operations cannot
+create extra private points in this graph. We then relate that
+combinatorial event to strong unforgeability of a complete scheme.
+Finally, we instantiate a two-level construction and a single-level
+variant, implement two signers and three verifiers, and compare the
+results with a pinned version of \lean{}.
+
+\paragraph{Scope of the claim.}
+For one public key we bound the probability of a strong forgery by
+$q/2^{143}$, charging $q$ for direct forward and inverse permutation
+calls and final verification. For the Multi profiles we allow a choice
+of target and also charge each signing request. Both adversaries are
+classical. Our proof starts with independent ideal hash and expansion
+oracles and uses a generic transfer result from \lean{} \cite{transfer}.
+The upstream scheme has a broader machine-checked proof \cite{leanmodel}.
+Our Lean proofs cover lemmas on closure, counting, matrix aggregation,
+rounding, conditional reversal, adaptive queries and budget arithmetic.
+The full argument, including the transfer to an ideal permutation,
+requires independent review.
+
+\subsection{Prior work and the comparison point}
+The original SPHINCS construction \cite{SPHINCS} combines a hypertree of
+one-time keys with a few-time signature at its bottom. \splus{}
+\cite{SPHINCSPlus} replaces HORST by FORS and refines both the tree
+and hash-function interfaces. FIPS~205 standardizes SLH-DSA
+\cite{FIPS205}. The SLH-DSA-128s parameter sets give 7,856-byte signatures.
+Its standardized parameter choices serve different security and use
+requirements. We make no claim of FIPS compatibility.
+
+Winternitz chains encode integers by disclosing intermediate values.
+Constant-sum encodings replace a separate checksum by an antichain
+\cite{Cruz,SPHINCSC,revisit}. The choice of encoding affects both
+signature size and verification cost \cite{hypercube}. Qin, Sun and
+Zheng \cite{mixed} already allow different tree heights across layers
+and unequal one-time chain lengths. We use two adjacent radices in
+a constant-sum code. The new placement question concerns private
+chains inside the shared few-time graph.
+
+Message rejection, forced pruning \cite{AK}, bucket thinning \cite{RZY}
+and blockwise pruning with chains \cite{Wang} have reduced the sizes of
+few-time signatures. Our message filter draws a full route and all its
+depth words from a single 256-bit result. The retry probability enters
+both the work calculation and the security bound.
+
+CUTS \cite{cuts} studies what several openings reveal in a tree of
+hash chains. In that construction the selected nodes form a cut
+of the tree. Our verifier can request a private guard at a node
+and another below it, and many parents can use the same successor.
+This requires a closure argument for the shared graph. Our results
+concern concrete parameters. They are consistent with lower bounds
+on the asymptotic lengths of broad classes of one-time signatures
+\cite{kumar}.
+
+Ren and Yu's BGS-CC \cite{RY} is our closest starting point.
+They introduced guarded links to shared successor trees, chain points
+on authentication edges, and a transfer matrix that tracks the number
+of histories visiting the current owner. We use their one-component,
+one-bucket case. Their first-divergence count is recovered when the
+only guard is at the leaf. Our changes concern the placement and
+multiplicity of guards, a concrete implementation under a different
+signing budget, and the argument from local disclosure to a full
+chosen-message security bound. We explicitly use their terminology for
+owners, slots, guards and coverage.
+
+Some prior settings yield smaller signatures. For example, the
+limited-use 128-bit coverage calculation in \cite[Tables 5--7]{RY}
+reports 2,228 bytes for $2^{24}$ requests and about $1.24\cdot10^9$
+signing hash calls in its accounting. Appendix~\ref{app:limited}
+examines this workload separately. Our 1,760-byte variant changes
+the surrounding one-time layer as well as the few-time component.
+Cohen's layered ring \cite{ring}
+uses shared nodes without per-leaf guards and reports 3,429 bytes at
+$2^{40}$ signatures using an approximate coverage analysis. Prepared
+episodes \cite{episodes} change what work is done in advance. Different
+use limits, proof models, hash-call definitions and setup budgets
+prevent a single ordering of these results by efficiency. Our principal
+baseline is the implementation and work model in Table~\ref{tab:headline}.
+
+% --- Begin scheme.tex ---
+\section{The construction}\label{sec:construction}
+
+\subsection{Notation and primitives}
+Strings and lengths in the specification use bytes. Each profile fixes
+a tag and all public parameters. Let $\HH$ be Keccak-256 with the
+original Keccak suffix, and let $\XX_k$ return the first $k$ bytes of
+SHAKE256. Both use a 136-byte rate and 512-bit capacity. The idealized
+analysis starts with two independent oracles. Write $[m]=\integers{m}$
+and let $\cut{x}{n}$ denote the first $n$ bytes of a string $x$.
+Indices and words start at zero.
+
+A \emph{label} is an $n=19$ byte string. For a 32-byte address $A$,
+the public compression operation is
+\[
+               F_A(x)=\cut{\HH(A\concat x)}{n}.
+\]
+The first bytes of $A$ specify a version, parameter set and a 17-byte
+public prefix $P$. Its remaining fields distinguish all roles and
+positions. In particular the left and right child edges, successive
+steps of a chain and guards on distinct nodes have different addresses.
+Appendix~\ref{app:wire} gives the byte encoding. Each structural address
+has a single prescribed input for a fixed key. This property will be
+important in Section~\ref{sec:security}.
+
+A chain of cap $c$ has points $X_0,\ldots,X_c$. Its $j$th step
+sets $X_{j+1}=F_{A(j)}(X_j)$. We describe an opening by its
+\emph{remaining depth} $w\in[ c+1 ]$. Opening $w$ sends $X_{c-w}$.
+A verifier does $w$ steps. An opening of depth $w'$ supplies the
+one of depth $w$ precisely in the forward direction $w'\ge w$.
+Sending a point of depth zero still costs one label.
+
+\subsection{Owners, slots and prefix guards}\label{sec:graph}
+Fix a graph index $I\in[2^h]$, a number $r$ of layers, a depth $L$,
+a slot count $t=2^L$, and $O=2^u$ initial owners. An \emph{owner}
+is a small complete binary tree. Layer zero has $O$ owners. Each
+later layer has $t$. Inside a given layer all owners share the same set
+of successor roots. Leaf $x$ of any owner links to owner $x$ in the
+next layer, as in \cite{RY}. A route starts at owner $o_0$ and
+chooses a slot $x_\ell\in[t]$ at each layer $\ell$, making
+$o_{\ell+1}=x_\ell$. We read slots from the most significant bit along
+the path down the tree.
+
+Let $m=L+k$. The vector $c\in\N^m$ lists the chain caps. Its first
+$L$ entries are for edges. An edge from a depth-$j+1$ child into a
+depth-$j$ parent has cap $c_j$ on \emph{both} sides. The other $k$
+entries are for guards. Each $g\in\{L,\ldots,m-1\}$ has a placement
+$d_g\in\{0,\ldots,L\}$. Every node at depth $d_g$ has a fresh secret
+chain of cap $c_g$. There must be at least one guard at depth $L$.
+Two guards placed on the same prefix have distinct digits and seeds.
+
+\begin{figure}[t]
+\centering
+% --- Begin fig-guard.tex ---
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,
+  nodehash/.style={circle,draw=slate,line width=.55pt,fill=white,inner sep=0pt,minimum size=4.2mm},
+  secret/.style={rectangle,draw=teal,line width=.6pt,fill=pale,inner sep=0pt,minimum size=2.2mm},
+  target/.style={draw=teal,line width=1.25pt},
+  prior/.style={draw=rust,densely dashed,line width=1.15pt},
+  font=\small]
+  \foreach \j in {0,...,7}{
+    \coordinate (b\j) at (1.25*\j,-3.45);
+    \coordinate (g\j) at (1.25*\j-.27,-3.18);
+    \draw[slate,thin] (g\j)--(b\j);
+    \node[secret] at (g\j){};
+    \draw[slate,-{Stealth[length=1.25mm]}] (1.25*\j,-4.35)--(b\j);
+    \node[fill=white,draw=slate,inner sep=1.3pt] at (1.25*\j,-4.55) {$R_{\j}$};
+  }
+  \foreach \j in {0,...,3}{
+    \coordinate (a\j) at (2.5*\j+.625,-2.25);
+    \path (a\j) ++(-.33,.29) node[secret](s\j){};
+    \draw[slate,thin](s\j)--(a\j);
+    \foreach \k in {0,1}{
+      \pgfmathtruncatemacro{\x}{2*\j+\k}
+      \draw[slate] (a\j)--(b\x);
+    }
+  }
+  \foreach \j in {0,1}{
+    \coordinate (c\j) at (5*\j+1.875,-1.12);
+    \foreach \k in {0,1}{
+      \pgfmathtruncatemacro{\x}{2*\j+\k}
+      \draw[slate](c\j)--(a\x);
+    }
+  }
+  \coordinate (rt) at (4.375,0);
+  \draw[slate](c0)--(rt);
+  \draw[target](rt)--(c1)--(a2)--(b4);
+  \draw[prior](a2)--(b5);
+  \foreach \p in {rt,c0,c1,a0,a1,a2,a3,b0,b1,b2,b3,b4,b5,b6,b7}
+     \node[nodehash] at (\p){};
+  \fill[teal] (b4) circle (1.6mm);
+  \fill[rust] (b5) circle (1.6mm);
+  \node[anchor=south] at (rt) [yshift=2mm] {owner root};
+  \draw[teal,-Stealth,thin] (4.40,-1.22) node[above=0pt,font=\footnotesize,fill=white] {shared guard}
+      --(s2.north west);
+  \node[anchor=west,teal,font=\footnotesize\ttfamily] at (5.2,-3.55) {100};
+  \node[anchor=west,rust,font=\footnotesize\ttfamily] at (6.45,-3.55) {101};
+  \node[anchor=west,font=\footnotesize] at (9.45,0) {depth 0};
+  \node[anchor=west,font=\footnotesize] at (9.45,-1.12) {depth 1};
+  \node[anchor=west,font=\footnotesize] at (9.45,-2.25) {depth 2};
+  \node[anchor=west,font=\footnotesize] at (9.45,-3.45) {depth 3};
+  \node[anchor=west,font=\footnotesize] at (9.45,-4.55) {successors};
+\end{tikzpicture}
+% --- End fig-guard.tex ---
+\caption{One owner of depth three, with a guard at depth two and
+a guard on each leaf. Two routes choose $100$ and $101$. They share
+the depth-two guard. Only the route to $100$ opens its terminal guard.
+At their split, the route to $101$ computes the entire sibling edge
+needed on the route to $100$. Other owners share the same successor
+roots, with independent private guards.}
+\label{fig:guard}
+\end{figure}
+
+Write $G(p)$ for the concatenation of the guard endpoints at prefix
+$p$, in increasing digit order. Let $V(p)$ be the raw value of this
+node and $Z(pb)$ the endpoint obtained by starting an edge chain at
+$V(pb)$, where $b\in\bits$. With the public indices suppressed,
+the equations for one owner are
+\begin{align}
+ V(x)&=F_{A_{\rm node}(x)}(G(x)\concat R_{\ell+1,x})
+                          && (|x|=L),\label{eq:guardleaf}\\
+ V(p)&=F_{A_{\rm node}(p)}(G(p)\concat Z(p0)\concat Z(p1))
+                          && (|p|<L).\label{eq:guardparent}
+\end{align}
+In the last layer the successor string in~\eqref{eq:guardleaf}
+is empty. The root $R_{\ell,o}$ is $V(\varepsilon)$ for owner $o$.
+A separate binary Merkle tree on the $O$ initial roots gives the graph
+root $B_I$. Its leaves are the owner roots themselves. For $O=1$
+there is no additional hash. The entire graph is determined by the seed,
+public prefix, profile and $I$. The message only selects an opening.
+
+\subsection{One uniform challenge}
+Each layer uses an independent word from the finite set
+\begin{equation}
+ \wg=\left\{w\in\N^m \ \middle|\ 0\le w_j\le c_j,\quad
+                             \sum_{j=0}^{m-1}w_j=e\right\},
+ \qquad N=|\wg|.                                            \label{eq:word}
+\end{equation}
+Vectors are in lexicographic order with the first coordinate most
+significant. Our largest table has 142 entries. The route and its words
+are sampled together with the graph index. Their product space has size
+\[
+                   D=2^h O(tN)^r.
+\]
+Put $U=2^{256}$, choose an integer $g_{\rm msg}\ge1$, and define
+\begin{equation}
+ A_{\rm msg}=D\floor{\frac{U}{Dg_{\rm msg}}},\qquad
+                   \tau=A_{\rm msg}/U.                      \label{eq:tau}
+\end{equation}
+The parameters require $A_{\rm msg}>0$. Given public key
+$P\concat R$ and a 36-byte message $M$, derive
+$\rho=\XX_{24}(A_{\rm salt}\concat S\concat M)$ from the secret
+seed $S$. For counters $j=0,1,\ldots,2^{24}-1$ compute
+\begin{equation}
+ y=\operatorname{int}\HH(A_{\rm msgHash}\concat R\concat M
+                           \concat\rho\concat\operatorname{BE}_4(j)).
+                                                               \label{eq:hashmsg}
+\end{equation}
+Select the first $y<A_{\rm msg}$. On exhaustion return $\bot$.
+A verifier checks the counter range and the inequality only. Decode
+$y\bmod D$ by successive remainder and quotient operations, first by
+$2^h$ for $I$, then by $O$ for $o_0$, then by $t$ and $N$ for the
+slot and word at each layer. Each possible challenge has exactly
+$A_{\rm msg}/D$ preimages among the accepted integers. In the ideal
+model the first successful challenge is uniform on the product space.
+This remains true conditional on success before the cap.
+
+\subsection{Generating and opening the graph}
+Generate the independent chain starts of the guards in one expansion
+from $(S,I)$ in the order specified in Appendix~\ref{app:wire}.
+While evaluating the graph, retain the indicated points on the chosen
+route. Each layer contributes $m$ labels in digit order. At digit
+$j<L$ save the point at remaining depth $w_j$ on the edge of the
+\emph{sibling} at the split $j$. At $g\ge L$ save the point of
+remaining depth $w_g$ on the guard at the chosen prefix of length
+$d_g$. The selected child is reconstructed from below and consumes
+no wire label. After the $r$ opening vectors append $u$ siblings
+authenticating $o_0$.
+
+\begin{samepage}
+\begin{procedure}{Algorithm 1. Reconstruct a graph root from a route and its opening}
+\item Parse the $r$ vectors $Y_\ell$ and the $u$ initial-owner siblings.
+      Set $B$ to the empty string.
+\item For $\ell=r-1$ down to $0$, set $x=x_\ell$, $w=w_\ell$ and use
+      the addresses of owner $o_\ell$. For each guard digit $g$, advance
+      $Y_{\ell,g}$ by $w_g$ steps at $x$'s prefix of length $d_g$.
+      Group the resulting endpoints into the strings $G(p)$.
+\item[] \hspace{0.4em}Set $B\gets F_{A_{\rm node}(x)}(G(x)\concat B)$.
+      For $j=L-1$ down to $0$, compute the selected endpoint by doing
+      all $c_j$ steps from $B$. Advance $Y_{\ell,j}$ by $w_j$ steps on
+      the opposite edge. Place the two endpoints in left-to-right order
+      using bit $j$ of $x$. Set $B$ to the parent value
+      in~\eqref{eq:guardparent}.
+\item Ascend from $B$ at initial owner $o_0$ with the final $u$
+      siblings. Return the resulting $B_I$.
+\end{procedure}
+\end{samepage}
+
+In Figure~\ref{fig:guard}, each path discloses three edge points and
+two guard points. To see the effect of sharing, suppose the earlier
+route $101$ opened the prefix guard with remaining depth two. It supplies
+a requested depth one at the same prefix on route $100$. It supplies
+no opening of the terminal guard of $100$, even if the two routes are
+later combined with openings of many other owners.
+
+\subsection{One-time keys, trees and caching}\label{sec:wots}
+We use Winternitz chains with the constant-sum retry rule
+\cite{SPHINCSC}. A one-time parameter set
+$(z,T,b_0,\lambda)$ has $z$ digits. The first $z-\lambda$
+have radix $b_0$, the last $\lambda$ have radix $b_0+1$. Write $a_i$
+for the corresponding caps, one less than each radix. Each one-time
+address has its own vector of $z$ secret starts generated from $S$
+by SHAKE256. The public label is a single addressed hash of the
+concatenated endpoints.
+
+For the prescribed child root $B$ and counter $j$ let
+\[
+ D_W=\prod_{i=0}^{z-1}(a_i+1),\qquad
+ y_W=\operatorname{int}\HH(A_{\rm code}\concat B\concat
+                      \operatorname{BE}_4(j)).
+\]
+Require $y_W<D_W\floor{U/D_W}$. Unpack by successive divisions
+by $a_i+1$ in digit order. Require the resulting remaining depths
+$v_i$ to sum to $T$. The signer uses the first acceptable counter in
+$[2^{24}]$ and sends it with the $z$ chain points at positions
+$a_i-v_i$. On exhaustion the signer returns $\bot$. A verifier
+checks the counter range, cutoff and sum. It advances each point
+by $v_i$ steps, hashes the endpoints, and ascends the tree. This
+encoding has a useful binding property. If $v'_i\le v_i$ at every
+coordinate and both sums equal $T$, then $v'=v$.
+
+Let $a$ be the height of the top tree and $b$ the height of a lower
+tree. Put $h=a+b$. There are $2^a$ top one-time keys. When $b>0$,
+top key $i$ signs the root of the fixed lower tree with indices
+$i2^b,\ldots,(i+1)2^b-1$. Lower key $I$ signs $B_I$. When $b=0$,
+top key $I$ signs $B_I$ directly. A one-time key therefore signs
+only one prescribed value, including when several messages select it.
+The tree hashes are ordered and addressed. Merkle leaves are the
+one-time public labels.
+
+\begin{procedure}{Algorithm 2. The complete stateless signature}
+\item $\gen(S)$.
+      Derive $P$ from a uniform 32-byte seed $S$. Generate the top leaves
+      and their Merkle tree with root $R$. Return $\pk=P\concat R$ and
+      keep $S$, $\pk$ and the cache of alternate heights below the root.
+\item $\sign(S,\pk,M)$.
+      Obtain $\rho$, counter and challenge from~\eqref{eq:hashmsg}.
+      Compute $B_I$ and collect the graph opening. If $b>0$, sign
+      $B_I$ at the selected lower leaf while building its entire tree.
+      Collect the authentication path and replace $B_I$ with the
+      resulting root. Sign this value at top leaf $\floor{I/2^b}$ and
+      obtain the top path from the cache. Return the salt, message counter,
+      graph opening, lower block if present and top block in this order.
+      Propagate any exhaustion as $\bot$.
+\item $\ver(\pk,M,\sig)$.
+      Check all lengths and the profile's fixed encoding.
+      Recompute the challenge from the transmitted salt and counter.
+      Run Algorithm~1, then recover the roots at the lower layer if present
+      and the top layer. Reject any failed check. Accept exactly when the
+      final root is $R$ and no unparsed bytes remain.
+\end{procedure}
+
+\paragraph{State and lifetime.}
+Starting two levels below the top root, we cache every second
+level. A missing internal sibling is computed in one hash from its
+two cached children. If $a$ is odd, the missing sibling leaf is
+generated directly from its one-time seed expansion. The cache
+can be regenerated from the seed and has no mutable counter. For cost
+comparisons we assume it is loaded correctly. In an implementation
+the key material, profile and public cache must be bound to the right
+wallet, or regenerated and checked before use. The signing budget
+counts all requests including repeats and failures. Stateless signing
+does not enforce a usage limit across copies of a seed.
+
+\paragraph{Functional correctness.}
+If signing succeeds with the prescribed cache, every exposed point
+reaches its prescribed endpoint. Induction upwards within one owner
+gives its raw root, and induction over the layers in reverse order
+gives $B_I$. The one-time verification steps then reconstruct the same child
+values and public labels that define $R$. The byte lengths are fixed
+by the profile. This argument holds for every pair of deterministic
+hash functions. Section~\ref{sec:reliability} bounds counter exhaustion.
+% --- End scheme.tex ---
+% --- Begin coverage.tex ---
+\section{Counting disclosure on the graph}\label{sec:coverage}
+
+This section concerns a graph with one independent label per prescribed
+vertex. We ask what can be computed by evaluating public functions on
+available labels, without guessing a hidden input or replacing a
+prescribed output. Section~\ref{sec:security} accounts for those two
+events. Our notation is chosen to make comparison with the single-guard
+recurrence of Ren and Yu \cite[Section 5.3]{RY} straightforward.
+
+\subsection{Closure after many openings}
+A history is one accepted challenge of a previous signing request. For
+the moment fix $I$, a layer and a target owner. A visit means a history
+at this $I$ that chooses this owner in this layer. Each visit has a slot
+$y$ and word $w'$. Fix a target slot $x$ and word $w$. Number the bits
+from $0$ at the root through $L-1$ above the leaf. We may grant the
+observer all owner roots and all successor roots. We also grant raw
+nodes on every previously evaluated path. An edge point or guard
+point is available at every smaller remaining depth once it is revealed.
+
+\begin{lemma}[Local disclosure]\label{lem:local}
+The forward closure of the union of all earlier openings supplies the
+target's required private points precisely under the following conditions.
+\begin{enumerate}
+\item For every guard $g$, some visit agrees with $x$ on the first
+      $d_g$ bits and has $w'_g\ge w_g$.
+\item For every sibling digit $i<L$, some visit agrees with $x$ on
+      the first $i$ bits and either differs at bit $i$ or has
+      $w'_i\ge w_i$.
+\end{enumerate}
+Different points may be supplied by different visits.
+\end{lemma}
+
+\begin{proof}
+The guard source is private. Along its chain the only public
+derivation is a forward step. Guard inputs are disjoint between
+prefixes, so the first condition is necessary and sufficient. In
+particular, a target needs at least one visit to its exact slot,
+even when its requested terminal depth is zero.
+
+For the second condition, a visit through the sibling computes the
+raw child itself. A visit through the target side opens that child's
+edge only at its selected chain point. Either possibility gives the
+stated sufficiency. To prove necessity under pooling, associate with
+each nonroot branch $pb$ and remaining depth $z$ the predicate
+\begin{equation}
+ \exists\, (y,w')\text{ visiting }p\quad
+           \big(y_{|p|}=b \ \lor\ z\le w'_{|p|}\big).       \label{eq:pred}
+\end{equation}
+Every explicit edge point and every raw node on a visited path
+satisfies~\eqref{eq:pred}. A forward step preserves it.
+A raw leaf obtained from its inputs requires a terminal guard, hence
+a visit to the leaf. If a raw internal node is computed from its
+inputs, the endpoint of even one child edge already implies a visit
+to that node by~\eqref{eq:pred}. This argument does not require both
+child endpoints to have the same witness. It proves the predicate by
+induction over all derivations, including those using labels from
+different openings. Apply it to the sibling of the target child.
+\end{proof}
+
+The root of one owner can be used at arbitrarily many predecessor
+links. Its availability cannot supply the private guard input of any
+one of those links. This is what allows us to use a local lemma even
+though the full graph is a directed acyclic graph. The Lean development
+in \file{proofs/Closure.lean} checks the closure invariant, its converse
+for path points, the divergence rules below, and the antichain property.
+Its merge rule even drops optional internal guard inputs for the
+necessity argument.
+
+\subsection{Avoiding a set of requirements}
+Condition on $j$ visits, of which $v$ select the exact target slot.
+If $v=0$, the target is impossible by Lemma~\ref{lem:local}. Suppose
+$v\ge1$. Every zero-depth requirement is supplied by any exact visit.
+Fix a word $w$ and let $S$ be a subset of its positive coordinates.
+In inclusion--exclusion, the event for $S$ says that all requirements
+in $S$ are missing. Define
+\begin{align}
+ A_w(S) &= \#\{w'\in\wg\mid w'_i<w_i\text{ for all }i\in S\},
+                                                         \label{eq:A}\\
+ J_d &= \{i<L\mid i<d\}\ \cup\ \{g\ge L\mid d_g\le d\},\label{eq:J}\\
+ B_w(S) &= \sum_{\substack{0\le d<L\\d\notin S}}
+       2^{L-1-d} A_w(S\cap J_d).                         \label{eq:B}
+\end{align}
+An exact visit avoids all elements of $S$ in $A_w(S)$ ways.
+A visit first diverging at $d$ supplies the entire sibling at $d$,
+so it cannot avoid $S$ when $d\in S$. The other shared requirements
+are exactly $J_d$. There are $2^{L-1-d}$ slots with this first
+divergence. In particular a guard at depth $d$ is shared at the split,
+while a guard at depth $d+1$ is private to the chosen side. This
+boundary is the difference between~\eqref{eq:B} and the leaf-only
+count.
+
+For fixed positions of the $v$ exact visits, put $H(j,0)=0$ and
+\begin{equation}
+ H(j,v)=\sum_{w\in\wg}\ \sum_{S\subseteq\supp(w)}
+       (-1)^{|S|} A_w(S)^v B_w(S)^{j-v}
+                      \qquad(1\le v\le j).              \label{eq:H}
+\end{equation}
+Use $0^0=1$. This integer counts the target word, $v$ exact-slot
+words, and $j-v$ divergent slot--word pairs that cover the local
+requirements. The target slot is fixed by symmetry. The conditional
+probability is
+$H(j,v)/(N^{j+1}(t-1)^{j-v})$. For instance $H(1,1)=N$
+because a single dominating word at the exact slot must equal $w$.
+The implementation groups terms with equal $(A_w(S),B_w(S))$
+before exponentiation. It evaluates the signed sum in integers.
+
+\subsection{Carrying the dependence between successive layers}
+Let $s$ histories use the target graph index $I$. At layer $\ell$
+let $j$ of them be visits. Among those visits exactly $v$ take
+the target slot. All $v$ necessarily enter the target owner at
+layer $\ell+1$. None of the $j-v$ divergent visits do. Each of
+the remaining $s-j$ histories independently enters this next owner
+with probability $1/t$. The last fact uses the uniform slots of the
+other owners, whose choices in this layer have no effect on covering
+the current owner.
+
+\begin{proposition}[Route recurrence]\label{prop:matrix}
+For $0\le j,k\le s$ define a matrix $M_s$ by
+\begin{align}
+ M_s[j,k]
+ &=\frac{N^{s-j}}{N^{s+1}t^s}
+ \sum_{\substack{1\le v\le j\\0\le k-v\le s-j}}
+ \binom{j}{v}H(j,v)
+ \binom{s-j}{k-v}(t-1)^{s-j-k+v}.                 \label{eq:matrix}
+\end{align}
+If $b_s(j)=\binom{s}{j}(O-1)^{s-j}/O^s$, the probability of
+coverage conditional on $s$ histories at index $I$ is
+\begin{equation}
+               C(s)=b_s^{\mathsf T}M_s^r\mathbf{1}.     \label{eq:cond}
+\end{equation}
+Here $C(0)=0$ and $C(1)=1/(O(tN)^r)$.
+\end{proposition}
+
+\begin{proof}
+The row denominator counts all $s$ slot--word choices and one target
+word. Choose which current visits are exact. Equation~\eqref{eq:H}
+counts the covering choices for the visits together with the target
+word. Among the $s-j$ nonvisits, choose $k-v$ to enter the target
+owner at the next layer. The others have $t-1$ slot choices. These
+nonvisits have $N^{s-j}$ unrestricted words. This proves
+\eqref{eq:matrix}. Conditioned on the identities of the next visits,
+the later slot and word choices are fresh. By exchangeability only
+their count is needed. The first owner count has law $b_s$.
+At the last layer the artificial next count is summed out. The
+initial-owner authentication path is already available on any
+covering route. For one history, coverage requires the identical
+initial owner, slots and words.
+\end{proof}
+
+Let $\ell_{\max}$ be the request limit and $p=2^{-h}$. Define
+\begin{equation}
+ C_*=\sum_{s=0}^{\ell_{\max}}\binom{\ell_{\max}}{s}
+                p^s(1-p)^{\ell_{\max}-s}C(s),\qquad
+ \gamma=\tau C_*.                                       \label{eq:gamma}
+\end{equation}
+The first quantity is the expected covered fraction of the accepted
+challenge space after $\ell_{\max}$ independent challenges. A fresh
+unfiltered hash output hits a covered accepted challenge with probability
+$\gamma$. The factor $\tau$ applies once, to the target. Historical
+signatures were already conditioned on passing the filter. Multiplying
+the coverage of separate layers after averaging over histories would
+lose the dependence captured by $M_s$.
+
+\subsection{Certified numerical enclosure}\label{sec:interval}
+The calculation in \file{proofs/coverage.py} retains $s\le s_{\max}$
+and bounds the rest by a binomial factorial moment. For $X$ the
+history count and $k=s_{\max}+1$,
+\begin{equation}
+       \prb[X\ge k]\le\E\binom{X}{k}
+                        =\binom{\ell_{\max}}{k}p^k.      \label{eq:tail}
+\end{equation}
+We pick the first $k$ making this at most $2^{-194}$, or
+$2^{-238}$ for the Multi profiles. All row
+numerators of~\eqref{eq:matrix} are nonnegative exact integers with
+the same denominator for a fixed $s$. For each matrix--vector step,
+the lower and upper endpoints on a grid of spacing $2^{-300}$ (Multi, $2^{-330}$) are
+rounded respectively down and up, after the dot product. Monotonicity
+of nonnegative products preserves enclosure. We treat the power
+$(1-p)^{\ell_{\max}-s}$ by the same outward rounding in repeated
+squaring. We use exact binomial coefficients, add the omitted tail to
+the upper endpoint only, and compare rational numbers by cross
+multiplication. Logarithms are for display. No independence approximation
+or Poisson limit enters these comparisons.
+% --- End coverage.tex ---
+% --- Begin security.tex ---
+\section{Security argument}\label{sec:security}
+We give a classical single-user argument. Its purpose is to account
+for the gap between a coverage calculation and strong unforgeability.
+In particular, a successful forgery can reuse a previously signed
+message, and the adversary can search the message hash both before
+and after making signing requests. The way work is counted matters
+\cite{KWW}.
+
+\subsection{Experiment and reliability}\label{sec:reliability}
+Choose a uniform $S\in\bits^{256}$ and give the adversary the public
+key. The adversary can query the public oracles and a deterministic
+signing oracle on adaptively chosen 36-byte messages. Repeat queries
+give the same response. A forgery is a pair $(M,\sig)$ accepted by
+$\ver$ that was never returned as a pair by the signing oracle.
+There is one final verification. We impose a cap $\ell_{\max}$ on
+signing requests, counting failed and repeated requests. All address
+spaces and wire formats in this section are those of a single fixed
+profile.
+
+In the first experiment $\HH$ returns 256 independent uniform bits
+on each fresh input. Independently, $\XX$ assigns a uniform string of
+length $n_X$ bytes to each input, and calls read prefixes of this
+string. Take $n_X$ at least the maximum output used by the scheme.
+A direct query may read the full string at unit cost. The charged
+work is the adversary's direct queries plus the hash calls for its
+final verification. In the permutation experiment the unit changes to
+one forward or inverse permutation call. We grant the full verification
+cost in the upper bound even on runs that reject early.
+
+Write $J=2^{24}$ and let $N_W$ be the coefficient of $X^T$ in
+$\prod_i(1+X+\cdots+X^{a_i})$. For a particular one-time key the
+per-trial probability of passing both code tests is
+\begin{equation}
+             \tau_W=N_W\floor{U/D_W}/U.                  \label{eq:tauW}
+\end{equation}
+All roots to be encoded are fixed independently of the encoding hash
+at the relevant address. The message trials for one $M$ have distinct
+inputs once its salt is fixed. Put $\tau_{\min}$ equal to the minimum
+of $\tau$ and the $\tau_W$ used by a profile. There are $2^{288}$
+messages and fewer than $2^{26}$ one-time keys across the trees in
+any of the profiles below. Thus in the ideal hash experiment
+\begin{equation}
+  \delta \;=\; 2^{289-\floor{J\tau_{\min}}}
+    \ \ge\ 2^{289}(1-\tau_{\min})^J                     \label{eq:failure}
+\end{equation}
+bounds the probability of \emph{any} exhausted search, even across
+all messages of one key. This follows from $1-x\le e^{-x}\le2^{-x}$.
+It requires no independence between different searches. This
+all-message statement is in the ideal hash experiment. Later, the
+permutation transfer is applied to bounded executions.
+
+\subsection{Prescribed inputs and hidden labels}
+Call a structural vertex a hash-chain step, an owner node, a
+one-time public label or a Merkle parent. Its address excludes the
+payload. A structural address specifies at most one vertex and the
+ordered list of its predecessor positions, even if two predecessor
+\emph{values} happen to be equal. Call the input assembled from the
+honest predecessor values its prescribed input.
+
+\begin{lemma}[Structural simulation]\label{lem:shadow}
+Consider at most $Q$ external calls, including those of the final
+verifier. Except for an event of probability at most
+\[
+               Q\left(2^{-256}+2\cdot2^{-8n}\right),
+\]
+the following rules suffice for the analysis.
+\begin{enumerate}
+\item The secret expansions and the public prefix can be generated
+      independently of the seed known only to the simulator.
+\item An external computation producing the prescribed label at a
+      structural address uses the prescribed input.
+\item When an external computation uses a prescribed structural input,
+      all its input labels are already available by disclosure and
+      forward evaluation.
+\end{enumerate}
+Here the last two rules refer to oracle computations at their specified
+address. Copying an available label is free.
+\end{lemma}
+
+\begin{proof}
+We spell out a coupling, since including all hidden graph vertices in
+a birthday calculation would give a very different bound.
+
+\emph{Preassignment.} Choose the seed and an independent random
+answer for its prefix derivation. Schedule the answer at the one
+prescribed input of that role. Assign a fresh random expansion to
+each prescribed secret-derivation address, including the message in
+a salt derivation. The required seed always occupies a fixed 32-byte
+field. All strings used as guard or one-time chain starts within one
+expansion are disjoint substrings. Assign an independent 256-bit
+answer to each structural vertex, using its first $8n$ bits as the
+label. Program these values on the prescribed inputs in topological
+order. No two such hash programs overlap. The separate encoding
+and message roles will be handled below. This is a finite sampling
+description, with no requirement to materialize unused trees.
+
+\emph{Visibility.} Give the analysis the following additional public
+labels, even before signing. Include every Merkle node outside the
+small owner trees, every owner root, every graph root, all one-time
+public labels and all one-time chain endpoints. This also makes
+every child root to be encoded public. No guard endpoint is on this
+initial list. After a signing request include the transmitted points
+and their entire forward closure. Whether a particular position is
+visible is determined by its address, the selected paths and the
+disclosed depths. It is independent of the value stored at that
+hidden position. In particular, a visible parent is an independently
+sampled answer and does not reveal the values of its hidden inputs.
+
+\emph{External queries.} Run a comparison experiment that disregards
+guesses of hidden fields. It answers external secret derivation
+queries from separate random tables. A well-formed query tests at
+most one seed candidate, so the probability of a hit on the seed in
+this experiment is at most $Q/2^{256}$. The independently chosen
+prefix and all programmed outputs are independent of the seed.
+For structural queries with all input positions visible, recognize the
+prescribed input and return its assigned answer. On all other inputs
+use a separate table of independent random answers, consistent on
+repeats.
+
+If an external structural query has a hidden predecessor, choose the
+first such position in the prescribed order. Matching the entire input
+requires matching this particular $8n$-bit value. For the purpose of
+charging the guess, the comparison experiment has never used the
+hidden value to decide an answer or expose a position. Its probability
+is at most $2^{-8n}$ per query. If a query is answered from the
+separate table at an input different from the prescribed one, its
+first answer agrees with the assigned target label with probability
+at most $2^{-8n}$, even when that label is public. Charge this event
+at the first sampling of the table entry.
+
+The comparison experiment continues even if a hidden field was
+guessed. For example, it could later answer a formerly hidden
+prescribed query from the now visible program instead of the separate
+table. This discrepancy is already charged to the earlier guess.
+Making the comparisons only for the analysis avoids conditioning
+the hidden values on failed guesses. Until the first charged event
+the answers couple to the true random tables. This proves the bound.
+\end{proof}
+
+A single query cannot try all hidden vertices at once. The address
+identifies its target before the hash output is sampled. Accidental
+equalities between different addresses are allowed in this argument.
+Using a known value from another address in place of a still hidden
+input is included in the input-guess event.
+
+\subsection{Authentication by the one-time layers}
+For a one-time address, its prescribed child root, first valid counter
+and depth vector are fixed even if no signature ever uses the address.
+Condition on successful searches, charging~\eqref{eq:failure}
+separately. We may expose the prescribed counter and vector at every
+one-time address in the ideal experiment. The unsuccessful earlier
+trials are distributed subject to failure. The selected trial is
+distributed subject to success. All other encoding inputs at the
+address have independent fresh outputs. These assignments agree with
+rejection sampling because the child roots have no dependence on
+the encoding oracle.
+
+\begin{lemma}[Binding of a one-time address]\label{lem:ots}
+Outside the events of Lemma~\ref{lem:shadow}, and except with
+additional probability at most $Q\eta$ where
+\begin{equation}
+           \eta=\max_{\text{one-time types}}\frac{\floor{U/D_W}}{U},
+                                                               \label{eq:eta}
+\end{equation}
+a successful opening of a prescribed one-time public label uses a
+previously signed address, its prescribed child root, its original
+counter and its unique vector of disclosed chain points.
+\end{lemma}
+
+\begin{proof}
+The ordered endpoint string is forced by the public label hash.
+Reverse the demanded chain steps from each forced endpoint. At each
+step any computation giving that output at that address must have used
+the prescribed input. This pins the transmitted point to the
+required position. When no step is demanded the point itself is
+the pinned endpoint.
+
+Before the first signature at this address, all nonendpoint chain
+points are hidden. Since $T>0$, a successful opening then requires
+a hidden structural input. After a signature with vector $v$, the
+available remaining depths in chain $i$ are exactly $0,\ldots,v_i$.
+All later honest signatures at this address use the same $v$. An
+accepted vector $v'$ therefore satisfies $v'\le v$ coordinatewise.
+Their equal sums force equality.
+
+A distinct pair of child and counter encoding to this same vector must
+be a fresh successful input at some point in the external transcript.
+Earlier trials at the prescribed child are invalid. For any other
+unprogrammed input the integer cutoff leaves exactly
+$\floor{U/D_W}$ preimages of the particular target vector. The
+probability at its first query is bounded by~\eqref{eq:eta}.
+One query fixes one address and one type, so the maximum suffices.
+\end{proof}
+
+Starting with the public root of a successful verification, reverse
+the Merkle path to the top one-time label. Each ordered path input
+is forced by Lemma~\ref{lem:shadow}. Apply Lemma~\ref{lem:ots}, then
+repeat for the lower tree if present. This forces the graph root at
+the index in the challenge. Applying the same reasoning inside the
+graph forces the private points in the target opening. A requested
+depth-zero point is still an input to a prescribed hash and is
+subject to the same argument.
+
+\subsection{Adaptive message selection}\label{sec:adaptive}
+For a fixed key, distinct messages have independent salts from the
+secret expansion oracle, even when two salt values happen to coincide.
+The message is also part of the public digest input. Before the first
+signing request for $M$, any well-formed external query at its
+particular salt has probability $2^{-192}$ of matching the hidden
+salt, irrespective of the counter. As in Lemma~\ref{lem:shadow}, the
+comparison experiment ignores such guesses until signing takes place.
+We charge a total of $Q2^{-192}$.
+
+For the first signing of each new message, the comparison experiment
+assigns a run of failed trials and a successful trial at this salt.
+It reuses the run on all repeats. Conditional on success the counter
+has the truncated geometric law. The successful integer is uniform
+below $A_{\rm msg}$, independently of the counter. Equivalently, before
+answering any requests we may draw a list $\hist$ of $\ell_{\max}$
+independent uniform accepted challenges and use the next one for
+each new message. Lift a challenge to a successful integer by choosing
+uniformly among its preimages below the cutoff. This presampling is
+valid even if the identities and order of the requested messages are
+adaptive. An overlap with an earlier external query before first
+signing is exactly the salt-guess case already charged.
+
+\begin{lemma}[Adaptive coverage]\label{lem:adaptive}
+Except for the prequery event just described, the chance that an
+externally sampled message digest passes the filter and has its
+graph requirements covered by the signing history is at most
+$Q\gamma$ over the transcript.
+\end{lemma}
+
+\begin{proof}
+For a fixed list $\hist$, let $f(\hist)$ be the covered fraction of
+the accepted challenge space using \emph{all} its entries. This
+fraction upper bounds the fraction covered by any prefix or subset.
+For the $i$th external query, condition on $\hist$ and on the past
+in the comparison experiment. If the query samples a fresh message
+answer, its probability of hitting the filtered covered set is
+$\tau f(\hist)$. If it does not sample such an answer there is no
+new hit to charge. Include unused query positions as zero events.
+Sum over $i\le Q$, and then take the expectation over the original
+unconditioned list. By Proposition~\ref{prop:matrix} and
+\eqref{eq:gamma}, $\E f(\hist)=C_*$. Repeating a prior external
+answer can use only a hit charged at its first sampling. This proof
+does not assume that the history at an adaptive stopping time has the
+original distribution.
+\end{proof}
+
+\begin{theorem}[Strong unforgeability in the two-oracle model]
+\label{thm:rom}
+For a single key and the request limit of the profile, the probability
+of a strong forgery with at most $Q$ charged hash calls is at most
+\begin{equation}
+ Q\loss+\delta,\qquad
+ \loss=2^{-256}+2^{-192}+2\cdot2^{-8n}+\eta+\gamma.       \label{eq:slope}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Use the comparison experiment of the preceding lemmas and charge
+counter failures separately. All preprogrammed message trials before
+the selected one fail the cutoff. If the verifier uses the exact
+successful message input programmed for a signed message, the message,
+salt, counter, route and words are fixed. The structural and one-time
+binding arguments force every remaining byte of the signature.
+The resulting pair was already returned and is excluded by strong
+unforgeability. Otherwise the accepted digest has a first external
+sampling. The forced private points are available by forward closure,
+so Lemma~\ref{lem:local} implies coverage. Lemma~\ref{lem:adaptive}
+charges this event. Summing the preceding bounds proves the theorem.
+\end{proof}
+
+\subsection{From the two oracles to an ideal permutation}\label{sec:rpm}
+We use three lemmas from the \lean{} library \cite{transfer}.
+The lemma \file{forgeryGame_le_rom} bounds the loss.
+The lemmas \file{romAdvOf_advHashCalls} and \file{romAdvOf_requestCalls}
+preserve the direct query and signing request budgets, respectively.
+They apply to a scheme using Keccak-256 and prefix readings of SHAKE256. If the entire permutation experiment takes at most
+$B$ calls on every path, the success probability is at most that
+of a simulated adversary in the two-oracle experiment plus
+$B^2/2^{509}$. An adversary making at most $q_A$ direct forward or
+inverse calls and $\ell_{\max}$ requests gives a simulated adversary
+with at most $q_A$ direct ideal-oracle queries and $\ell_{\max}$
+requests. The two different call counts in this statement are
+essential. Substituting the honest signing cost in the leading linear
+term would be a weaker guarantee.
+
+Our specialization uses the identity reading of a 32-byte digest,
+$n_X=171{,}456$ bytes for a long expansion answer, and 1,261 rate
+blocks. Indeed $136\cdot1{,}261\ge n_X$, and the largest expansion
+is $9{,}024\cdot19$ bytes. A reading takes the indicated prefix and
+pads it back to $n_X$ bytes with zeros in the abstract answer type.
+Reading the prefix of a long answer and applying the same padding
+therefore agree. All actual callers use just the prefix. The request
+type is the fixed message space with a failure response allowed. The
+winning predicate is the verification bit together with absence of
+the pair from the transcript. The scheme has no further use of the
+permutation. These choices give the two-hash interface and the
+prefix-consistency property of \texttt{XofReading} in that result.
+The extra visibility granted in the proof of
+Lemma~\ref{lem:shadow} is internal to the ideal-oracle proof.
+
+\begin{corollary}[Single-user classical permutation bound]\label{cor:rpm}
+For each profile of Table~\ref{tab:headline}, in the model with one
+uniform random permutation of 1,600 bits and access to both directions,
+the probability of a strong forgery within the stated signing limit
+and charged permutation work $q\ge1$ is at most $q/2^{143}$.
+\end{corollary}
+\begin{proof}
+Let $\VV$ be the fixed number of permutations for an accepting
+verification. Every earlier rejection uses at most that many.
+The sum check on each one-time code precedes its chains. Hence
+$q<\VV$ cannot win. For $\VV\le q<2^{143}$ truncate the adversary
+at $q_A=q-\VV$ direct calls and $\ell_{\max}$ requests. A run
+exceeding either bound cannot win within the stated limits. This
+truncation also handles an adversary without a global path bound by
+replacing over-budget runs by a fixed rejected instance.
+
+In the ideal experiment, final verification costs at most $\VV$ hash
+calls. In the permutation experiment all honest work is below $2^{60}$,
+using fewer than $2^{28}$ key-generation calls, fewer than $2^{25}$
+requests, at most three searches of $2^{24}$ trials per request and
+fewer than $2^{17}$ other permutations per request. Thus $B<2^{144}$
+and the transfer cost is at most $2^{-221}$. The integer checks in
+Section~\ref{sec:parameters} give
+$\loss\le(9/10)2^{-143}$ and $\delta\le 2^{-949}$. Therefore
+\[
+  \prb[\text{win within the limits}]
+       \le q\loss+\delta+2^{-221}
+       \le q2^{-143}.
+\]
+For $q\ge 2^{143}$ the claim follows from probability at most one.
+\end{proof}
+
+This is a mathematical application of a generic library theorem.
+The new construction and its specialization have not been entered
+as a complete Lean instance of that theorem. It is a statement about
+an ideal permutation. Substituting Keccak-$f[1600]$ is a concrete
+cryptographic assumption. Collision resistance alone does not imply
+the independence and hidden-input properties used here.
+% --- End security.tex ---
+% --- Begin multi.tex ---
+\section{Choosing the target key adaptively}\label{sec:multi}
+
+A user who sees many public keys can first examine the disclosure
+histories and then choose the most favorable target. There is also
+a second problem. With $2^{40}$ keys a collision among 136-bit
+prefixes has probability of order $2^{-57}$. Declaring failure at
+the first repeated prefix would dominate the bound for small work
+budgets. We allow shared prefixes and count how many prescribed
+values a single query can test.
+
+\subsection{Two ways to limit the signing requests}
+Take $\nu$ independent seeds for the same profile, $1\le\nu\le2^{40}$.
+There are no corruptions. The oracles are common to all keys.
+A request names a user and a message. The forgery names a user,
+a message and a signature. Freshness is tested against the responses
+for that user and message. We count direct permutation queries,
+one unit per signing request across all users, and the verification
+of the forgery. This is the multi-user signing-request mode of
+\cite{leanmodel}. Consider the two events
+\begin{enumerate}
+\item \emph{Target limit.} The user named in the forgery received at
+  most $\ell_{\max}$ signing requests. Requests for every other user
+  are limited only by the charged work.
+\item \emph{Total limit.} There were at most $\ell_{\max}$ requests
+  in total. The division of this budget among the users is adaptive.
+\end{enumerate}
+The target limit gives the adversary more freedom. The difference
+is in how we can sample the lists in Lemma~\ref{lem:adaptive}.
+
+Write $J_\nu=\binom{\nu}{2}$ and set
+\begin{align}
+ \epsilon_{\rm pair}
+   &= J_\nu\left(2^{-256}+
+       2^{-136}\left(2^{42}2^{-152}+2^{25}2^{-130}\right)\right),
+                                                        \label{eq:pair}\\
+ \beta_\nu(x)
+   &= \nu(2^{-256}+2^{-192})
+      +(1+J_\nu 2^{-136})(2\cdot 2^{-152}+\eta)+x.       \label{eq:multi}
+\end{align}
+
+\begin{theorem}[Many users in the two-oracle experiment]\label{thm:multi}
+With at most $Q$ direct and final-verifier hash calls the probability
+of a strong forgery within the request limit is at most
+\[
+           Q\beta_\nu(x)+\epsilon_{\rm pair}+\nu\delta.
+\]
+One can take $x=\nu\gamma$ for the target limit and $x=\gamma$
+for the total limit.
+\end{theorem}
+\begin{proof}
+Run the independent preassignment of Section~\ref{sec:security}
+separately for every key. We identify all cases where this can
+give conflicting tables or provide an extra prescribed answer for
+free. All bad events are charged in the independent experiment.
+The comparisons used to define them are invisible to the adversary.
+
+\emph{Collisions between programs.}
+Two seeds agree with probability $2^{-256}$. With distinct seeds,
+the prefix derivations and expansion inputs are disjoint. In the
+independent assignment each pair has equal prefixes with probability
+$2^{-136}$. At a common prefix compare the labels at corresponding
+positions, including expansion starts, intermediate steps and roots.
+Each comparison has equality probability $2^{-152}$. There are at
+most $2^{42}$ positions per key. A simple overcount is
+\begin{equation}\label{eq:positions}
+  2^h(G_{\rm build}+F)+2^a(K_0+z_0+1)
+             +\ind{b>0}2^h(K_1+z_1+1),
+\end{equation}
+using the costs in Section~\ref{sec:parameters}. It counts one label
+per permutation, adds all chain starts from expansions, and allows
+one Merkle parent per one-time key. Every prescribed structural input
+contains at least one label in a prescribed position. Even a last-layer
+leaf contains a guard. Thus, in the absence of the charged equalities,
+two such programs have distinct inputs, and the answer of one cannot
+give the other's target at that address. Public keys $P\concat R$
+are distinct, so the message programs are disjoint as well.
+
+At an overlapping one-time address the prescribed child roots are
+distinct by the same comparison. The conditional distribution of
+each prescribed vector is uniform on the $N_W$ valid vectors at
+that address. Charge equality of the two prescribed vectors. There
+are fewer than $2^{25}$ one-time addresses and $N_W\ge 2^{130}$
+for every type we use. Earlier failed trials are invalid for both
+users since the checks depend only on the type. This accounts for
+all terms of~\eqref{eq:pair}. As before, we couple the capped trial
+runs to runs sampled subject to success, allowing $\nu\delta$ for
+the difference. No test on a failed comparison is used to resample
+a label.
+
+\emph{Externally sampled answers.}
+Let $M_P$ be the maximum number of users sharing any one prefix.
+It is at most one plus the number of pairs with a common prefix, so
+$\E M_P\le1+J_\nu 2^{-136}$. Conditional on the vector of prefixes,
+a structural or one-time query addresses at most $M_P$ prescribed
+values. Apply the hidden-input and fresh-output arguments separately
+for each. The answers already programmed for another user are
+handled by the preceding comparisons. In detail, the comparison
+experiment looks up only programs whose relevant input positions are
+visible. If more than one matches, it uses the first in a fixed order.
+A match with a still hidden input is charged to that user's input
+guess. A response from another visible program can equal the target
+only in the pair event. Otherwise a new table answer is independent
+of the prescribed values. This gives the middle term of
+\eqref{eq:multi} after averaging over prefixes. A seed or salt query
+can conservatively be charged against all $\nu$ users.
+
+\emph{Choice of the target.}
+With the target limit, presample one list $\hist_i$ of length
+$\ell_{\max}$ for each user $i$. When a user exhausts its list,
+use fresh independent entries thereafter. Such a user cannot be a
+winning target once its request limit is exceeded, even if other
+signatures for it are available. Each fresh external message query
+addresses at most one public key outside the pair event. In the
+comparison experiment use the first matching key in case of a tie.
+The chance of a filtered hit relevant to a possible winning target
+is bounded, conditional on the lists and the past, by
+$\tau\max_i f(\hist_i)$. This bound also covers hits obtained before
+that key is selected. Taking expectations gives
+\[
+       \tau\E\max_i f(\hist_i)\le
+       \tau\sum_{i=1}^{\nu}\E f(\hist_i)=\nu\gamma.
+\]
+The inequality can be loose. For the total limit, use just one list,
+assigning its entries in order to previously unseen user--message
+pairs. Every user's disclosure history is then a subsequence of
+the same list. In computing coverage, the combinatorial positions
+are identical across keys. Granting all these entries to the
+forgery target gives an upper bound by monotonicity, hence $\gamma$.
+Truncate at the total limit in this case. Finally apply the uniqueness
+argument of Theorem~\ref{thm:rom} for the named user.
+\end{proof}
+
+\begin{corollary}[Many users in the permutation experiment]\label{cor:multi}
+For $1\le\nu\le 2^{40}$ and $q\ge1$, the probability of a strong
+forgery within work $q$ and the \emph{target} limit is at most
+$q/2^{143}$ for Multi-Standard and Multi-Frequent. The same bound
+under the \emph{total} limit holds for all five parameter sets.
+\end{corollary}
+\begin{proof}
+Use the two-hash interface of Section~\ref{sec:rpm} with vectors
+of seeds and keys and include the user in each request and forgery.
+The transcript predicate tests the applicable request limit.
+For $\VV\le q<2^{143}$ truncate direct calls at $q-\VV$ and signing
+requests at $q$. This enlarges the separate budgets while preserving
+every win charged at most $q$. The simulated adversary respects both
+separate bounds. The total permutation count before transfer satisfies
+\[
+  B\le 2^{40}2^{28}+q\,2^{26}+q<2^{170}.
+\]
+The terms bound key generation, the signer including all retries,
+and all other calls. The transfer costs at most $2^{-169}$.
+By integer calculation, $\epsilon_{\rm pair}<2^{-161}$,
+$\nu\delta\le 2^{-909}$ and in the stated cases
+$\beta_\nu(x)\le (9/10)2^{-143}$. The sum of the three additive
+terms fits the remaining margin even for $q=1$. The cases $q<\VV$
+and $q\ge2^{143}$ follow as in Corollary~\ref{cor:rpm}.
+\end{proof}
+
+The leanSPHINCS development gives machine-checked bounds of 126
+and 130 bits for its standard and automated variants at $2^{40}$
+users under the target limit \cite{leanmodel}. It bounds an expected
+maximum by moments of its FORS disclosure distribution. We use a
+simpler sum bound and increase the number of graph layers. A stronger
+bound for one scheme does not imply a matching upper bound on the
+security of another scheme.
+% --- End multi.tex ---
+% --- Begin results.tex ---
+\section{Parameters and costs}\label{sec:parameters}
+
+Tables~\ref{tab:params} and~\ref{tab:muparams} give all main choices.
+They use $n=19$, $L=4$, two guards per route layer and a 24-byte
+salt. The first three have $u=4$. Their public keys
+have the same length, with different prefix and root lengths from
+\lean{}. The Compact profile places both guards at leaves. Its single
+one-time layer accounts for much of its size advantage. In particular,
+we do not attribute all the gains in Table~\ref{tab:headline} to
+moving a guard.
+
+\begin{table}[ht]
+\centering\small
+\caption{Parameter sets. A vertical bar separates edge from guard
+caps. One-time parameters are $(z,T,b_0,\lambda)$ and count remaining
+steps. A missing lower tree contributes no counter or chain points.}
+\label{tab:params}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& Standard & Compact & Frequent\\
+\midrule
+Wire identifier & 1 & 2 & 3\\
+Request limit & 340,000 & 340,000 & 32,610,000\\
+$(a,b)$ & $(10,6)$ & $(18,0)$ & $(18,6)$\\
+Graph layers $r$ & 18 & 14 & 16\\
+Caps $c$ & $(0,1,1,2\mid4,3)$ & $(1,1,2,2\mid5,5)$ & $(0,1,2,2\mid4,4)$\\
+Guard depths & $(3,4)$ & $(4,4)$ & $(3,4)$\\
+Word sum $e$ & 5 & 6 & 5\\
+Number of words $N$ & 42 & 142 & 61\\
+$g_{\rm msg}$ & 3,940 & 6,650 & 512\\
+Top one-time key & $(38,182,13,32)$ & $(37,172,14,32)$ & $(41,156,11,18)$\\
+Lower one-time key & $(46,135,8,36)$ & --- & $(47,128,8,18)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption{Parameters for up to $2^{40}$ target users. Both profiles
+use $c=(0,1,1,1\mid3,3)$, guard depths $(3,4)$, $e=4$ and $N=26$.
+The longer route makes $\gamma$ small enough that the sum over
+users still fits the work bound.}
+\label{tab:muparams}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Multi-Standard & Multi-Frequent\\
+\midrule
+Wire identifier & 4 & 5\\
+Request limit of target & 340,000 & 32,610,000\\
+$(a,b,u,r)$ & $(11,6,3,24)$ & $(18,6,4,23)$\\
+$g_{\rm msg}$ & 835 & 1,536\\
+Top one-time key & $(61,107,5,9)$ & $(41,160,11,18)$\\
+Lower one-time key & $(45,153,9,9)$ & $(48,127,8,0)$\\
+$2^{143}\beta_{2^{40}}(2^{40}\gamma)$, rounded up & 0.852 & 0.836\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption{Numerical hypotheses of Theorem~\ref{thm:rom}. Logarithms
+of inverse probabilities are rounded down to three decimals. The
+penultimate column is the fraction of the $2^{-143}$ coefficient
+used by the bound, rounded up. The final column lower bounds
+$-\log_2\delta$ for the ideal hash experiment.}
+\label{tab:bound}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & $s_{\max}$ & $-\log_2 C_*$ & $-\log_2\gamma$ & $-\log_2\eta$ &
+  $-\log_2\loss$ & $2^{143}\loss$ & Bits\\
+\midrule
+Standard & 77 & 132.657 & 144.601 & 144.037 & 143.285 & 0.821 & 3,969\\
+Compact & 49 & 131.637 & 144.337 & 144.057 & 143.184 & 0.881 & 949\\
+Frequent & 55 & 136.684 & 145.684 & 144.058 & 143.644 & 0.640 & 6,789\\
+Multi-Standard & 70 & 174.818 & 184.524 & 144.004 & 143.993 & 0.503 & 19,803\\
+Multi-Frequent & 64 & 174.016 & 184.601 & 144.000 & 143.988 & 0.504 & 10,633\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the total limit with $2^{40}$ users, the five values of
+$2^{143}\beta_{2^{40}}(\gamma)$, rounded up, are $0.823$, $0.883$,
+$0.642$, $0.505$ and $0.506$ in wire order. Under the target limit,
+only the final two rows pass our many-user calculation. For example,
+at 340,000 requests Multi-Standard costs 1,102 more bytes than
+Standard. Its verification uses 18 fewer permutations because the
+shorter one-time chains more than offset the additional graph work.
+
+\subsection{Work equations}
+A Keccak-256 call on $d$ bytes costs $\kappa(d)=1+\floor{d/136}$
+permutations. Every secret expansion in this paper has input shorter
+than the rate, so expanding $s>0$ labels costs
+$\chi(s)=\ceil{ns/136}$. The longest small-tree node input fits in
+one permutation because $32+5n=127$. The message hash input is 115
+bytes. A signing trial for a one-time code hashes 55 bytes.
+
+Write $A=O+(r-1)t$ for the total number of owners and
+$F=A\sum_{g=L}^{m-1}2^{d_g}$ for the number of guard starts.
+For one graph the costs of construction and verification are
+\begin{align}
+ G_{\rm build}
+ &= \chi(F)+O-1
+    +A\left(2t-1+\sum_{j=0}^{L-1}2^{j+1}c_j
+                     +\sum_{g=L}^{m-1}2^{d_g}c_g\right),\label{eq:build}\\
+ G_{\rm ver}
+ &=u+r\left(1+L+\sum_{j=0}^{L-1}c_j+e\right).         \label{eq:gv}
+\end{align}
+The $2t-1$ term counts all raw nodes including the links. The
+selected child edges require their full chain lengths. The sum $e$
+pays for all exposed siblings and guards. The graph opening has
+$u+rm$ labels. In Standard these three numbers are 45,621
+permutations, 256 permutations and 112 labels, respectively.
+
+For one-time type $i$ write $z_i$ for its chain count, $D_i'$ for
+the sum of its caps, and $T_i$ for its target sum. Let
+\begin{align*}
+ K_i &=\chi(z_i)+D_i'+\kappa(32+nz_i),\\
+ V_i &=1+T_i+\kappa(32+nz_i),\\
+ S_i &=\tau_{W,i}^{-1}+\chi(z_i)+D_i'-T_i.
+\end{align*}
+Here $K_i$ generates a public label, $V_i$ verifies its opening,
+and $S_i$ signs without regenerating the endpoints. Let $i=0$
+denote the top and $i=1$ the lower type. Write $d=1+\ind{b>0}$.
+Terms with missing indices are omitted. The exact length and
+fixed work are
+\begin{align}
+ |\sig|&=28+4d+n\left(u+rm+h+\sum_{i<d} z_i\right),\\
+ \VV&=1+G_{\rm ver}+h+\sum_{i<d}V_i,\\
+ \kg&=2^a(K_0+1),\qquad
+ \text{cache bytes}=n\sum_{\substack{0\le j<a\\j\equiv a\bmod 2}}2^{a-j}.
+\end{align}
+The key generation formula includes one prefix hash and $2^a-1$
+tree merges. For a fixed message and a fresh random key the
+expected signing work is bounded by
+\begin{align}
+ \E[\text{sign}] &\le 
+ 1+\tau^{-1}+G_{\rm build}+S_0+\floor{a/2}+(a\bmod 2)K_0 \notag\\
+ &\qquad{}+\ind{b>0}\left(2^b(K_1+1)-1+\tau_{W,1}^{-1}\right).    \label{eq:signcost}
+\end{align}
+The initial one pays for the salt. The lower tree is generated in
+full and the selected signature is taken from the same chain walks.
+We recompute one sibling at each missing height, including a
+one-time public label if $a$ is odd. The expectation uses uncapped geometric means,
+which upper bound the corresponding capped work. Repeating a message
+repeats its actual retry counts. An adaptive user need not experience
+the mean in~\eqref{eq:signcost} on every request.
+
+\begin{figure}[t]
+\centering
+% --- Begin fig-size.tex ---
+\begin{tikzpicture}[x=0.00173cm,y=0.69cm,font=\small]
+  \fill[ink] (0,6.02) rectangle (125,6.32);
+  \node[anchor=west] at (160,6.17) {Few-time and framing};
+  \fill[teal] (2350,6.02) rectangle (2475,6.32);
+  \node[anchor=west] at (2510,6.17) {One-time points};
+  \fill[line] (4250,6.02) rectangle (4375,6.32);
+  \node[anchor=west] at (4410,6.17) {Tree paths};
+  \foreach \j/\name/\a/\b/\c/\total in {
+    5/{\lean{}}/3198/1944/504/5646,
+    4/Standard/2164/1596/304/4064,
+    3/Compact/1704/703/342/2749,
+    2/Multi-Standard/2829/2014/323/5166,
+    1/Frequent/1936/1672/456/4064,
+    0/Multi-Frequent/2734/1691/456/4881}{
+    \node[anchor=east] at (-45,\j) {\name};
+    \fill[ink] (0,\j-.32) rectangle (\a,\j+.32);
+    \fill[teal] (\a,\j-.32) rectangle (\a+\b,\j+.32);
+    \fill[line] (\a+\b,\j-.32) rectangle (\total,\j+.32);
+    \node[text=white,font=\footnotesize] at (.5*\a,\j) {\a};
+    \node[text=white,font=\footnotesize] at (\a+.5*\b,\j) {\b};
+    \node[text=black,font=\scriptsize,inner sep=0] at (\a+\b+.5*\c,\j) {\c};
+    \node[anchor=west,font=\small\bfseries] at (\total+50,\j) {\total};
+  }
+\end{tikzpicture}
+% --- End fig-size.tex ---
+\caption{Where the bytes go. The first segment includes the salt or
+randomizer, all counters and the few-time opening. The other segments
+contain one-time points and Merkle siblings. Standard removes one
+one-time layer and uses 112 graph labels in place of 176 FORS labels.
+Its individual labels are one byte longer.}
+\label{fig:size}
+\end{figure}
+
+\paragraph{Breaking down the main result.}
+The Standard signature contains $112+38+46+16=212$ labels, a
+24-byte salt and three four-byte counters. The verifier does
+$1+256+16+189+143=605$ permutations in 594 calls.
+By comparison, the reference contains $16(10+1)=176$ FORS
+labels, $3\cdot36=108$ one-time points and 28 Merkle siblings.
+In that format the 18-byte randomizer and three four-byte counters
+bring the total to 5,646 bytes. The corresponding Ethereum reference
+uses 829 permutations in 812 calls. The reference's pruning strategy
+allows both its lifetimes under a shared verifier. Our profiles use
+separate parameters and are distinguished outside the signature.
+
+\subsection{What is gained by moving a guard?}\label{sec:ablation}
+The initial design search varied heights, edge and guard caps,
+placements, layer counts and one-time radices. It used approximate
+history distributions to identify candidates. The final choices were
+recomputed with~\eqref{eq:matrix}--\eqref{eq:tail}. We claim no global
+optimum. A controlled placement experiment is more informative than
+the size of the search.
+
+Fix every Standard parameter except the first guard's placement and
+the message acceptance rate. The second guard stays at the leaf.
+Use an integer trial multiplier
+$g'=\ceil{(182/128)\,2^{144}\overline C_*}$, where $\overline C_*$
+is our upper bound. Thus the filtered coverage is at most
+$(128/182)2^{-144}<2^{-144.5}$. The signing column uses the actual
+integer threshold in~\eqref{eq:tau}. Table~\ref{tab:guards} shows
+that depth three is the minimum-work placement in this experiment.
+The published Standard profile uses a small extra margin with
+$g_{\rm msg}=3{,}940$.
+
+\begin{table}[ht]
+\centering\small
+\caption{One changed guard placement with the same hypertree. All five
+rows have 4,064 bytes and 605 verification permutations. Large trial
+counts are hypothetical uncapped costs. The first row in particular
+would have unacceptable failure probability with our counter cap.}
+\label{tab:guards}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+First depth & $G_{\rm build}$ & $-\log_2 C_*$ & Sufficient $g'$ &
+  Mean budget\\
+\midrule
+0 & 37,275 & 118.489 & 68,011,628 & 68,075,771\\
+1 & 38,468 & 123.855 & 1,648,049 & 1,713,385\\
+2 & 40,852 & 128.862 & 51,264 & 118,984\\
+\textbf{3} & \textbf{45,621} & \textbf{132.658} & \textbf{3,692} & \textbf{76,181}\\
+4 & 55,159 & 135.337 & 577 & 82,604\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Dropping the first guard entirely while keeping the same rounds,
+edge caps, word sum and terminal guard gives 3,722 bytes but only
+103.53 unfiltered bits. A retuned single-guard comparison is much
+stronger. With $r=21$, $c=(1,1,2,2\mid3)$, $e=4$, and $g'=1{,}613$
+we obtain 4,007 bytes, 668 verification permutations and a mean budget
+of 73,936 signing permutations under the same calculation. Standard
+spends 57 more bytes and more signing work to save 63 verification
+permutations. This example separates the value of an internal guard
+from the larger gains due to the choice of the entire graph and
+hypertree.
+
+\section{Implementation and experiments}\label{sec:exp}
+
+\subsection{A common scalar implementation}
+We translated the pinned Python reference of \lean{} into C++17 and
+used the same scalar Keccak permutation, compiler and optimization
+flags for both constructions. We first ran the upstream Python signer
+and verifier with Keccak-256 and SHAKE256 from the corresponding
+libraries and reproduced its standard profile's counts and signature.
+Our translation gave the same bytes for that seed and message.
+For each of the five main profiles a second signer in Python
+independently generated the complete tree, cache and signature
+from the seed. The public keys, cache checksums, signatures and
+operation counts matched. The Python verifier enumerates the
+codebook directly. We include the raw observations in the artifact.
+
+Table~\ref{tab:cpu} gives the CPU times on an Apple M4.
+The machine was shared during the measurements. We use thread CPU
+time to reduce scheduling noise, interleave the seven variants, and
+separately retain wall-clock time. There are 384 messages per
+profile and 40 verification repetitions per message. Each profile
+uses one deterministic key. The reported percentiles are across
+messages. In particular, they do not describe variation over
+populations of keys. No vectorized batching or platform-specific
+SHA-3 instructions were used explicitly. The experiment is intended
+to compare these implementations on the same primitive.
+
+\begin{table}[ht]
+\centering\small
+\caption{Measured scalar CPU times. Key generation is a single
+observation. Signing includes all rejection trials. Verification
+times are per call. Columns marked p95 are nearest-rank percentiles.}
+\label{tab:cpu}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{1}{c}{Key gen.} & \multicolumn{3}{c}{Signing} &
+   \multicolumn{2}{c}{Verification}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+ & s & Mean work & Median ms & p95 ms & Median $\mu$s & p95 $\mu$s\\
+\midrule
+\lean{} std. & 0.187 & 76,705 & 26.84 & 31.34 & 285.1 & 348.7\\
+Standard & 0.168 & 76,334 & 26.48 & 32.08 & 208.5 & 262.7\\
+Compact & 36.6 & 76,768 & 27.70 & 44.77 & 149.2 & 191.7\\
+Multi-Standard & 0.156 & 76,673 & 26.17 & 30.47 & 207.6 & 256.1\\
+\addlinespace
+\lean{} auto. & 39.0 & 76,461 & 26.48 & 31.72 & 284.0 & 344.5\\
+Frequent & 30.9 & 74,627 & 25.89 & 31.56 & 193.4 & 240.1\\
+Multi-Frequent & 35.0 & 76,218 & 26.66 & 31.49 & 212.4 & 262.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Standard saves 26.9\% in median verification CPU time. The signing
+medians differ by 1.4\%, and Standard's signing p95 is higher.
+Compact illustrates why a fixed verification budget and mean signing
+budget do not fully describe an implementation. It uses about 13,541
+trials on average in its one-time encoding alone. Both the expensive
+setup and the longer tail of signing time matter on low-power devices.
+
+\subsection{EVM verification}
+We generated EVM runtime bytecode using constant address offsets,
+a small table of depth words, and shared jump destinations for
+chain suffixes. The verifier checks all one-time digit sums before
+evaluating the corresponding chains. It takes the same ABI field
+types as the upstream verifier. It accepts only the canonical
+layout specified in Appendix~\ref{app:reproduce}. The test harness
+replays successful signatures using the upstream Solidity runtime
+and our generated runtime in the same Cancun EVM.
+
+\begin{table}[ht]
+\centering\small
+\caption{Runtime-only EVM comparison over 96 messages per row.
+Reported gas excludes the call wrapper, account access, deployment,
+storage and transaction data charges. Calldata includes the ABI
+header and zero padding. Ranges are observed extrema.}
+\label{tab:vm}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & Runtime B & Calldata B & Hash calls & Mean gas & Gas range\\
+\midrule
+\lean{} std. &11,535&5,860&812&81,745&81,585--81,859\\
+Standard &15,524&4,260&594&64,292&64,253--64,324\\
+Compact  &12,462&2,948&435&46,861&46,822--46,890\\
+Multi-Standard &19,018&5,380&573&69,920&69,882--69,968\\
+\addlinespace
+\lean{} auto. &11,535&5,860&812&81,751&81,596--81,918\\
+Frequent &15,370&4,260&557&61,836&61,798--61,864\\
+Multi-Frequent &18,168&5,092&596&69,198&69,150--69,249\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The Standard runtime consumes 21.4\% less mean execution gas and
+1,600 fewer calldata bytes. It also needs 3,989 more bytes of deployed
+code. The reference reports a worst-case bound of 82,952 gas for
+a warm contract call \cite{leancost}. We use paired runtime
+measurements in Table~\ref{tab:vm} to avoid mixing that bound with
+sample means. Each profile fits individually in the 24,576-byte
+runtime limit. A deployment supporting multiple profiles must
+select the correct verifier for the registered key type.
+
+We recorded the inputs of every EVM hash operation for each of the
+480 new-scheme replays. The entire ordered sequence agreed with the
+independent Python verifier. On successful inputs the generated
+code's variable gas term has a simple explanation. Let $l$ count the
+left children on all selected binary paths, and let $v$ count the
+unit-cap, depth-one digits in the graph opening. The model is
+$g_0+3l-2v$. A left child pays one additional swap. An unrolled
+single step saves two gas over a shared-chain step. The word table
+is aligned to avoid a data-dependent memory expansion. The inferred
+constants $g_0$ in wire order are 64,191, 46,770, 61,713,
+69,812 and 69,083. All 480 observations satisfied this
+model. This is a check on the code generator, with no assertion of a
+machine-checked gas theorem.
+
+\subsection{Independent checks of the probability calculation}
+We constructed six small graphs with actual private vertices, chain
+steps and merge dependencies. We enumerated histories, merged their
+openings, computed the entire forward closure, and tested each target
+directly. The test program does not use the first-divergence rule to
+compute the closure. Table~\ref{tab:tiny} shows the largest history
+count tested for each example. In every row the count agreed exactly
+with the transfer calculation, including checks at the smaller history
+counts. We combined histories equivalent under permutation with their
+multinomial multiplicities.
+
+\begin{table}[ht]
+\centering\small
+\caption{Exhaustive forward closure on toy graphs. Each denominator
+counts ordered histories and one independent target at a fixed graph
+index. Settings and all smaller counts appear in \texttt{data/exhaustive.json}.}
+\label{tab:tiny}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+$(L,u,r)$ & Guard depths & Routes & Histories & Covered & Total\\
+\midrule
+$(1,1,2)$ & $(0,1)$ & 72 & 3 & 3,210,120 & 26,873,856\\
+$(2,0,2)$ & $(1,2)$ &144 & 2 & 60,720 & 2,985,984\\
+$(1,0,2)$ & $(1,1)$ &100 & 2 & 68,164 & 1,000,000\\
+$(2,1,1)$ & $(1,2)$ & 56 & 3 & 1,058,600 & 9,834,496\\
+$(2,1,2)$ & $(2)$   & 32 & 3 & 111,968 & 1,048,576\\
+$(2,0,1)$ & $(0,1,2)$ & 32 & 3 & 253,184 & 1,048,576\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the five main profiles we wrote a second calculation in Lean,
+independent of the Python histograms and interval routine. For every
+target word, it enumerates each prior word and each possible prior
+slot. It encodes the supplied coordinates as a bit mask. Iterating
+the union of two masks accumulates distributions of available
+requirements. A superset sum then counts complementary pairs of masks
+from exact and divergent visits. This gives $H(j,v)$ without an
+alternating sum over requirements. The second implementation propagates
+integer route counts forward with their full denominators. It bounds
+$(1-p)^a$ by the alternating binomial sums through terms 127 and
+128 using the Bonferroni inequalities and retains four extra history
+counts. All five pairs of probability intervals overlap and agree
+to the precision of Table~\ref{tab:bound}. This second calculation
+is an executable numerical check. The formal proofs of the structural
+lemmas are separate.
+% --- End results.tex ---
+% --- Begin discussion.tex ---
+\section{Comparison with sig.golf and limitations}\label{sec:discussion}
+
+\paragraph{The Yukon result.}
+We reconstructed the first-parent history of
+\file{submission/claim.json} in the sig.golf repository through the
+revision reported by the closed full track \cite{yukon,yukonclaim}.
+It contains 373 successive records with decreasing products, including
+the initial configuration.
+The smallest size first appears
+in record 350 on 13 November 2026. Twenty-three subsequent improvements
+brought the verifier from 6,959 to 6,892 cycles. The full record is
+in \file{data/yukon.csv}. We count changes to this file. They need
+not correspond one-to-one to contestants or attempts.
+
+\begin{figure}[ht]
+\centering
+% --- Begin fig-yukon.tex ---
+\begin{tikzpicture}[x=.0272cm,y=.076cm,font=\footnotesize]
+\foreach \y in {50,60,70,80,90,100}{
+  \draw[line!60,thin] (1,\y) -- (373,\y);
+  \node[anchor=east,text=slate] at (0,\y) {\y\%};
+}
+\foreach \x in {1,50,100,150,200,250,300,350}{
+  \draw[line] (\x,44)--(\x,43);
+  \node[anchor=north,text=slate] at (\x,43) {\x};
+}
+\draw[slate] (1,44)--(373,44);
+\node[text=slate] at (190,32) {Record in repository order};
+\draw[line,very thin,densely dashed] (97,44)--(97,103);
+\node[anchor=west,text=slate,fill=white,inner sep=1pt] at (100,101) {Largest decrease in product};
+\draw[ink,line width=.9pt,line join=round] plot coordinates {
+(1,100.000) (2,100.000) (3,94.660) (12,94.660) (13,94.644) (16,94.644)
+(17,94.628) (18,94.441) (19,94.644) (20,94.441) (31,94.441) (32,94.191)
+(36,94.191) (37,94.441) (39,94.441) (40,94.191) (96,94.191) (97,90.943)
+(107,90.943) (108,90.194) (109,89.694) (110,89.694) (111,89.444) (116,89.444)
+(117,88.445) (118,89.444) (119,88.445) (120,88.695) (121,87.695) (152,87.695)
+(153,85.197) (244,85.197) (245,85.166) (246,85.166) (247,82.948) (248,82.948)
+(249,82.917) (252,82.917) (253,82.948) (254,82.948) (255,82.917) (300,82.917)
+(301,81.949) (309,81.949) (310,81.449) (311,81.808) (312,81.808) (313,81.121)
+(322,81.121) (323,81.090) (324,81.074) (325,81.059) (326,81.059) (327,81.043)
+(328,81.027) (330,81.027) (331,81.012) (337,81.012) (338,80.996) (339,81.012)
+(341,81.012) (342,80.996) (343,80.996) (344,80.981) (347,80.981) (348,80.965)
+(349,80.949) (350,80.934) (373,80.934)
+};
+\fill[ink] (373,80.934) circle (1.45pt);
+\node[anchor=west,text=ink] at (378,80.934) {Bytes 80.9\%};
+\draw[rust,line width=.9pt,line join=round] plot coordinates {
+(1,100.000) (2,99.991) (3,101.253) (4,101.236) (5,101.201) (6,100.804)
+(7,100.786) (8,100.518) (9,100.510) (10,100.501) (11,100.389) (12,100.363)
+(13,100.199) (14,100.173) (15,100.156) (16,100.130) (17,100.130) (18,99.603)
+(19,99.266) (20,99.447) (21,94.746) (22,94.660) (23,94.591) (24,94.435)
+(25,94.306) (26,94.271) (27,94.219) (28,94.176) (29,92.932) (30,92.448)
+(31,92.370) (32,92.405) (33,92.275) (34,92.232) (35,92.215) (36,92.197)
+(37,91.886) (38,91.869) (39,91.860) (40,91.757) (41,91.653) (42,91.541)
+(43,91.523) (44,91.247) (45,91.221) (46,91.039) (47,90.927) (48,90.893)
+(49,90.884) (50,90.711) (51,90.702) (52,90.659) (53,90.210) (54,90.201)
+(55,90.132) (56,90.124) (57,90.046) (58,90.037) (59,89.968) (60,89.933)
+(61,89.890) (62,89.778) (63,89.769) (64,89.692) (65,89.657) (66,89.640)
+(67,89.294) (68,89.242) (69,89.156) (70,89.121) (71,89.087) (72,89.035)
+(73,89.018) (74,88.966) (75,88.922) (76,88.914) (77,88.905) (78,88.897)
+(79,88.888) (80,88.879) (81,88.871) (82,88.862) (83,88.853) (84,88.836)
+(85,88.819) (86,88.793) (87,88.750) (88,88.698) (89,88.681) (90,88.663)
+(91,88.646) (92,88.637) (93,88.629) (94,88.611) (95,88.594) (96,88.586)
+(97,81.189) (98,81.180) (99,81.077) (100,81.008) (101,80.964) (102,80.895)
+(103,80.835) (104,79.806) (105,79.608) (106,79.513) (107,79.461) (108,79.383)
+(109,79.176) (110,79.046) (111,79.228) (112,79.098) (113,78.916) (114,78.856)
+(115,78.752) (116,78.502) (117,79.348) (118,78.433) (119,79.072) (120,78.147)
+(121,78.640) (122,78.363) (123,77.940) (124,77.664) (125,77.594) (126,77.370)
+(127,76.998) (128,76.981) (129,76.972) (130,76.670) (131,76.653) (132,76.583)
+(133,76.454) (134,76.402) (135,75.987) (136,75.598) (137,75.547) (138,75.417)
+(139,75.253) (140,75.114) (141,75.080) (142,75.037) (143,75.028) (144,74.968)
+(145,74.743) (146,74.717) (147,74.708) (148,74.665) (149,74.259) (150,73.801)
+(151,73.741) (152,73.706) (153,70.189) (154,70.146) (155,68.962) (156,68.651)
+(157,68.617) (158,68.306) (159,68.228) (160,68.202) (161,68.141) (162,68.124)
+(163,67.744) (164,67.588) (165,67.571) (166,67.467) (167,66.733) (168,66.664)
+(169,66.655) (170,66.543) (171,66.500) (172,66.465) (173,66.422) (174,66.405)
+(175,66.379) (176,66.370) (177,66.344) (178,66.318) (179,66.275) (180,66.249)
+(181,66.232) (182,66.223) (183,66.128) (184,66.119) (185,66.111) (186,66.102)
+(187,66.059) (188,66.050) (189,66.033) (190,66.024) (191,66.016) (192,65.998)
+(193,65.990) (194,65.955) (195,65.929) (196,65.877) (197,65.273) (198,65.212)
+(199,65.160) (200,65.143) (201,65.100) (202,65.091) (203,65.083) (204,65.074)
+(205,65.065) (206,64.728) (207,64.720) (208,64.642) (209,64.625) (210,64.616)
+(211,64.599) (212,64.573) (213,64.564) (214,64.547) (215,64.262) (216,64.218)
+(217,64.210) (218,64.201) (219,64.184) (220,64.167) (221,64.158) (222,64.149)
+(223,64.097) (224,64.063) (225,64.054) (226,64.046) (227,64.028) (228,64.011)
+(229,64.002) (230,63.994) (231,63.519) (232,63.493) (233,63.484) (234,63.475)
+(235,63.415) (236,63.406) (237,63.398) (238,63.311) (239,63.225) (240,63.216)
+(241,63.199) (242,63.190) (243,63.182) (244,63.173) (245,63.173) (246,63.164)
+(247,64.149) (248,63.735) (249,63.735) (250,63.717) (251,63.674) (252,63.665)
+(253,63.398) (254,63.389) (255,63.398) (256,63.389) (257,63.380) (258,63.372)
+(259,63.363) (260,63.277) (261,63.268) (262,63.259) (263,63.251) (264,63.242)
+(265,63.233) (266,63.225) (267,63.216) (268,63.207) (269,63.164) (270,63.156)
+(271,63.017) (272,62.698) (273,62.058) (274,62.006) (275,61.998) (276,61.989)
+(277,61.980) (278,61.402) (279,61.393) (280,61.384) (281,61.332) (282,61.315)
+(283,61.306) (284,61.151) (285,61.125) (286,61.116) (287,61.108) (288,60.952)
+(289,60.883) (290,60.874) (291,60.866) (292,60.857) (293,60.849) (294,60.840)
+(295,60.831) (296,60.797) (297,60.788) (298,60.771) (299,60.762) (300,60.753)
+(301,60.909) (302,60.900) (303,60.892) (304,60.719) (305,60.572) (306,60.460)
+(307,60.451) (308,60.399) (309,60.270) (310,60.512) (311,60.192) (312,60.166)
+(313,60.555) (314,60.546) (315,60.537) (316,60.468) (317,60.451) (318,60.382)
+(319,60.373) (320,60.356) (321,60.347) (322,60.321) (324,60.321) (325,60.330)
+(326,60.321) (327,60.330) (328,60.330) (329,60.321) (330,60.313) (331,60.313)
+(332,60.287) (333,60.278) (334,60.252) (335,60.244) (336,60.235) (337,60.226)
+(338,60.235) (339,60.200) (340,60.192) (341,60.183) (342,60.183) (343,60.157)
+(344,60.157) (345,60.149) (346,60.123) (347,60.114) (348,60.123) (349,60.123)
+(350,60.131) (351,60.123) (352,60.079) (353,60.062) (354,60.054) (355,60.045)
+(356,60.028) (357,60.019) (358,60.010) (359,60.002) (360,59.993) (361,59.976)
+(362,59.941) (363,59.907) (364,59.872) (365,59.838) (366,59.803) (367,59.725)
+(368,59.708) (369,59.682) (370,59.630) (371,59.622) (372,59.561) (373,59.552)
+};
+\fill[rust] (373,59.552) circle (1.45pt);
+\node[anchor=west,text=rust] at (378,59.552) {Cycles 59.6\%};
+\draw[teal,line width=1.3pt,line join=round] plot coordinates {
+(1,100.000) (2,99.991) (3,95.846) (4,95.829) (5,95.797) (6,95.420)
+(7,95.404) (8,95.150) (9,95.142) (10,95.134) (11,95.028) (12,95.003)
+(13,94.832) (14,94.808) (15,94.791) (16,94.767) (17,94.751) (18,94.066)
+(19,93.949) (20,93.919) (21,89.479) (22,89.398) (23,89.333) (24,89.186)
+(25,89.063) (26,89.031) (27,88.982) (28,88.941) (29,87.766) (30,87.309)
+(31,87.235) (32,87.037) (33,86.915) (34,86.874) (35,86.858) (36,86.842)
+(37,86.778) (38,86.762) (39,86.754) (40,86.427) (41,86.329) (42,86.223)
+(43,86.207) (44,85.946) (45,85.922) (46,85.751) (47,85.645) (48,85.613)
+(49,85.605) (50,85.442) (51,85.434) (52,85.393) (53,84.970) (54,84.962)
+(55,84.897) (56,84.888) (57,84.815) (58,84.807) (59,84.742) (60,84.709)
+(61,84.669) (62,84.563) (63,84.555) (64,84.481) (65,84.449) (66,84.433)
+(67,84.107) (68,84.058) (69,83.977) (70,83.944) (71,83.912) (72,83.863)
+(73,83.847) (74,83.798) (75,83.757) (76,83.749) (77,83.741) (78,83.733)
+(79,83.725) (80,83.716) (81,83.708) (82,83.700) (83,83.692) (84,83.676)
+(85,83.659) (86,83.635) (87,83.594) (88,83.545) (89,83.529) (90,83.513)
+(91,83.497) (92,83.489) (93,83.480) (94,83.464) (95,83.448) (96,83.440)
+(97,73.836) (98,73.828) (99,73.734) (100,73.671) (101,73.632) (102,73.569)
+(103,73.514) (104,72.579) (105,72.398) (106,72.311) (107,72.264) (108,71.598)
+(109,71.016) (110,70.900) (111,70.864) (112,70.748) (113,70.586) (114,70.532)
+(115,70.439) (116,70.215) (117,70.180) (118,70.153) (119,69.935) (120,69.313)
+(121,68.963) (122,68.721) (123,68.350) (124,68.107) (125,68.047) (126,67.850)
+(127,67.524) (128,67.509) (129,67.501) (130,67.236) (131,67.221) (132,67.160)
+(133,67.046) (134,67.001) (135,66.637) (136,66.296) (137,66.251) (138,66.137)
+(139,65.993) (140,65.872) (141,65.841) (142,65.804) (143,65.796) (144,65.743)
+(145,65.546) (146,65.523) (147,65.516) (148,65.478) (149,65.122) (150,64.720)
+(151,64.667) (152,64.637) (153,59.799) (154,59.762) (155,58.754) (156,58.489)
+(157,58.459) (158,58.194) (159,58.128) (160,58.106) (161,58.054) (162,58.040)
+(163,57.716) (164,57.583) (165,57.568) (166,57.480) (167,56.854) (168,56.795)
+(169,56.788) (170,56.692) (171,56.656) (172,56.626) (173,56.589) (174,56.575)
+(175,56.552) (176,56.545) (177,56.523) (178,56.501) (179,56.464) (180,56.442)
+(181,56.427) (182,56.420) (183,56.339) (184,56.332) (185,56.324) (186,56.317)
+(187,56.280) (188,56.273) (189,56.258) (190,56.251) (191,56.243) (192,56.229)
+(193,56.221) (194,56.192) (195,56.170) (196,56.125) (197,55.610) (198,55.559)
+(199,55.514) (200,55.500) (201,55.463) (202,55.456) (203,55.448) (204,55.441)
+(205,55.433) (206,55.146) (207,55.139) (208,55.073) (209,55.058) (210,55.051)
+(211,55.036) (212,55.014) (213,55.006) (214,54.992) (215,54.749) (216,54.712)
+(217,54.705) (218,54.697) (219,54.683) (220,54.668) (221,54.660) (222,54.653)
+(223,54.609) (224,54.580) (225,54.572) (226,54.565) (227,54.550) (228,54.535)
+(229,54.528) (230,54.521) (231,54.116) (232,54.094) (233,54.086) (234,54.079)
+(235,54.027) (236,54.020) (237,54.013) (238,53.939) (239,53.865) (240,53.858)
+(241,53.843) (242,53.836) (243,53.829) (244,53.821) (245,53.802) (246,53.794)
+(247,53.211) (248,52.867) (249,52.847) (250,52.832) (251,52.797) (252,52.789)
+(253,52.587) (254,52.580) (255,52.567) (256,52.560) (257,52.553) (258,52.546)
+(259,52.539) (260,52.467) (261,52.460) (262,52.453) (263,52.446) (264,52.438)
+(265,52.431) (266,52.424) (267,52.417) (268,52.410) (269,52.374) (270,52.367)
+(271,52.252) (272,51.987) (273,51.457) (274,51.414) (275,51.407) (276,51.399)
+(277,51.392) (278,50.912) (279,50.905) (280,50.898) (281,50.855) (282,50.841)
+(283,50.833) (284,50.704) (285,50.683) (286,50.676) (287,50.669) (288,50.540)
+(289,50.482) (290,50.475) (291,50.468) (292,50.461) (293,50.454) (294,50.447)
+(295,50.439) (296,50.411) (297,50.404) (298,50.389) (299,50.382) (300,50.375)
+(301,49.914) (302,49.907) (303,49.900) (304,49.758) (305,49.638) (306,49.546)
+(307,49.539) (308,49.496) (309,49.390) (310,49.286) (311,49.242) (312,49.221)
+(313,49.123) (314,49.116) (315,49.109) (316,49.053) (317,49.039) (318,48.983)
+(319,48.976) (320,48.961) (321,48.954) (322,48.933) (323,48.915) (324,48.905)
+(325,48.903) (326,48.896) (327,48.893) (328,48.884) (329,48.877) (330,48.870)
+(331,48.861) (332,48.840) (333,48.833) (334,48.812) (335,48.805) (336,48.798)
+(337,48.791) (338,48.788) (339,48.770) (340,48.763) (341,48.756) (342,48.746)
+(343,48.725) (344,48.716) (345,48.709) (346,48.688) (347,48.681) (348,48.678)
+(349,48.669) (350,48.667) (351,48.660) (352,48.625) (353,48.611) (354,48.604)
+(355,48.597) (356,48.583) (357,48.576) (358,48.569) (359,48.562) (360,48.555)
+(361,48.541) (362,48.513) (363,48.485) (364,48.457) (365,48.429) (366,48.401)
+(367,48.338) (368,48.324) (369,48.303) (370,48.261) (371,48.254) (372,48.205)
+(373,48.198)
+};
+\fill[teal] (373,48.198) circle (1.45pt);
+\node[anchor=west,text=teal] at (378,48.198) {Product 48.2\%};
+\fill[teal] (97,73.836) circle (1.75pt);
+\end{tikzpicture}
+% --- End fig-yukon.tex ---
+\caption{Evolution of the full-track objective. Each quantity is
+shown as a percentage of its own initial value. The horizontal axis
+counts records, so it does not measure elapsed time.}
+\label{fig:history}
+\end{figure}
+
+In 331 of 372 transitions the signature length stayed fixed and the
+cycle count fell. Seven transitions increased signature size and
+17 increased cycles. All improved the product. The largest single
+decrease, at record 97 in Figure~\ref{fig:history}, took the score
+from 61,840,064 to 54,722,304. Both factors fell, while the witness
+grew from 13,712 to 25,240 bytes.
+
+\begin{table}[ht]
+\centering\small
+\caption{Selected sig.golf records. The official objective is
+signature bytes times certified verification cycles. The final cache
+is 131,072 bytes and the expanded witness is 21,756 bytes.}
+\label{tab:yukon}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Record & Signature B & Witness B & Cycles & Product\\
+\midrule
+Initial & 6,404 & 6,404 & 11,573 & 74,113,492\\
+End of September & 6,048 & 16,384 & 10,955 & 66,255,840\\
+End of October & 5,195 & 22,012 & 6,996 & 36,344,220\\
+First 5,183-byte entry & 5,183 & 21,756 & 6,959 & 36,068,497\\
+End of November & 5,183 & 21,756 & 6,912 & 35,824,896\\
+Final & 5,183 & 21,756 & 6,892 & 35,721,236\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The product fell by 51.8\%, the signature size by 19.1\%, and
+the cycle count by 40.4\%. The competition allows a separate
+expander and charges the verification program for its witness.
+It requires a 16-byte public key, 32-byte messages, $2^{32}$
+signing requests, a 127-bit security statement under its own
+counting mode and Lean certificates for four concrete RV64IM images
+\cite{yukonrules}. Its oracle consumes complete 64-byte blocks.
+The security game charges all hash
+calls, including key generation and signing, and addresses both
+witness and signature forgeries. The score of a hypothetical eligible 4,064-byte entry would improve
+on the final product if its certified verifier needed at most
+8,789 cycles. None of our profiles is such an entry. A count of
+605 Keccak permutations cannot be substituted for that cycle count.
+
+\paragraph{Security and deployment limits.}
+The bounds assume a fixed profile and independently generated
+seeds. A user choosing a target after observing many keys is covered
+by the Multi profiles under the conditions of Section~\ref{sec:multi}.
+A mix of profiles, exposure of seeds and arbitrary correlated keys
+are outside those claims. The argument uses classical comparisons
+with hidden fields.
+Quantum access would require additional work even for the
+message-reprogramming step \cite{reprogram}. We give no quantum
+query exponent for these parameters.
+
+The public key has a 17-byte prefix and a 19-byte root. Identical
+total lengths do not provide interoperability with \lean{}.
+The application must bind the profile, version, network and
+operation to the registered account or message. A wallet must
+enforce a conservative lifetime policy across all copies of its
+key. We have not specified a production key-management system.
+The reference code buffers guard starts in memory, as much as
+171,456 bytes before other storage. This is additional to the
+immutable cache. A streaming expander could reduce temporary memory.
+The implementation has variable retry times and data-dependent
+control flow. It has not undergone side-channel review, fault
+analysis or an independent cryptographic audit.
+
+\section{Conclusion}
+Internal guards allow a designer to choose how many leaf paths
+share each private chain. The optimum in the Standard placement
+experiment is one level above the leaves. Combining that choice
+with a two-level hypertree and mixed-radix encodings gives a
+4,064-byte signature verified in 605 permutations. The comparison
+with \lean{} is strongest for the standard signing budget, where
+setup, retained tree data and verification work all decrease.
+The Compact profile is preferable on transmission and verification
+alone and expensive at setup. The two Multi profiles spend more
+bytes to support a large population of potential targets. The principal remaining validation
+task is independent review of the full reduction and its connection
+to the executable implementation.
+% --- End discussion.tex ---
+\begingroup
+\small
+\linespread{0.96}\selectfont
+\raggedright
+% The two BibTeX versions disagree about the widest label.
+% Keep the indent stable when rebuilding with either version.
+\let\alphalist\thebibliography
+\renewcommand{\thebibliography}[1]{\alphalist{WLC{\etalchar{+}}26}}
+% --- Begin inline references ---
+\newcommand{\etalchar}[1]{$^{#1}$}
+\begin{thebibliography}{WLC{\etalchar{+}}26}
+
+\bibitem[AK25]{AK}
+Mehdi Abri and Jonathan Katz.
+\newblock Shorter hash-based signatures using forced pruning.
+\newblock \href{https://eprint.iacr.org/2025/2069}{Cryptology ePrint Archive,
+  Paper 2025/2069}, 2025.
+
+\bibitem[BHH{\etalchar{+}}15]{SPHINCS}
+Daniel~J. Bernstein, Daira Hopwood, Andreas H{\"u}lsing, Tanja Lange, Ruben
+  Niederhagen, Louiza Papachristodoulou, Michael Schneider, Peter Schwabe, and
+  Zooko Wilcox-O'Hearn.
+\newblock {SPHINCS}: Practical stateless hash-based signatures.
+\newblock In {\em Advances in Cryptology -- EUROCRYPT 2015, Part I}, volume
+  9056 of {\em LNCS}, pages 368--397. Springer, 2015.
+\newblock \href{https://doi.org/10.1007/978-3-662-46800-5_15}{DOI
+  10.1007/978-3-662-46800-5\_15}.
+
+\bibitem[BHK{\etalchar{+}}19]{SPHINCSPlus}
+Daniel~J. Bernstein, Andreas H{\"u}lsing, Stefan K{\"o}lbl, Ruben Niederhagen,
+  Joost Rijneveld, and Peter Schwabe.
+\newblock The {SPHINCS+} signature framework.
+\newblock In {\em ACM SIGSAC Conference on Computer and Communications
+  Security}, pages 2129--2146. ACM, 2019.
+\newblock \href{https://doi.org/10.1145/3319535.3363229}{DOI
+  10.1145/3319535.3363229}.
+
+\bibitem[Coh26]{ring}
+Bram Cohen.
+\newblock A layered-ring few-time signature for stateless hash-based
+  signatures.
+\newblock
+  \href{https://github.com/bramcohen/layered-ring-hash-signatures/blob/f879f214997e0a8a33397d1c5a510745e28b4f25/paper/ring-fts.tex}{Manuscript
+  and code, revision f879f214}, December 2026.
+
+\bibitem[CYK16]{Cruz}
+Jason~Paul Cruz, Yoshio Yatani, and Yuichi Kaji.
+\newblock Constant-sum fingerprinting for {Winternitz} one-time signature.
+\newblock In {\em International Symposium on Information Theory and Its
+  Applications}, pages 703--707. IEEE, 2016.
+
+\bibitem[{Eth}26a]{leancost}
+{Ethereum contributors}.
+\newblock {leanSPHINCS} cost model and {EVM} measurements.
+\newblock
+  \href{https://github.com/ethereum/lean-sphincs/blob/a6d1db60a25539857124079b45ddc0c08d9fca65/scripts/scheme.py}{\texttt{scripts/scheme.py}}
+  and
+  \href{https://github.com/ethereum/lean-sphincs/blob/a6d1db60a25539857124079b45ddc0c08d9fca65/evm/gas.json}{\texttt{evm/gas.json}},
+  revision a6d1db60, December 2026.
+
+\bibitem[{Eth}26b]{leanmodel}
+{Ethereum contributors}.
+\newblock {leanSPHINCS} security model and theorems.
+\newblock
+  \href{https://github.com/ethereum/lean-sphincs/blob/a6d1db60a25539857124079b45ddc0c08d9fca65/formal/SECURITYMODEL.md}{Formal
+  development, security model, revision a6d1db60}, December 2026.
+
+\bibitem[{Eth}26c]{lean}
+{Ethereum contributors}.
+\newblock {leanSPHINCS}: Stateless hash-based signatures for {Ethereum}.
+\newblock
+  \href{https://github.com/ethereum/lean-sphincs/tree/a6d1db60a25539857124079b45ddc0c08d9fca65}{Specification
+  and reference implementation, revision a6d1db60}, December 2026.
+
+\bibitem[{Eth}26d]{transfer}
+{Ethereum contributors}.
+\newblock A two-hash transfer from ideal oracles to the random permutation
+  model.
+\newblock
+  \href{https://github.com/ethereum/lean-sphincs/blob/a6d1db60a25539857124079b45ddc0c08d9fca65/formal/Proof/Transfer/AdvBudget.lean}{\texttt{Proof/Transfer/AdvBudget.lean}},
+  \href{https://github.com/ethereum/lean-sphincs/blob/a6d1db60a25539857124079b45ddc0c08d9fca65/formal/Proof/Transfer/TwoOracles.lean}{\texttt{TwoOracles.lean}}
+  and
+  \href{https://github.com/ethereum/lean-sphincs/blob/a6d1db60a25539857124079b45ddc0c08d9fca65/formal/Proof/Transfer/TwoHashes.lean}{\texttt{TwoHashes.lean}},
+  revision a6d1db60, December 2026.
+
+\bibitem[HKRY23]{SPHINCSC}
+Andreas H{\"u}lsing, Mikhail~A. Kudinov, Eyal Ronen, and Eylon Yogev.
+\newblock {SPHINCS+C}: Compressing {SPHINCS+} with (almost) no cost.
+\newblock In {\em IEEE Symposium on Security and Privacy}, pages 1435--1453,
+  2023.
+\newblock \href{https://doi.org/10.1109/SP46215.2023.10179381}{Publisher
+  version}.
+
+\bibitem[JTDA26]{cuts}
+Jamie Judd, Louis Tajan, Conor Deegan, and Furkan Akal.
+\newblock {CUTS}: Chained uniform-sum tree signatures.
+\newblock \href{https://eprint.iacr.org/2026/2455}{Cryptology ePrint Archive,
+  Paper 2026/2455}, 2026.
+
+\bibitem[KKW25]{hypercube}
+Dmitry Khovratovich, Mikhail Kudinov, and Benedikt Wagner.
+\newblock At the top of the hypercube -- better size-time tradeoffs for
+  hash-based signatures.
+\newblock \href{https://eprint.iacr.org/2025/889}{Cryptology ePrint Archive,
+  Paper 2025/889}, 2025.
+
+\bibitem[Kud26]{reprogram}
+Mikhail Kudinov.
+\newblock Note on reprogramming techniques with application to hash-based
+  signatures.
+\newblock \href{https://eprint.iacr.org/2026/3191}{Cryptology ePrint Archive,
+  Paper 2026/3191}, 2026.
+
+\bibitem[Kum26]{kumar}
+Naman Kumar.
+\newblock Limits on the efficiency of hash-based signatures.
+\newblock \href{https://eprint.iacr.org/2026/3224}{Cryptology ePrint Archive,
+  Paper 2026/3224}, 2026.
+
+\bibitem[KWW26]{KWW}
+Mikhail Kudinov, Benedikt Wagner, and Emile Wambsgans.
+\newblock The exact bit security of hash-based signatures.
+\newblock \href{https://eprint.iacr.org/2026/2626}{Cryptology ePrint Archive,
+  Paper 2026/2626}, 2026.
+
+\bibitem[{Lay}26a]{yukonrules}
+{Layr Labs}.
+\newblock {sig.golf} rules.
+\newblock
+  \href{https://github.com/Layr-Labs/sig.golf/blob/06c954c4fe8c0e952834d7ee5c1fa85b8a5ab32f/RULES.md}{Rules
+  and proof obligations, revision 06c954c4}, 2026.
+
+\bibitem[{Lay}26b]{yukonclaim}
+{Layr Labs}.
+\newblock {sig.golf} submission and certified bounds.
+\newblock
+  \href{https://github.com/Layr-Labs/sig.golf/blob/06c954c4fe8c0e952834d7ee5c1fa85b8a5ab32f/submission/claim.json}{Machine-readable
+  claim} and
+  \href{https://github.com/Layr-Labs/sig.golf/blob/06c954c4fe8c0e952834d7ee5c1fa85b8a5ab32f/submission/Solution.lean}{Lean
+  statements}, revision 06c954c4, December 2026.
+
+\bibitem[{Nat}24]{FIPS205}
+{National Institute of Standards and Technology}.
+\newblock Stateless hash-based digital signature standard.
+\newblock FIPS 205, U.S. Department of Commerce, August 2024.
+\newblock \href{https://doi.org/10.6028/NIST.FIPS.205}{DOI
+  10.6028/NIST.FIPS.205}.
+
+\bibitem[QSZ25]{mixed}
+Zhen Qin, Siwei Sun, and Fangyu Zheng.
+\newblock Extending the {SPHINCS+} framework: Varying the tree heights and
+  chain lengths.
+\newblock \href{https://eprint.iacr.org/2025/2236}{Cryptology ePrint Archive,
+  Paper 2025/2236}, 2025.
+
+\bibitem[RY26]{RY}
+Chongxu Ren and Hongbo Yu.
+\newblock Shorter hash-based signatures via guarded sharing in a {DAG} model.
+\newblock \href{https://eprint.iacr.org/2026/2502}{Cryptology ePrint Archive,
+  Paper 2026/2502}, 2026.
+\newblock \href{https://opencryptology.org/2026/2502}{Open Cryptology copy}.
+
+\bibitem[RZCY26]{episodes}
+Chongxu Ren, Kaiyi Zhang, Haorui Cui, and Hongbo Yu.
+\newblock Prepared episodes for short online hash-based signatures.
+\newblock \href{https://eprint.iacr.org/2026/1708}{Cryptology ePrint Archive,
+  Paper 2026/1708}, 2026.
+
+\bibitem[RZY26]{RZY}
+Chongxu Ren, Kaiyi Zhang, and Hongbo Yu.
+\newblock Shorter hash-based signatures via bucket thinning.
+\newblock \href{https://eprint.iacr.org/2026/1328}{Cryptology ePrint Archive,
+  Paper 2026/1328}, 2026.
+
+\bibitem[WLC{\etalchar{+}}26]{Wang}
+Lizheng Wang, Qi~Liu, Hongrui Cui, Yuncong Hu, and Yu~Yu.
+\newblock Shorter few-time signatures from hash chains and blockwise forced
+  pruning.
+\newblock \href{https://eprint.iacr.org/2026/2374}{Cryptology ePrint Archive,
+  Paper 2026/2374}, 2026.
+
+\bibitem[{Yuk}26]{yukon}
+{Yukon}.
+\newblock {sig.golf} full track.
+\newblock \href{https://www.yukon.org/sig.golf}{Competition results}, accessed
+  13 December 2026, 2026.
+
+\bibitem[ZCY23]{revisit}
+Kaiyi Zhang, Hongrui Cui, and Yu~Yu.
+\newblock Revisiting the constant-sum winternitz one-time signature with
+  applications to {SPHINCS+} and {XMSS}.
+\newblock \href{https://eprint.iacr.org/2023/850}{Cryptology ePrint Archive,
+  Paper 2023/850}, 2023.
+
+\end{thebibliography}
+% --- End inline references ---
+\endgroup
+\appendix
+% --- Begin wire.tex ---
+\section{Byte specification}\label{app:wire}
+This appendix fixes the encoding for the five main parameter sets.
+All integers, including digest integers, are unsigned big-endian.
+All fields use their fixed widths, with leading zeros if needed.
+Keccak-256 uses suffix byte \texttt{01} and SHAKE256 uses
+\texttt{1f}, each with the final \texttt{80} padding bit and
+a 136-byte rate. Keccak-256 here is Ethereum's hash. The SHA3-256
+suffix \texttt{06} would give different signatures.
+
+\paragraph{Address.}
+Write $A(q,i,x,y,z,w,v)$ for the following concatenation, with
+$P$ fixed by the key. The first three literal bytes are hexadecimal.
+\begin{equation*}
+ \underbrace{\mathtt{47\,50\,01}}_{3}
+ \concat\underbrace{\id}_{1}\concat\underbrace{P}_{17}
+ \concat\underbrace{q}_{1}\concat\underbrace{i}_{4}
+ \concat\underbrace{x}_{1}\concat\underbrace{y}_{1}
+ \concat\underbrace{z}_{2}\concat\underbrace{w}_{1}
+ \concat\underbrace{v}_{1}.
+\end{equation*}
+Subscripts are byte lengths. The fields in
+Table~\ref{tab:domain} are decimal, with omitted entries zero.
+The prefix-derivation address itself uses $P=0^{136}$ in bits.
+The profile identifier is present even in this address. We reserve
+the entire 32-byte header on each call, including the salt and
+secret expansions.
+
+\begin{table}[ht]
+\centering\small
+\caption{Address schedule. $I$ is a global graph index, $\ell$ a graph
+layer, $o$ its owner, $z_p$ a heap node, $g$ a guard digit, $j$ a
+chain step, $s$ a one-time layer, $i$ its global leaf index, $d$ a
+one-time digit and $k$ a tree height. A dash denotes zero.}
+\label{tab:domain}
+\begin{tabular}{@{}r l cccccc l@{}}
+\toprule
+$q$ & Purpose & $i$ field & $x$ & $y$ & $z$ & $w$ & $v$ & Payload\\
+\midrule
+1 & Public prefix & -- & -- & -- & -- & -- & -- & $S$\\
+2 & Salt & -- & -- & -- & -- & -- & -- & $S\concat M$\\
+3 & Message & -- & -- & -- & -- & -- & -- & $R\concat M\concat\rho\concat\ctr$\\
+10 & Guard starts & $I$ & -- & -- & -- & -- & -- & $S$\\
+11 & Guard step & $I$ & $\ell$ & $o$ & $z_p$ & $g$ & $j$ & chain point\\
+12 & Edge step & $I$ & $\ell$ & $o$ & $z_p$ & -- & $j$ & chain point\\
+13 & Raw node & $I$ & $\ell$ & $o$ & $z_p$ & -- & -- & Eqs.~\eqref{eq:guardleaf}, \eqref{eq:guardparent}\\
+14 & Owner parent & $I$ & -- & -- & $z_p$ & -- & -- & left, right\\
+20 & One-time starts & $i$ & $s$ & -- & -- & -- & -- & $S$\\
+21 & One-time step & $i$ & $s$ & $d$ & -- & -- & $j$ & chain point\\
+22 & One-time label & $i$ & $s$ & -- & -- & -- & -- & ordered endpoints\\
+23 & One-time code & $i$ & $s$ & -- & -- & -- & -- & $B\concat\ctr$\\
+24 & Tree parent & $\floor{i/2^k}$ & $s$ & $k$ & -- & -- & -- & left, right\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Role 1 returns the first 17 bytes of $\HH$. Roles 2, 10 and 20
+use $\XX$ with lengths $24$, $19F$ and $19z_i$, respectively.
+Roles 3 and 23 use the entire 32-byte digest. All other roles return
+the first 19 bytes of $\HH$. Hash the address immediately followed
+by the payload. Adjacent items in a payload are concatenated with
+no length markers or separators.
+
+\paragraph{Indexing and expansion order.}
+An owner tree is numbered in binary heap order, with root 1, left
+child $2j$, right child $2j+1$ and leaf $x$ at $t+x$. Edge addresses
+use the child node number. The initial-owner tree has its own heap
+with leaves $O+o$. Read the guard expansion as consecutive 19-byte
+strings, in this order.
+\begin{enumerate}
+\item Graph layers from $r-1$ down to zero.
+\item Owners in increasing order within a layer.
+\item Nodes from $2t-1$ down to 1 within an owner.
+\item Applicable guard digits at the node in increasing order, counting
+      the first guard as digit $L$.
+\end{enumerate}
+One-time layer 0 is the top, layer 1 the optional lower layer.
+The global index at layer 1 is $I$, and that at layer 0 is
+$\floor{I/2^b}$. Read each one-time expansion in digit order.
+Step $j$ maps the point at position $j$ to position $j+1$.
+The first Merkle parent has height one. At height $k$ the order
+of the current label and sibling is determined by bit $k-1$,
+counting from the least significant bit of the global index.
+This global indexing distinguishes different lower trees.
+
+\paragraph{Encoding.}
+A public key is $P\concat R$. The message is exactly 36 bytes.
+A signature has the sequence of fields below.
+\begin{enumerate}
+\item $\rho$ (24 bytes), then the four-byte message counter.
+\item For $\ell=0,\ldots,r-1$, the $m$ graph points at that
+      layer, first the $L$ sibling points from root to leaf, then
+      guards in digit order. Each point is 19 bytes.
+\item The $u$ initial-owner siblings in order from leaf to root.
+\item When $b>0$, the lower one-time counter, one point per
+      one-time digit, then $b$ Merkle siblings from leaf to root.
+\item The top one-time counter, one point per digit, then $a$
+      Merkle siblings from leaf to root.
+\end{enumerate}
+All counters are four bytes with the first byte zero, since the
+search limit is $2^{24}$. A verifier accepts any in-range counter
+passing its tests. The signer always uses the first valid one.
+An extra byte, a missing byte or an out-of-range counter rejects.
+No auxiliary witness, sequence number, mutable verification state
+or delayed disclosure is used.
+
+\paragraph{Cache.}
+Store heights $j<a$ with $j\equiv a\pmod{2}$ in increasing
+order, with all labels at each height from left to right. Thus
+Multi-Standard stores heights $1,3,5,7,9$. The
+computation may use an empty cache by regenerating the top tree,
+which changes the work figures. The seed alone determines the cache
+and public key.
+
+\begin{samepage}
+\paragraph{Standard test vector.}
+Use consecutive byte values $0,\ldots,31$ for the seed and
+$0,\ldots,35$ for the message. The graph index is $40{,}901$.
+The message, lower and top counters are respectively $3{,}420$,
+$280$ and $1{,}403$. Generation of this signature takes 74,916
+permutations. The final line is a file checksum using SHA-256,
+provided solely for reproducing the artifact.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Field & Hexadecimal bytes\\
+\midrule
+$P$ & \texttt{9984e40fc4cd8c3a5be748ef730b26d404}\\
+$R$ & \texttt{8303e5324b7ff16d23650159b417bfaa3061de}\\
+$\rho$ & \texttt{cb1788bc1f085c5f7682a02a250dfe2d66ed9680511871c6}\\
+SHA-256($\sig$) & \texttt{802f629cdd632f9f0178c688ab040b6352683a2e2d9c5bde7ee1813c802f19d6}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{samepage}
+% --- End wire.tex ---
+\clearpage
+% --- Begin limited.tex ---
+\section{A 1,760-byte signature for \texorpdfstring{$2^{24}$}{2 to the 24th power} requests}\label{app:limited}
+
+Here we change the workload. Ren and Yu \cite[Tables 4--7]{RY}
+give a 2,228-byte complete signature at a limit of $2^{24}$
+requests with 128.018 filtered coverage bits. Their limited-use
+table allows over a billion logical hash calls to sign. How small
+can the entire signature be if we can also change the surrounding
+one-time layer and the split of the Merkle paths? This appendix
+specifies our answer and gives a single-user $q/2^{128}$ bound
+including verification work. It is a separate calculation from the
+143-bit profiles in Table~\ref{tab:headline}.
+
+\subsection{A single one-time layer and a tree of graphs}
+Keep $h=24$ and let $a\in\{18,19,20\}$, with $b=24-a$. Each top
+one-time key authenticates a fixed tree of $2^b$ independent graph
+roots. There is no one-time layer between a graph and that tree.
+For index $I$, take the consecutive group of $2^b$ graph roots with
+indices starting at $2^b\floor{I/2^b}$. Hash them in order as the
+leaves of a binary Merkle tree of height $b$. The top one-time key
+with index $\floor{I/2^b}$ authenticates its root. A signer regenerates
+the entire group, retaining the opening of graph $I$ and its $b$
+siblings. A verifier hashes the opened graph root up this path
+before checking the top one-time signature.
+
+This split keeps the total path length at $a+b=24$. The challenge
+distribution, graph disclosure, one-time code, verification cost and
+signature size are independent of the split. Increasing $a$ by one
+doubles the top setup work and halves the number of graphs
+regenerated per signature. A similar tree of independent components
+appears as the buckets of BGS-CC \cite{RY}. The changes here include
+an internal guard, a mixed-radix top code, packed labels, and the
+choice of the two path lengths.
+
+\begin{table}[ht]
+\centering\small
+\caption{Parameters used only in Appendix~\ref{app:limited}. The
+message space and the seed size remain 36 and 32 bytes respectively.}
+\label{tab:limited}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Parameter & Value\\
+\midrule
+Wire identifier for $a=18,19,20$ & $7,6,8$, respectively\\
+Label entropy and representation & 132 bits, padded to 17 bytes for hashing\\
+Prefix, root and salt fields & 17 bytes each\\
+$L,u,r$ & $7,8,5$\\
+Edge caps and guard caps & $(2,2,2,2,2,3,3\mid 8,8)$\\
+Guard depths, word sum and count & $(6,7)$,\quad $e=12$,\quad $N=19{,}165$\\
+Message multiplier, counter limit & $g_{\rm msg}=2^{25}$,\quad $J=2^{36}$\\
+Top code $(z,T,b_0,\lambda)$ & $(28,147,24,11)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Precise byte changes.}
+Use the address schedule in Appendix~\ref{app:wire} with the new
+identifier. The public prefix uses all 136 bits as before. To obtain
+a label from a digest or a 17-byte expansion chunk, keep its first
+132 bits and put four zero bits at the right. Include this padding
+in all subsequent hash inputs and in cached labels. The public key
+is $P\concat R$ of length 34 bytes. Check the low nibble of $R$
+for zero. The salt is an unmasked 17-byte expansion. In both
+counter hashes use five-byte big-endian counters strictly below $J$.
+Use role 24 at layer 1 for parents of graph roots and at layer 0
+for the top tree, keeping the global numbering of both. The
+one-time roles are used only at layer 0.
+
+The signature begins with the salt, the message counter and the
+top one-time counter, in that order. These occupy 27 bytes.
+The subsequent bit string contains, in order, the $5\cdot 9$ graph
+points, eight initial-owner siblings, $b$ siblings of the graph root,
+28 one-time points, and $a$ top siblings. Within each group use the
+orders of Appendix~\ref{app:wire}. Concatenate the 132 significant
+bits of every point, most significant bit first, and pad the
+result on the right with four zero bits exactly once. Reject
+nonzero padding and other lengths. In particular,
+\[
+          27+\ceil{(45+8+24+28)\cdot132/8}=1{,}760.
+\]
+The ordering of the counters and this final padding give a
+unique encoding of the fields. The signer transmits the first
+valid counter in each search.
+
+\subsection{Security calculation}
+\begin{corollary}[Packed variant]\label{cor:limited}
+For each fixed choice of Table~\ref{tab:limited}, one key and at
+most $2^{24}$ signing requests, the probability of a strong forgery
+with charged permutation work $q\ge1$ in the classical random
+permutation model is at most $q/2^{128}$.
+\end{corollary}
+\begin{proof}
+A prescribed structural label now has 132 independent bits in its
+canonical representation. A comparison with a hidden predecessor or
+a targeted output therefore costs $2^{-132}$. The salt prequery term
+is $2^{-136}$. Reversing the prescribed path below the one-time layer
+pins the graph root at the challenge index by the structural lemma.
+The same local disclosure and adaptive history proofs apply, giving
+\[
+  \beta'=2^{-256}+2^{-136}+2\cdot2^{-132}+\eta+\gamma .
+\]
+The counting calculation takes $s_{\max}=44$, a $2^{-280}$ grid,
+and a tail bounded by $2^{-183}$. The lower bounds for
+$-\log_2 C_*$, $-\log_2\gamma$, $-\log_2\eta$ and
+$-\log_2\beta'$ are respectively $105.029$, $130.029$, $129.026$
+and $128.209$. More precisely, the rational comparison gives
+$2^{128}\beta'<0.865$. Equation~\eqref{eq:failure} with the new $J$
+gives $\delta\le 2^{-1758}$.
+
+The longest expansion now uses $147{,}456$ chunks, so take
+$n_X=2{,}506{,}752$ and 18,432 rate blocks. For $q<2^{128}$
+the total number of permutation calls on a truncated run is below
+$2^{30}+2^{24}2^{38}+2^{128}<2^{129}$. Here the two counter
+searches each use at most $2^{36}$ calls and the fixed signing cost
+is below $2^{27}$. The transfer term $2^{-251}$ and $\delta$ fit
+the remaining margin exactly as in Corollary~\ref{cor:rpm}.
+\end{proof}
+
+The file \file{limited/check.py} computes the signed histogram in
+two ways. In the faster method each coordinate is either unrestricted
+or fixed to a positive value $w_i$ with $i\in S$. The latter restricts
+an avoiding word to values at most $w_i-1$. At the end we count
+the completions of all unrestricted target digits by extracting
+the coefficient for the residual sum. This counts the same pairs
+$(w,S)$ as~\eqref{eq:H}. The direct and grouped signed histograms
+agree entry by entry.
+
+\subsection{The effect of charging setup}
+An owner has 64 internal guards and 128 terminal guards. There are
+$256+4\cdot128=768$ owners. One graph costs $1{,}931{,}775$
+permutations to build. The graph verification takes
+$8+5(1+7+16+12)=188$ permutations. The one-time verification uses
+$1+147+4=152$. The total is $1+188+24+152=365$ permutations in
+362 hash calls. The one-time label input has 508 bytes. It accounts
+for the three additional permutations.
+
+For clarity we give two accounting conventions in
+Table~\ref{tab:limitedwork}. The first is the permutation convention
+used throughout this paper. The second charges one logical call
+per hash, one per individual secret chain start, and one for the
+salt. This mirrors the source-derivation charges of
+\cite[Section 5.2]{RY} even though the implementation uses long
+expansions. It makes the cost of one graph $2{,}060{,}799$ logical
+calls and that of one one-time public label 684 calls.
+Let $d_a$ be the number of permutations in the top path
+recomputation and $d'_a$ its logical cost. The expected signing
+budgets with the cache are
+\begin{align*}
+ S_{\rm perm}&=2^b\cdot1{,}931{,}776+512+d_a+
+                   \tau^{-1}+\tau_{W,0}^{-1},\\
+ S_{\rm logical}&=2^b\cdot2{,}060{,}800+536+d'_a+
+                   \tau^{-1}+\tau_{W,0}^{-1},\\
+ d_a&=\floor{a/2}+663(a\bmod 2),\qquad
+ d'_a=\floor{a/2}+684(a\bmod 2).
+\end{align*}
+The single salt derivation cancels the minus one in the number
+of parents of the graph-root tree. The seed-only logical budget adds
+$685\cdot2^a$ to regenerate the entire public key and cache on every
+call, even though the path could be collected during this computation.
+
+\begin{table}[ht]
+\centering\small
+\caption{Setup and signing budgets for the packed variant. Expected
+costs are rounded up. All three variants have the same signature
+length and the same verification cost.}
+\label{tab:limitedwork}
+\begin{tabular}{@{}crrrrr@{}}
+\toprule
+& &\multicolumn{2}{c}{Permutations}&
+                  \multicolumn{2}{c}{Logical calls to sign}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+$a$ & Cache (B) & Setup & Sign, cached & Cached & Seed only\\
+\midrule
+18 & 5,941,908 & 174,063,616 & 186,498,489 & 194,756,049 & 374,324,689\\
+19 & 5,941,908 & 348,127,232 & 124,682,320 & 128,811,133 & 487,948,413\\
+20 & 23,767,700 & 696,254,464 & 93,773,242 & 95,837,650 & 814,112,210\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ren and Yu report 1,243,947,910 signing calls and approximately
+410 verification calls for the complete 128-24 row. Their one-time
+verification term is an approximation \cite[Eq.~30]{RY}.
+At $a=18$ our seed-only logical budget is 69.9\% smaller. The
+complete signature saves 468 bytes, or 21.0\%. These are comparisons
+of published operation counts and encodings, without measuring
+their implementation. Most of the size difference comes from the
+surrounding layers. At $a=19$ our graph portion including its counter
+and $b$ siblings takes $5+58\cdot132/8=962$ bytes, compared with
+$2{,}228-1{,}456=772$ bytes for their component. The shorter
+one-time code more than pays for this increase. We make no claim
+that an internal guard alone accounts for this result or that these
+are the smallest possible parameters.
+% --- End limited.tex ---
+\clearpage
+% --- Begin reproduce.tex ---
+\section{Reproduction details}\label{app:reproduce}
+
+\paragraph{Pinned baseline.}
+We use revision \texttt{a6d1db60a25539857124079b45ddc0c08d9fca65}
+of 12 December 2026. The authoritative specification is the upstream
+Lean development. The artifact includes the MIT-licensed Python reference,
+cost script, Solidity verifier and the reported gas data. The actual
+signature and counts are checked by \file{bench/lean_baseline.py}.
+We used Python 3.13, PyCryptodome 3.24.1 and \file{hashlib.shake_256}
+for the reference sponges. The five main parameter sets are generated from
+\file{code/profiles.py}. Constants that affect verification are public
+and fixed before key generation.
+
+\paragraph{Native measurements.}
+The command in the artifact compiles a single benchmark with
+Apple Clang 17.0.0, \texttt{-std=c++17 -O3}, on an ARM64 Apple M4
+with macOS 26.3. The measurements use
+\texttt{CLOCK\_THREAD\_CPUTIME\_ID} and a separate monotonic clock.
+Each profile receives the same seed bytes $0,\ldots,31$.
+The first message is the test vector of Appendix~\ref{app:wire}.
+Messages 1 through 383 replace its last four bytes with the
+big-endian sample number. Three additional messages precede the
+measurements for warm-up. Each round rotates the execution order of
+the profiles. The reported 40-call averages include the loop and the
+success check. The signing time includes the production of the
+signature bytes and excludes any subsequent verification. Fresh key
+generation is measured separately. The machine was shared
+with other workloads. The permutation counts are portable across
+these conditions. The CPU times are implementation and host dependent.
+
+\paragraph{EVM measurements.}
+We compiled the upstream Solidity contract using solc 0.8.39,
+the IR pipeline, a target of 1,000,000 optimizer runs, and the
+Cancun EVM. We generated the other runtimes directly with
+\file{evm/assemble.py} and ran all bytecodes with py-evm 0.12.1b1
+using \texttt{CancunVM}. The ABI is
+\begin{center}
+\texttt{verify(bytes32,bytes32,bytes32,bytes32,bytes)}.
+\end{center}
+The static arguments are $P,R,M[0:32],M[32:36]$, each left-aligned
+and zero-padded to 32 bytes. The dynamic offset is 160, followed by
+the signature length, the signature and zero padding to 32 bytes.
+The selector is four bytes. Calldata length is
+$196+32\ceil{|\sig|/32}$. Our decoder rejects other offsets,
+nonzero padding or extra bytes. The upstream Solidity decoder
+allows additional representations. The measured calls use only
+the common canonical form. The EVM comparison uses messages 0
+through 95 of the CPU experiment.
+
+\paragraph{Arithmetic and proofs.}
+The files \file{proofs/coverage.py} and \file{proofs/certify.py}
+produce the integer intervals and check the rational security
+inequalities. The Lean files in \file{proofs/} require only the
+Lean 4.32.2 standard library. They have different roles.
+\begin{itemize}
+\item \file{Closure.lean} proves the local reachability statements.
+\item \file{LocalCount.lean} proves the inclusion--exclusion identity
+in~\eqref{eq:H} for a fixed target and arbitrary supplied subsets,
+given the two lists of possible visits. The separation into slot
+classes and the formulas for $A_w$ and $B_w$ are paper arguments.
+\item \file{Route.lean} proves that one can project the history process
+onto counts if states with the same count have equal outgoing
+multiplicities to each count. It also proves enclosure under
+repeated outward rounding of a nonnegative integer matrix divided
+by a common denominator. It takes the row multiplicities as inputs.
+\item \file{Reverse.lean} proves that prescribed output and visibility
+propagate to wire fields in an abstract trace under the two structural
+good-query conditions. It does not prove those conditions.
+\item \file{Adaptive.lean} proves a finite counting form of
+Lemma~\ref{lem:adaptive}. A state may include the transcript. With $m$
+equiprobable draws per step and at most $k$ marked choices from every
+state, the number $W$ of length-$n$ draw lists hitting a marked choice
+satisfies $mW\le nk m^n$. A second lemma sums this inequality over
+initial configurations with different $k$.
+\item \file{Independent.lean} implements the independent count.
+\file{Budget.lean} takes the upper interval endpoints as inputs and
+checks the final arithmetic by kernel reduction at denominator
+$2^{1024}$. It assumes the interval and retry bounds.
+\end{itemize}
+The connection between the cryptographic game and these individual
+statements is part of the paper argument. The upstream transfer result is in
+a separate development at the revision above. Its generic interface
+is defined in \file{Proof/Transfer/TwoHashes.lean} and
+\file{Proof/Transfer/TwoOracles.lean}, with the three lemmas used here
+in \file{Proof/Transfer/AdvBudget.lean}. Our local Lean checks do not
+build that library.
+
+\paragraph{Packed variant.}
+The implementation in \file{limited/limited.cpp} uses the same
+scalar Keccak code with independent tree and packing code. The Python
+verifier \file{limited/verify.py} reads the packed bit string and
+unranks words by counting suffix completions. The C++ signer uses
+a list of all 19,165 words. We verified one signature each for
+$a=18,20$ and three for $a=19$, and checked the counted work
+against the observed trial counts. The file \file{limited/check.py}
+reproduces the integer bounds and both work conventions, including
+regeneration of the public key. The timings of Table~\ref{tab:cpu}
+and the EVM experiments concern the main profiles only.
+
+\paragraph{Checks and artifacts.}
+The distribution includes raw per-message CPU and gas data,
+the extracted competition history, full signature vectors, experimental
+source and tests. The test suite compares hash outputs across rate
+boundaries and compares the two standalone verifiers against each
+valid vector. It also changes one bit per signature byte and every
+bit in the public key and message in turn for the native verifier.
+Selected malformed encodings are tested in the EVM. All reported
+counts and bounds can be checked offline once the build dependencies
+are installed. None of these tests replaces a security proof or an
+implementation audit.
+% --- End reproduce.tex ---
+\end{document}

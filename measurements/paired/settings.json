@@ -1,0 +1,36 @@
+{
+  "systems": "macOS-26.3-arm64-arm-64bit-Mach-O",
+  "cpu_count": 10,
+  "orders": [
+    [
+      "128s",
+      41,
+      36,
+      37,
+      "128f"
+    ],
+    [
+      "128f",
+      37,
+      41,
+      36,
+      "128s"
+    ],
+    [
+      36,
+      "128s",
+      37,
+      "128f",
+      41
+    ]
+  ],
+  "sign_workers": 10,
+  "verify_workers": 1,
+  "keygen_workers": 10,
+  "verify_repeats": 20,
+  "n": 40,
+  "machdep.cpu.brand_string": "Apple M4",
+  "hw.perflevel0.physicalcpu": "4",
+  "hw.perflevel1.physicalcpu": "6",
+  "hw.memsize": "25769803776"
+}

@@ -1,0 +1,9 @@
+*.sig binary
+*.pk binary
+*.raw binary
+*.bin binary
+*.zip binary
+*.woff2 binary
+*.csv -text
+GRAFT.html linguist-generated=true
+website/assets/offline.js linguist-generated=true

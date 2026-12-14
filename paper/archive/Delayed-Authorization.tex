@@ -1,0 +1,402 @@
+% Self-contained LaTeX manuscript. All figures and references are inline.
+% Build with "tectonic Delayed-Authorization.tex" or run LaTeX until references settle.
+% The author line and PDF author metadata are anonymous. Edit both together.
+% Standard LaTeX packages only. No shell escape or external data required.
+
+\documentclass[11pt,a4paper]{article}
+\newcommand{\shorttitle}{Delayed authorization with finalized admission windows}
+% --- Begin common.tex ---
+% Shared, standard TeX packages only. Built with the XeTeX engine in Tectonic.
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,textwidth=153mm,textheight=233mm,top=28mm,headheight=23pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,tabularx,array,enumitem,xcolor,tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit}
+\usepackage{fancyhdr}
+\definecolor{ink}{HTML}{142A43}
+\definecolor{teal}{HTML}{00655F}
+\definecolor{rust}{HTML}{9C481F}
+\definecolor{slate}{HTML}{435462}
+\definecolor{pale}{HTML}{E4F2EF}
+\definecolor{line}{HTML}{AABBC1}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=teal,urlcolor=teal,bookmarksnumbered=true]{hyperref}
+\urlstyle{same}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{slate}\shorttitle}
+\fancyhead[R]{\small\color{slate}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\thefootnote}{\arabic{footnote}}
+\renewcommand{\arraystretch}{1.13}
+\setlength{\tabcolsep}{5pt}
+\setlength{\abovecaptionskip}{7pt}
+\setlength{\belowcaptionskip}{4pt}
+\setlength{\emergencystretch}{1.5em}
+\setlist{leftmargin=*,topsep=4pt,itemsep=2pt,parsep=0pt}
+\raggedbottom
+\clubpenalty=5000 \widowpenalty=5000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\concat}{\mathbin{\|}}
+\newcommand{\algo}[1]{\mathsf{#1}}
+\newcommand{\kw}[1]{\textbf{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathbb N}
+\newcommand{\HH}{\mathsf{H}}
+\newcommand{\XX}{\mathsf{X}}
+\newcommand{\cut}[2]{\lfloor #1\rfloor_{#2}}
+\newcommand{\sig}{\sigma}
+\newcommand{\pk}{\mathsf{pk}}
+\newcommand{\sk}{\mathsf{sk}}
+\newcommand{\ind}[1]{\mathbf{1}_{\{#1\}}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\integers}[1]{\{0,\ldots,#1-1\}}
+\newcommand{\prb}{\mathop{\mathrm{Pr}}}
+\newcommand{\perm}{\textnormal{Keccak-}f[1600]}
+\newcommand{\lean}{\textsf{leanSPHINCS}}
+\newcommand{\splus}{\textsf{SPHINCS}$^{+}$}
+\newcommand{\scplus}{\textsf{SPHINCS+C}}
+\newcommand{\status}{Anonymous research draft}
+\newcommand{\draftdate}{14 December 2026}
+\newenvironment{procedure}[1]{%
+  \par\smallskip\noindent\hrule height .4pt\relax\vspace{4pt}\par\noindent
+  \textbf{#1}\par\nopagebreak\vspace{2pt}\hrule height .2pt\relax
+  \small\begin{enumerate}[label=\arabic*.,leftmargin=2em,itemsep=1.5pt,topsep=4pt]}%
+  {\end{enumerate}\hrule height .4pt\relax\par\smallskip}
+\newcommand{\file}[1]{\path{#1}}
+% --- End common.tex ---
+\hypersetup{pdftitle={Delayed Authorization with Finalized Admission Windows},
+ pdfsubject={Executable ledger model and amortized authorization costs},pdfauthor={Anonymous}}
+\newcommand{\Hash}[1]{\mathsf H_{#1}}
+\newcommand{\dom}[1]{\mathsf D_{#1}}
+\newcommand{\id}{\mathsf{id}}
+\newcommand{\ctx}{\mathsf{ctx}}
+\newcommand{\aid}{\mathsf{account}}
+\newcommand{\be}[2]{\mathsf{BE}_{#1}(#2)}
+\newcommand{\tagval}{\mathsf{tag}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Delayed Authorization with\\[3pt] Finalized Admission Windows\par}
+\vspace{10pt}
+{\large Anonymous companion note\par}
+\vspace{3pt}
+\draftdate
+\end{center}
+\begin{abstract}
+If a ledger can delay execution until it has finalized an admission
+window, it can amortize one sponsor signature across many unrelated
+wallets. Each wallet commits to an action under a future hash-chain
+key. After the window closes it releases the key. A ledger checks
+a batch of openings against the earlier commitments, with a way to
+skip missing users and settle them later. In an executable model with
+128 active accounts the two messages together require 96.52 bytes of
+authorization per transfer, excluding 88 bytes of action data. Long
+gaps increase the number to 448.52 and an isolated transfer costs
+4,211 bytes. The saving requires ledger state, data availability and
+a trustworthy signal of finality. This protocol provides no
+standalone signature for an individual delayed action.
+\end{abstract}
+
+\section{What the ledger contributes}
+A hash-chain key that becomes public is useful for authenticating
+past messages only if the verifier knows those messages arrived in
+time. TESLA uses delayed key disclosure for broadcast authentication
+\cite{tesla}. Here a finalized prefix of a ledger establishes the
+order. Commit--reveal alternatives for transaction authorization
+\cite{fj,qa} and Ethereum transaction frames \cite{frames} also
+separate admission from execution. We study an explicit combination
+of prepaid batches, an account cursor and a tree over sparse
+checkpoints. We make no priority claim.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\small]
+\fill[pale] (0,0) rectangle (5.65,1.05);
+\fill[slate!8] (5.65,0) rectangle (8.10,1.05);
+\fill[teal!14] (8.10,0) rectangle (14.15,1.05);
+\draw[ink,->,thick] (0,0)--(14.4,0);
+\draw[rust,thick] (8.10,-.15)--(8.10,1.36);
+\node at (2.825,.70) {\textbf{Admit tags for epoch $e$}};
+\node at (2.825,.28) {Sponsor pays for all slots};
+\node at (6.88,.53) {Wait};
+\node at (11.12,.70) {\textbf{Release and settle}};
+\node at (11.12,.28) {Anyone may submit the opening};
+\node[anchor=south,text=rust] at (8.10,1.33) {Entire epoch $e$ finalized};
+\node[anchor=north] at (2.825,-.12) {Keep $K_i$ secret};
+\node[anchor=north] at (11.12,-.12) {Close by epoch $e+8$};
+\end{tikzpicture}
+\caption{Inclusion of one receipt does not establish a safe release
+time. Every block allowed to admit a competing tag for the epoch
+must already be final.}
+\end{figure}
+
+Let $c$ be the epoch accepting new tags and $f<c$ the last
+\emph{completely finalized} epoch. Both are monotone. A wallet
+obtains $f$ from an independently verified view of consensus. It
+releases the secret for epoch $e$ only when $e\le f$, even if a
+sponsor has already shown it a receipt. The ledger uses the same
+predicate to permit redemption. A host ledger must supply these
+semantics. Waiting a fixed number of seconds alone is insufficient.
+
+\section{Accounts, chains and checkpoints}
+Write $\dom j$ for bytes \texttt{48 54 01} followed by one byte $j$
+and $\Hash j(x)$ for Keccak-256 of $\dom j\concat x$. Concatenations
+below use fixed field widths, and integers are unsigned big-endian
+unless stated otherwise. A network identifier $N$ is 32 bytes. The
+constants are $T=2^{19}$ usable epochs, stride $B=256$ and
+$q=T/B=2^{11}$ checkpoints.
+
+An honest wallet reads 64 bytes of SHAKE256 on $\dom{10}\concat S$
+for a uniform 32-byte master seed $S$. The first half is the seed
+of an immediate controller, the Standard signature in the accompanying
+paper \cite{paper}. Let $C$ be its 36-byte public key and $Z$ the
+second half of the expansion. A fresh master is used at enrollment.
+Starting at the absolute epoch $e_0$, compute
+\begin{align*}
+  \ctx&=\Hash2(N\concat C\concat\be8{e_0}\concat\be4T\concat\be4B),\\
+  K_T&=\Hash{11}(\ctx\concat Z),\\
+  K_{j-1}&=\Hash1(\ctx\concat\be4j\concat K_j),\qquad j=T,\ldots,1 .
+\end{align*}
+For the $q$ anchor positions $j=0,\ldots,q-1$ make a binary tree
+\begin{align*}
+ L_{0,j}&=\Hash3(\ctx\concat\be4j\concat K_{jB}),\\
+ L_{h,j}&=\Hash4(\ctx\concat\be1h\concat\be4j
+                      \concat L_{h-1,2j}\concat L_{h-1,2j+1}).
+\end{align*}
+Only \emph{hashed} leaves are included in sibling paths. Sending
+a raw future checkpoint as a sibling could reveal keys for windows
+that are still open. Register $(N,C,e_0,K_0,L_{11,0})$ at the
+32-byte account identifier
+\[
+               A=\Hash5(\ctx\concat K_0\concat L_{11,0}).
+\]
+The host handles funding and registration. The balance, nonce and
+a public cursor $(j,K_j)$ are the account's mutable records.
+The nonce starts at zero and the cursor at $(0,K_0)$.
+
+\paragraph{Storage and release cost.}
+A wallet caches $K_{jB}$ for $0\le j\le q$, or 65,568 bytes of
+\emph{private} data. The complete public checkpoint tree adds
+$4{,}095\cdot32=131{,}040$ bytes. Both can be rebuilt. These
+costs are in addition to the controller key and its optional cache.
+Initialization takes $T$ chain steps and $2q-1$ hashes for the tree,
+in addition to controller setup and the fixed derivations.
+For $i=e-e_0+1\in\{1,\ldots,T\}$ compute $K_i$ by descending from
+$K_{B\ceil{i/B}}$ in at most $B-1$ steps. In particular, release
+does not require a mutable wallet counter. Wallets still need a
+current view of the ledger nonce.
+
+\section{Authorization rules}
+A sponsor holds its own Standard key with public key $P$ and
+identifier $D=\Hash{12}(N\concat P)$. It prepays a credit balance.
+An action $x$ is exactly 88 bytes. It contains the 32-byte account
+identifier $A$, 32-byte recipient and three eight-byte fields for
+nonce, positive amount and reimbursement to $D$, respectively.
+The wallet authorizes these exact terms by sending the sponsor
+\[
+ t=\Hash7(A\concat\be4i\concat K_i\concat\Hash6(D\concat x)).
+\]
+This value can be formed before the cutoff. The only item the
+sponsor needs from the wallet for admission is $t$.
+
+\paragraph{Admission.}
+For $1\le n\le256$ tags define
+\begin{align*}
+ h &= D\concat\be8e\concat\be8s\concat\be2n,\\
+ b &= \Hash{13}(N\concat h\concat t_0\concat\cdots\concat t_{n-1}),
+\end{align*}
+where $s$ is the sponsor's next sequence number. The admission
+packet is $h$, all $n$ tags, and the 4,064-byte sponsor signature
+on $\dom{14}\concat b$. The ledger checks the encoding,
+$c=e$, the sequence number, available credit and signature. It
+debits the sponsor by two model units per slot, advances $s$, and
+records $h$ and a zero redemption bitmap at receipt $b$. The charge
+is due even if no slot ever opens. The ledger makes the entire
+admission packet available. Its recorded digest alone is insufficient
+to reconstruct missing tags for a partial opening.
+
+\paragraph{Redemption.}
+Require $e\le f$ and $c\le e+8$. A redemption packet starts with
+$b$ and an $n$-bit nonempty selection mask padded with zero high
+bits to $\ceil{n/8}$ bytes. Bit $j$ is at position $j\bmod8$ in
+byte $\floor{j/8}$, least significant bit first. No selected slot
+may already have been redeemed. Traverse slots in order using a
+temporary copy of the state.
+\begin{enumerate}
+\item For an unselected slot read its original 32-byte tag, even
+      if the slot has been redeemed. A selected slot begins with
+      $x$. Compute $i$ from the receipt epoch and the account,
+      requiring $1\le i\le T$ and $i\ge j$ for its cursor $(j,K_j)$.
+\item If $i=j$, use the cursor key. If $1\le i-j\le B$, read
+      $K_i$ and descend $i-j$ steps to check equality with $K_j$.
+      Otherwise read $K_i$ and eleven sibling hashes. For
+      $d=\floor{(i-1)/B}$, descend to $K_{dB}$, compute $L_{0,d}$
+      and reconstruct the registered checkpoint root. The ordering
+      at each step is determined by the low bit of the current
+      node index. The latter case costs at most 256 chain steps
+      and twelve tree hashes.
+\item Recompute the tag using the sponsor in $h$. Check that the
+      nonce is current, increment it, and set the cursor to $(i,K_i)$.
+      Debit the amount plus the exact fee, credit the recipient and
+      reimburse the named sponsor. Reject insufficient funds,
+      invalid amounts or nonce overflow.
+\item After the last slot require the reconstructed receipt digest
+      to be $b$ and no extra bytes to remain. Commit all changes
+      together and mark the selected slots spent. Discard the receipt
+      when fully redeemed or expired. A failed check rolls back the
+      whole redemption, including its bitmap changes.
+\end{enumerate}
+A user can settle a subset of available openings without waiting for
+a missing participant. Another packet may settle the remaining slots
+before expiry. A packet constructed against an old cursor may require
+re-encoding. Redemption epochs at a given account are nondecreasing.
+
+\paragraph{Immediate controller.}
+A direct packet contains $\be8u$, $x$ with zero reimbursement, and
+the controller signature on
+$\dom8\concat\Hash9(N\concat\be8u\concat x)$. Check $c\le u$ and
+apply the same balance and nonce rules, leaving the chain cursor
+unchanged. The controller can move funds to a newly registered
+account after the last epoch. Any signed operation, including a
+sponsor batch, consumes a request from that key's signature budget.
+The implementation does not enforce these lifetime limits.
+
+\section{What is authenticated}
+We give a conditional argument so the role of the ledger is explicit.
+Consider a correctly enrolled honest account and an immutable receipt
+in a ledger with the stated finality rule. Assume the controller is
+uncompromised and the master and future keys remain secret until
+their release times.
+
+\begin{proposition}[Timing and binding]
+A redeemed delayed transfer for this account agrees with a wallet
+authorization issued before the admission cutoff, unless at least one
+of the following events occurs.
+\begin{enumerate}
+\item A check accepts a different preimage for a prescribed chain
+      value or tree node, or two different tag vectors give the same
+      receipt digest.
+\item An unauthorized party computes a valid tag using the unreleased
+      key before the cutoff, including by guessing or learning that key.
+\item A previously fixed tag opens to different terms or is matched
+      after the cutoff without a corresponding earlier computation.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+First pin the tag vector by the receipt digest. Starting from the
+registered cursor, each checked short descent pins the new key to
+its prescribed position unless a step has a different preimage.
+For a jump the same reasoning starts at the checkpoint root, proceeds
+down its ordered tree path and then up the preimage chain. A reused
+cursor key is already pinned. Induction covers earlier redemptions
+and selected slots in the current packet.
+
+Disclosure of $K_k$ also reveals every earlier key. If $k\ge i$
+is released, its absolute epoch and therefore epoch $e$ are at most
+the finalized frontier. Every later admissible epoch strictly exceeds
+that frontier. Thus there is no honest disclosure making $K_i$
+available while new tags for $e$ can still enter. The fixed tag
+must either have been computed with that key before closure or have
+been matched afterwards. In the first case its terms are those
+authorized by the wallet, subject to the listed exceptions. The nonce
+and slot bitmap prevent an opening from spending the same nonce twice.
+\end{proof}
+
+The proposition identifies obligations for the hash and finality
+models. It gives no concrete advantage bound for their composition.
+In particular, the 143-bit single-user bound of the signature paper
+does not carry over to the ledger. The file \file{Timing.lean}
+checks the order implication, the checkpoint index and step bounds,
+and the nonce inequality. It makes no assertion about consensus.
+
+Once the key is public, anyone can finish an admitted action whose
+terms they know. An intent may settle even if its author later
+regrets it. Copying a tag cannot change its reimbursement beneficiary.
+The protocol supplies no confidentiality after release, guarantee of
+inclusion or guarantee of fair ordering. A stalled finality frontier
+can make the redemption deadline pass. An incorrect finality signal
+can permit authorization of an arbitrary new action. Protecting
+future checkpoint material is as important as protecting the seed.
+
+\section{Measured packet sizes}
+Let $m$ be the number of slots selected in one redemption, $u$ the
+number requiring a new key and $v$ the number requiring a checkpoint
+path. The total byte cost of one admission and one redemption,
+less the $88m$ action bytes, is
+\begin{equation*}
+  50+4{,}064+32n+32+\ceil{n/8}
+    +32(n-m)+32u+352v.
+\end{equation*}
+Additional redemptions pay their opening costs again. The header,
+sponsor signature, missing tags, disclosure keys and paths are all
+included. The figures exclude host transaction envelopes, registration,
+storage fees, off-ledger traffic and consensus proofs.
+
+\begin{table}[ht]
+\centering\small
+\caption{Bytes from actual serialized and executed packets. Each
+row uses one admission and one redemption. For the jump row the
+first redemption occurs at relative epoch 1,000. Other rows start
+at relative epoch one.}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Case & Slots & Opened & Admission & Opening & Overhead per action\\
+\midrule
+Single & 1 & 1 & 4,146 & 153 & 4,211.00\\
+Distinct accounts & 8 & 8 & 4,370 & 993 & 582.38\\
+Distinct accounts & 32 & 32 & 5,138 & 3,876 & 193.69\\
+Distinct accounts & 64 & 64 & 6,162 & 7,720 & 128.91\\
+Distinct accounts & 128 & 128 & 8,210 & 15,408 & 96.52\\
+16 accounts & 128 & 128 & 8,210 & 11,824 & 68.52\\
+One account & 128 & 128 & 8,210 & 11,344 & 64.77\\
+128 long jumps & 128 & 128 & 8,210 & 60,464 & 448.52\\
+32 missing & 128 & 96 & 8,210 & 12,592 & 128.69\\
+64 missing & 128 & 64 & 8,210 & 9,776 & 193.03\\
+127 missing & 128 & 1 & 8,210 & 4,232 & 12,354.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The direct controller costs $4{,}064+8=4{,}072$ authorization
+bytes. The one-slot delayed packet costs more and adds a wait.
+With 128 separate users and short gaps, the full batch spends
+64 bytes per user on one tag and one key and shares the remaining
+4,162 bytes. If only a single slot opens, the original sponsor cost
+and the 127 missing tags make the packet especially expensive.
+
+The experiment in \file{batches.py} creates 128 deterministic
+wallets and a separate sponsor. It executes the ledger checks and
+compares actual lengths with the formula. The outputs are in
+\file{data/batches.json}. The state tests in \file{test_ledger.py}
+exercise timing, partial redemption, stale epochs, recovery,
+signatures, mutation of packet bytes and atomic rollback. All
+keys are synthetic test material. The code is an executable model
+with trusted inputs, without a consensus client or a deployable
+contract.
+
+\begin{thebibliography}{9}\small
+\bibitem{tesla} A. Perrig, D. Song, R. Canetti, J. D. Tygar and
+B. Briscoe. \href{https://www.rfc-editor.org/rfc/rfc4082.html}
+{Timed efficient stream loss-tolerant authentication (TESLA)}.
+RFC 4082, 2005.
+\bibitem{fj} K. Finlow-Bates, M. Jakobsson and H. Siadati.
+\href{https://arxiv.org/abs/2605.06853}{The cost of quantum resistance}.
+arXiv:2605.06853, 2026.
+\bibitem{qa} \href{https://github.com/amarshat/quantum-commit-authorization}
+{Quantum Commit Authorization}. Public repository and protocol description.
+\bibitem{frames} A. Forshtat and S. Nacson.
+\href{https://eips.ethereum.org/EIPS/eip-8209}
+{EIP-8209, Commit-Reveal Transaction Frames}. Draft proposal, 2026.
+\bibitem{paper} \emph{Prefix Guards for Stateless Hash-Based Signatures}.
+Accompanying anonymous research draft, 14 December 2026.
+\end{thebibliography}
+\end{document}
