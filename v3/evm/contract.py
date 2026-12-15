@@ -1,0 +1,219 @@
+"""GP5 pure verifier contract for the EIP-8141 proof-frame interface."""
+from asm import *
+sys.path.insert(0,str(HERE.parent/'reference'))
+from params import words,U
+BIT=162
+DROP=256-BIT
+class Verifier(Asm):
+ def __init__(self,p):
+    super().__init__()
+    self.p=p
+    self.sig=104
+    assert p.bits==BIT and p.n==21 and p.D<2**256 and p.DW<2**256
+    self.routines=set()
+    self.cursor=0
+    self.pfx=1792
+    self.idx=self.pfx+32
+    self.rec=self.idx+96
+    self.table=3040
+    self.span=max(p.c).bit_length()
+    self.width=(p.m*self.span+7)//8
+    self.all_words=list(words(p.c,p.e))
+    assert len(self.all_words)==p.N and self.rec+32*p.r<self.table and p.L<=7
+    assert 160+21*p.z+11<=self.pfx
+ def cd(self):
+    x=self.cursor;self.cursor+=1;return x
+ def raw(self,j):
+    i=j*BIT
+    self(self.sig+32+i//8,'CALLDATALOAD')
+    if i%8:self(i%8,'SHL')
+    self.truncate()
+ def truncate(self):self(DROP,'SHR',DROP,'SHL')
+ def digest(self,n,ptr=0):
+    super().digest(n,ptr)
+    if n!=57:self.truncate()
+ def check_threshold(self,t):
+    if t<U:
+        self('DUP1',t,'SWAP1 LT');self.need()
+ def header(self,role,layer=0,y=0):
+    self(self.pfx,'MLOAD',(role<<80)+(layer<<40)+(y<<32),'OR',self.idx,'MLOAD',48,'SHL OR',0,'MSTORE')
+ def prologue(self):
+    p=self.p
+    self('CALLDATASIZE',104+p.size,'EQ');self.need()
+    self(72,'CALLDATALOAD',63,'AND');self.reject_if()
+    if -p.labels*BIT%8:
+        self(72+p.size,'CALLDATALOAD',(1<<(-p.labels*BIT%8))-1,'AND');self.reject_if()
+    self(40,64,0,'CALLDATACOPY')
+    self(40,0,'HASH',0,'CALLDATALOAD EQ');self.need()
+    self.route()
+ def route(self):
+    p=self.p
+    self.challenge()
+    self('DUP1',(1<<p.h)-1,'AND',self.idx,'MSTORE',p.h,'SHR')
+    self('DUP1',(1<<p.u)-1,'AND',self.rec-33,'MSTORE8',p.u,'SHR')
+    table=self.table+(1-p.N*self.width)%32
+    self(p.N*self.width,'@table',table,'CODECOPY')
+    for l in range(p.r):
+        ptr=self.rec+32*l
+        self('DUP1',(1<<p.L)-1,'AND',ptr-1,'MSTORE8',p.L,'SHR')
+        self(p.N,'DUP2 MOD',self.width,'MUL',table,'ADD MLOAD',ptr,'MSTORE')
+        if l+1!=p.r:self(p.N,'SWAP1 DIV')
+        else:self('POP')
+    self.header(0)
+ def challenge(self):
+    # Resolved claim hash (32 bytes) padded on the right to 40 bytes.
+    prefix=(0x8500+self.p.id)<<240
+    self(64,'CALLDATALOAD',104,'SHR',88,'SHL',prefix,'OR')
+    self('DUP1',self.pfx,'MSTORE',3<<80,'OR',0,'MSTORE')
+    self(83,'CALLDATALOAD',32,'MSTORE')
+    self(32,'CALLDATALOAD',53,'MSTORE')
+    self(0,85,'MSTORE')
+    self(104,'CALLDATALOAD',93,'MSTORE')
+    self(121,0,'HASH');self.check_threshold(self.p.M)
+ def walk(self,cap,cd,digit=None,at=None):
+    if cap==0:self.raw(cd);return
+    self.routines.add(cap)
+    ret=self.fresh()
+    self('@'+ret)
+    self.raw(cd)
+    if at is None:
+        self('DUP'+str(digit[0]),256-(digit[1]+1)*self.span,'SHR',(1<<self.span)-1,'AND')
+    else:self(at,'MLOAD',0,'BYTE')
+    self(19,'MUL','@end'+str(cap),'SUB JUMP')
+    self.mark(ret,True)
+ def suffixes(self):
+    for cap in sorted(self.routines):
+        self.mark("full"+str(cap))
+        for i in range(cap):
+            start=len(self.b)
+            self('DEST',32,'MSTORE')
+            self.push(i,1)
+            self(31,'MSTORE8')
+            self.digest(53)
+            assert len(self.b)-start==19,(len(self.b)-start,cap)
+        self.mark('end'+str(cap),True)
+        self('SWAP1 JUMP')
+ def swap_order(self):
+    keep=self.fresh()
+    self(1,'AND','@'+keep,'JUMPI SWAP1')
+    self.mark(keep,True)
+
+ def graph(self):
+     p=self.p;t=1<<p.L;start=self.cursor
+     self.cursor+=p.m*p.r
+     self(0)
+     for l in reversed(range(p.r)):
+         self.mark('layer'+str(l))
+         ptr=self.rec+32*l
+         self.set8(26,l)
+         self(ptr-33,'MLOAD',0,'BYTE',27,'MSTORE8')
+         # node, word, successor. The heap node on stack stays a leaf.
+         self(ptr,'MLOAD',ptr-1,'MLOAD',0,'BYTE',t,'ADD SWAP2')
+         def node(stack_depth,shift,sibling=False):
+             self('DUP'+str(stack_depth))
+             if shift:self(shift,'SHR')
+             if sibling:self(1,'XOR')
+         def ad(stack_depth,shift,sibling=False):
+             node(stack_depth,shift,sibling);self(29,'MSTORE8')
+         def gp(j):return start+l*len(p.c)+j
+         for d in reversed(range(p.L+1)):
+             payload=1 if d==p.L else 2
+             if d!=p.L:
+                 # node word child -> node word right left
+                 c=p.c[d]
+                 shift=p.L-d-1
+                 if c:
+                     self.set8(21,12)
+                     ad(3,shift)
+                     if c>=2 and self.p.id==14:
+                         ret=self.fresh()
+                         self('@'+ret,'SWAP1','@full'+str(c),'JUMP')
+                         self.mark(ret,True)
+                     else:
+                         for i in range(c):
+                             self(32,'MSTORE');self.set8(31,i);self.digest(53)
+                     ad(3,shift,True)
+                 self.walk(c,gp(d),digit=(4,d))
+                 node(4,shift)
+                 self.swap_order()
+             ad(payload+2,p.L-d)
+             guards=[j for j,k in enumerate(p.pos,p.L) if k==d]
+             if guards:
+                 self.set8(21,11)
+                 for i,j in enumerate(guards):
+                     self.set8(30,j)
+                     self.walk(p.c[j],gp(j),digit=(3+payload+i,j))
+                 self.set8(30,0)
+             # Store in ascending byte order because MSTORE may overwrite
+             # the first 11 bytes of the next label.
+             offset=32
+             if len(guards)==1:
+                 self(offset,'MSTORE');offset+=21
+             elif guards:
+                 for i in reversed(range(1,len(guards)+1)):
+                     self('DUP'+str(i),offset,'MSTORE');offset+=21
+                 for _ in guards:self('POP')
+             if d==p.L and l==p.r-1:self('POP')
+             else:
+                 for _ in range(payload):
+                     self(offset,'MSTORE');offset+=21
+             self.set8(21,13)
+             self.set8(31,0)
+             self.digest(offset)
+         self('SWAP2 POP POP')
+     self.mark('owners')
+     self.header(14)
+     self(self.rec-33,'MLOAD',0,'BYTE',1<<p.u,'ADD SWAP1')
+     for _ in range(p.u):
+         self.raw(self.cd());self('DUP3');self.swap_order()
+         self(32,'MSTORE',53,'MSTORE',1,'SHR DUP1',29,'MSTORE8')
+         self.digest(74)
+     self('SWAP1 POP')
+ def path(self,layer,h):
+    for level in range(1,h+1):
+        self.raw(self.cd())
+        self(self.idx,'MLOAD')
+        self('DUP1',1,'SHR',self.idx,'MSTORE')
+        self.swap_order()
+        self(32,'MSTORE',53,'MSTORE')
+        self.header(24,layer,level)
+        self.digest(74)
+ def wots(self):
+    p=self.p
+    self.mark('wots')
+    self.header(23)
+    self(32,'MSTORE',self.sig+28,'CALLDATALOAD',53,'MSTORE',0)
+    self.digest(57)
+    self.check_threshold(p.A)
+    for i,c in enumerate(p.W):
+        self(c+1,'DUP2 MOD DUP1',self.rec+i,'MSTORE8 SWAP1 SWAP2 ADD SWAP1')
+        if i+1<p.z:self(c+1,'SWAP1 DIV')
+    self('POP',p.T,'EQ');self.need()
+    self.header(21)
+    for i,c in enumerate(p.W):
+        self.set8(27,i)
+        self.walk(c,self.cd(),at=self.rec+i)
+        self(160+21*i,'MSTORE')
+    self.header(22)
+    self(0,'MLOAD',128,'MSTORE')
+    self.digest(32+21*p.z,128)
+ def finish(self):
+    self(DROP,'SHR',83,'CALLDATALOAD',DROP,'SHR EQ');self.need()
+    self('STOP')
+    self.mark('reject',True)
+    self(0,0,'REVERT')
+ def build(self):
+    p=self.p
+    self.prologue()
+    self.graph()
+    self.path(1,p.b)
+    self.wots()
+    self.path(0,p.a)
+    assert self.cursor==p.labels
+    self.finish()
+    self.suffixes()
+    self.mark('table')
+    for dig in self.all_words:
+        v=sum(x<<(self.width*8-self.span*(i+1)) for i,x in enumerate(dig))
+        self.b.extend(v.to_bytes(self.width,'big'))
+    return self.done()

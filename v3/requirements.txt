@@ -1,0 +1,4 @@
+pycryptodome==3.24.1
+rlp==5.0.0
+py-evm==0.12.1b1
+numpy==2.5.5

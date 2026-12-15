@@ -1,0 +1,324 @@
+[
+  {
+    "id": 0,
+    "name": "leanSPHINCS Automated",
+    "sig_bytes": 6772,
+    "code_bytes": 22589,
+    "calls_including_key": 901,
+    "permutations_including_key": 921,
+    "proof_frame_bytes": 6912,
+    "other_frame_bytes": 42,
+    "content_bytes": 6954,
+    "wire_bytes": 7001,
+    "floor": 457056,
+    "max_gas": 457056,
+    "code_sha256": "278f4dbe3f42991231073ab2cfb2f14691e56d4aff383c466eb014dbc353e8ef",
+    "illustrative_native": 23485.5,
+    "pure_exec": {
+      "min": 88271,
+      "median": 88348.5,
+      "max": 88500
+    },
+    "standard_limit": {
+      "min": 260057,
+      "median": 260057.0,
+      "max": 260057
+    },
+    "abi_exec": {
+      "min": 89902,
+      "median": 89979.5,
+      "max": 90131
+    }
+  },
+  {
+    "id": 1,
+    "name": "leanSPHINCS Standard",
+    "sig_bytes": 6772,
+    "code_bytes": 22589,
+    "calls_including_key": 901,
+    "permutations_including_key": 921,
+    "proof_frame_bytes": 6912,
+    "other_frame_bytes": 42,
+    "content_bytes": 6954,
+    "wire_bytes": 7001,
+    "floor": 457056,
+    "max_gas": 457056,
+    "code_sha256": "278f4dbe3f42991231073ab2cfb2f14691e56d4aff383c466eb014dbc353e8ef",
+    "illustrative_native": 23485.5,
+    "pure_exec": {
+      "min": 88229,
+      "median": 88400.5,
+      "max": 88487
+    },
+    "standard_limit": {
+      "min": 260045,
+      "median": 260045.0,
+      "max": 260045
+    },
+    "abi_exec": {
+      "min": 89860,
+      "median": 90031.5,
+      "max": 90118
+    }
+  },
+  {
+    "id": 61,
+    "name": "Short",
+    "sig_bytes": 3090,
+    "code_bytes": 17648,
+    "calls_including_key": 640,
+    "permutations_including_key": 645,
+    "proof_frame_bytes": 3230,
+    "other_frame_bytes": 42,
+    "content_bytes": 3272,
+    "wire_bytes": 3319,
+    "floor": 221408,
+    "max_gas": 221408,
+    "code_sha256": "191295c1dcd841144ba95775494ab3ca39866409dda595a42ebaf20193100779",
+    "illustrative_native": 16447.5,
+    "pure_exec": {
+      "min": 73037,
+      "median": 73058.0,
+      "max": 73073
+    },
+    "standard_limit": {
+      "min": 201145,
+      "median": 201145.0,
+      "max": 201145
+    }
+  },
+  {
+    "id": 62,
+    "name": "Swift",
+    "sig_bytes": 3961,
+    "code_bytes": 19662,
+    "calls_including_key": 569,
+    "permutations_including_key": 576,
+    "proof_frame_bytes": 4101,
+    "other_frame_bytes": 42,
+    "content_bytes": 4143,
+    "wire_bytes": 4190,
+    "floor": 277152,
+    "max_gas": 277152,
+    "code_sha256": "17e9bc42c61d79433cb020973227ca8d21be13bcb1cf42b7ff0defac1d166a0b",
+    "illustrative_native": 14688.0,
+    "pure_exec": {
+      "min": 73040,
+      "median": 73071.5,
+      "max": 73097
+    },
+    "standard_limit": {
+      "min": 215069,
+      "median": 215069.0,
+      "max": 215069
+    }
+  },
+  {
+    "id": 63,
+    "name": "Balanced",
+    "sig_bytes": 3495,
+    "code_bytes": 17819,
+    "calls_including_key": 484,
+    "permutations_including_key": 491,
+    "proof_frame_bytes": 3635,
+    "other_frame_bytes": 42,
+    "content_bytes": 3677,
+    "wire_bytes": 3724,
+    "floor": 247328,
+    "max_gas": 247328,
+    "code_sha256": "558b51f71f20b34c60a45453342f25ba7114f6d0c598bb5f2363b2a05eba22f3",
+    "illustrative_native": 12520.5,
+    "pure_exec": {
+      "min": 64256,
+      "median": 64286.0,
+      "max": 64301
+    },
+    "standard_limit": {
+      "min": 207625,
+      "median": 207625.0,
+      "max": 207625
+    }
+  },
+  {
+    "id": 64,
+    "name": "Verify",
+    "sig_bytes": 4467,
+    "code_bytes": 15334,
+    "calls_including_key": 317,
+    "permutations_including_key": 327,
+    "proof_frame_bytes": 4607,
+    "other_frame_bytes": 42,
+    "content_bytes": 4649,
+    "wire_bytes": 4696,
+    "floor": 309536,
+    "max_gas": 309536,
+    "code_sha256": "ecb42cb299acc3c2cc7d44ed6d0b550e0e1a7f7eea61300df0a8a71b366fabce",
+    "illustrative_native": 8338.5,
+    "pure_exec": {
+      "min": 51654,
+      "median": 51688.5,
+      "max": 51714
+    },
+    "standard_limit": {
+      "min": 223177,
+      "median": 223177.0,
+      "max": 223177
+    }
+  },
+  {
+    "id": 65,
+    "name": "Verify-Fast",
+    "sig_bytes": 4649,
+    "code_bytes": 15915,
+    "calls_including_key": 327,
+    "permutations_including_key": 337,
+    "proof_frame_bytes": 4789,
+    "other_frame_bytes": 42,
+    "content_bytes": 4831,
+    "wire_bytes": 4878,
+    "floor": 321184,
+    "max_gas": 321184,
+    "code_sha256": "81ba9a1603660dcfbce9a6ad4722bc6bd499ef6032a5ca58450582d2c3ace49b",
+    "illustrative_native": 8593.5,
+    "pure_exec": {
+      "min": 53569,
+      "median": 53594.5,
+      "max": 53617
+    },
+    "standard_limit": {
+      "min": 226089,
+      "median": 226089.0,
+      "max": 226089
+    }
+  },
+  {
+    "id": 67,
+    "name": "Core",
+    "sig_bytes": 3981,
+    "code_bytes": 18001,
+    "calls_including_key": 392,
+    "permutations_including_key": 400,
+    "proof_frame_bytes": 4121,
+    "other_frame_bytes": 42,
+    "content_bytes": 4163,
+    "wire_bytes": 4210,
+    "floor": 278432,
+    "max_gas": 278432,
+    "code_sha256": "9cce20ade80aff3cee0d9d69026b6d7a8595911182f03b6e73def88ece21ce77",
+    "illustrative_native": 10200.0,
+    "pure_exec": {
+      "min": 59946,
+      "median": 59968.5,
+      "max": 59994
+    },
+    "standard_limit": {
+      "min": 215401,
+      "median": 215401.0,
+      "max": 215401
+    }
+  },
+  {
+    "id": 68,
+    "name": "Relay",
+    "sig_bytes": 3981,
+    "code_bytes": 18001,
+    "calls_including_key": 392,
+    "permutations_including_key": 400,
+    "proof_frame_bytes": 4121,
+    "other_frame_bytes": 42,
+    "content_bytes": 4163,
+    "wire_bytes": 4210,
+    "floor": 278432,
+    "max_gas": 278432,
+    "code_sha256": "ecc58ea173a66af45307f1c0e32e16af39e9a29c133881e3bea3130388d7fa85",
+    "illustrative_native": 10200.0,
+    "pure_exec": {
+      "min": 59952,
+      "median": 59979.0,
+      "max": 60006
+    },
+    "standard_limit": {
+      "min": 215389,
+      "median": 215389.0,
+      "max": 215389
+    }
+  },
+  {
+    "id": 71,
+    "name": "Wallet-Short",
+    "sig_bytes": 2928,
+    "code_bytes": 17037,
+    "calls_including_key": 632,
+    "permutations_including_key": 637,
+    "proof_frame_bytes": 3068,
+    "other_frame_bytes": 42,
+    "content_bytes": 3110,
+    "wire_bytes": 3157,
+    "floor": 211040,
+    "max_gas": 211040,
+    "code_sha256": "7c09c7ce35488201746b4b889aa651c61ed7729fdfe1d54dacc0584ae3e6ede9",
+    "illustrative_native": 16243.5,
+    "pure_exec": {
+      "min": 71621,
+      "median": 71664.5,
+      "max": 71699
+    },
+    "standard_limit": {
+      "min": 198541,
+      "median": 198541.0,
+      "max": 198541
+    }
+  },
+  {
+    "id": 72,
+    "name": "Wallet",
+    "sig_bytes": 3799,
+    "code_bytes": 19051,
+    "calls_including_key": 561,
+    "permutations_including_key": 568,
+    "proof_frame_bytes": 3939,
+    "other_frame_bytes": 42,
+    "content_bytes": 3981,
+    "wire_bytes": 4028,
+    "floor": 266784,
+    "max_gas": 266784,
+    "code_sha256": "c9afcc582f95e9ad6151d37fb7bfe630284d3804655796e91cceeac4c20b0e91",
+    "illustrative_native": 14484.0,
+    "pure_exec": {
+      "min": 71642,
+      "median": 71667.5,
+      "max": 71705
+    },
+    "standard_limit": {
+      "min": 212489,
+      "median": 212489.0,
+      "max": 212489
+    }
+  },
+  {
+    "id": 77,
+    "name": "Wallet-Core",
+    "sig_bytes": 3819,
+    "code_bytes": 17390,
+    "calls_including_key": 384,
+    "permutations_including_key": 392,
+    "proof_frame_bytes": 3959,
+    "other_frame_bytes": 42,
+    "content_bytes": 4001,
+    "wire_bytes": 4048,
+    "floor": 268064,
+    "max_gas": 268064,
+    "code_sha256": "af4a96ee13ebf59f7cd53a44bc3e57b9d0a40a46e3d65820845482a77eaf0434",
+    "illustrative_native": 9996.0,
+    "pure_exec": {
+      "min": 58551,
+      "median": 58572.0,
+      "max": 58602
+    },
+    "standard_limit": {
+      "min": 212809,
+      "median": 212809.0,
+      "max": 212809
+    }
+  }
+]

@@ -1,0 +1,20 @@
+name = "graft"
+version = "0.1.0"
+defaultTargets = ["Graft"]
+
+[[require]]
+name = "VCVio"
+git = "https://github.com/Verified-zkEVM/VCVio.git"
+rev = "f1e63c780de398fb62206dd5890f27e1ad64e0e6"
+
+[[lean_lib]]
+name = "LeanSphincsPrereq"
+srcDir = "Upstream"
+roots = ["Model", "Scheme", "Proof", "Statements"]
+globs = ["Model.+", "Scheme.+", "Proof.+", "Statements.+"]
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, weak.linter.unusedSectionVars = false, weak.linter.concreteInstances = false }
+
+[[lean_lib]]
+name = "Graft"
+roots = ["Graft"]
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, weak.linter.unusedSectionVars = false }

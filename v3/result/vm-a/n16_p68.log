@@ -1,0 +1,12 @@
+matched: n=16 prove_s=0.552082028 verify_s=0.009597181 proof=348672 cycles=1399270 memory=1510757 committed=32382976 keccak=6401 peak=2115518464 code=408490 tables=[220926, 495593, 159196, 482731, 34423, 6401] binding=ok
+
+aggregation, 16 leanSPHINCS signatures / guest 68
+  cycles (VM steps)           : 1,399,270 = 2^20.416
+    details                   : MUL 2^18.919 (35.4%)  DEREF 2^18.881 (34.5%)  XOR 2^17.753 (15.8%)  SET 2^17.28 (11.4%)  JUMP 2^15.071 (2.5%)  KECCAK 2^12.644 (0.5%)  MEMORY 2^20.527  BYTECODE 2^18.64  TOTAL_COMMITTED 2^24.949
+  proof size                  : 340.5 KiB
+  proving time                : 0.552 s ± 8.5%      peak memory 1.97 GiB
+  per signature               : 28.981 signatures/s
+  verifying                   : 9.597 ms
+
+experimental prover tier: base
+  passes                      : 0.549 s  0.574 s  0.533 s

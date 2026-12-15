@@ -1,0 +1,10 @@
+experimental prover tier: base
+  passes                      : 0.194 s  0.186 s  0.179 s
+
+aggregation, 16 leanSPHINCS signatures / guest 0
+  cycles (VM steps)           : 77,225 = 2^16.237
+    details                   : SET 2^15.065 (44.4%)  KECCAK 2^13.702 (17.3%)  DEREF 2^13.53 (15.3%)  MUL 2^12.863 (9.6%)  XOR 2^12.801 (9.2%)  JUMP 2^11.65 (4.2%)  MEMORY 2^17.156  BYTECODE 2^18.647  TOTAL_COMMITTED 2^22.014
+  proof size                  : 253.6 KiB
+  proving time                : 0.186 s ± 8.9%      peak memory 0.46 GiB
+  per signature               : 85.935 signatures/s
+  verifying                   : 8.421 ms

@@ -1,0 +1,472 @@
+{
+  "61": [
+    {
+      "logUsers": 0,
+      "bits": 159,
+      "coverageNumerator": 24560799566373,
+      "filteredNumerator": 775277765,
+      "fractionNumerator": 91761081799621971509111059867896221131877265896503,
+      "fractionDenominator": 93536104789177786765035829293842113257979682750464,
+      "utilization": 0.9810231247756515
+    },
+    {
+      "logUsers": 10,
+      "bits": 155,
+      "coverageNumerator": 69390238651401121,
+      "filteredNumerator": 2190348442258,
+      "fractionNumerator": 184895235309136457056305375383684773807221904700471,
+      "fractionDenominator": 1496577676626844588240573268701473812127674924007424,
+      "utilization": 0.1235453649996131
+    },
+    {
+      "logUsers": 20,
+      "bits": 151,
+      "coverageNumerator": 2220487636849705679,
+      "filteredNumerator": 70091150152403,
+      "fractionNumerator": 3073087332359986355212819782253609841181056673444919,
+      "fractionDenominator": 23945242826029513411849172299223580994042798784118784,
+      "utilization": 0.12833811520254904
+    },
+    {
+      "logUsers": 30,
+      "bits": 147,
+      "coverageNumerator": 71055604384177288185,
+      "filteredNumerator": 2242916805034277,
+      "fractionNumerator": 95506550021194873832704749371985809354834905465549879,
+      "fractionDenominator": 383123885216472214589586756787577295904684780545900544,
+      "utilization": 0.249283727030571
+    },
+    {
+      "logUsers": 40,
+      "bits": 144,
+      "coverageNumerator": 2273779345400060650185,
+      "filteredNumerator": 71773337922283307,
+      "fractionNumerator": 3064964513269498799226641617601413329546354240343176247,
+      "fractionDenominator": 3064991081731777716716694054300618367237478244367204352,
+      "utilization": 0.9999913316347192
+    }
+  ],
+  "62": [
+    {
+      "logUsers": 0,
+      "bits": 159,
+      "coverageNumerator": 662940127246,
+      "filteredNumerator": 102305527,
+      "fractionNumerator": 89052247329766064271955884171389349118123484096747,
+      "fractionDenominator": 93536104789177786765035829293842113257979682750464,
+      "utilization": 0.9520628160696027
+    },
+    {
+      "logUsers": 10,
+      "bits": 155,
+      "coverageNumerator": 12536090840328251,
+      "filteredNumerator": 1934581003786,
+      "fractionNumerator": 171335882244463182892206492625778376608945977403627,
+      "fractionDenominator": 1496577676626844588240573268701473812127674924007424,
+      "utilization": 0.1144851249088783
+    },
+    {
+      "logUsers": 20,
+      "bits": 151,
+      "coverageNumerator": 401205083099324119,
+      "filteredNumerator": 61914335359582,
+      "fractionNumerator": 2722603886516473669890121320263589185871712196995307,
+      "fractionDenominator": 23945242826029513411849172299223580994042798784118784,
+      "utilization": 0.113701243553767
+    },
+    {
+      "logUsers": 30,
+      "bits": 147,
+      "coverageNumerator": 12889943097010157746,
+      "filteredNumerator": 1989187807664526,
+      "fractionNumerator": 84711431839116340255025058451972187111167032085686507,
+      "fractionDenominator": 383123885216472214589586756787577295904684780545900544,
+      "utilization": 0.22110715386813534
+    },
+    {
+      "logUsers": 40,
+      "bits": 144,
+      "coverageNumerator": 465091747444073851969,
+      "filteredNumerator": 71773383830975311,
+      "fractionNumerator": 3064963785799899366344762536713270279572434288092621035,
+      "fractionDenominator": 3064991081731777716716694054300618367237478244367204352,
+      "utilization": 0.9999910942866878
+    }
+  ],
+  "63": [
+    {
+      "logUsers": 0,
+      "bits": 159,
+      "coverageNumerator": 49599829547821,
+      "filteredNumerator": 1583242772,
+      "fractionNumerator": 89115239433639810989567882065080969035692512356587,
+      "fractionDenominator": 93536104789177786765035829293842113257979682750464,
+      "utilization": 0.9527362683585956
+    },
+    {
+      "logUsers": 10,
+      "bits": 155,
+      "coverageNumerator": 68604547915707872,
+      "filteredNumerator": 2189879593803,
+      "fractionNumerator": 182195083304783561821784243600529790848680815732971,
+      "fractionDenominator": 1496577676626844588240573268701473812127674924007424,
+      "utilization": 0.12174114725233331
+    },
+    {
+      "logUsers": 20,
+      "bits": 151,
+      "coverageNumerator": 2195345533307802126,
+      "filteredNumerator": 70076147001855,
+      "fractionNumerator": 3069768959515914711243918659272250032963708608555243,
+      "fractionDenominator": 23945242826029513411849172299223580994042798784118784,
+      "utilization": 0.12819953348641525
+    },
+    {
+      "logUsers": 30,
+      "bits": 147,
+      "coverageNumerator": 70251057071123506824,
+      "filteredNumerator": 2242436704227687,
+      "fractionNumerator": 95483448581944883154224881175600462383043103374158059,
+      "fractionDenominator": 383123885216472214589586756787577295904684780545900544,
+      "utilization": 0.24922342946066894
+    },
+    {
+      "logUsers": 40,
+      "bits": 144,
+      "coverageNumerator": 2248033831676363144959,
+      "filteredNumerator": 71757974707668842,
+      "fractionNumerator": 3064308354181036632748908632303251556692081527457032427,
+      "fractionDenominator": 3064991081731777716716694054300618367237478244367204352,
+      "utilization": 0.9997772497431362
+    }
+  ],
+  "64": [
+    {
+      "logUsers": 0,
+      "bits": 159,
+      "coverageNumerator": 557481604977484,
+      "filteredNumerator": 32321521625,
+      "fractionNumerator": 674670360495252711601684318890247540851804189289953,
+      "fractionDenominator": 748288838313422294120286634350736906063837462003712,
+      "utilization": 0.9016175652384456
+    },
+    {
+      "logUsers": 10,
+      "bits": 155,
+      "coverageNumerator": 37757262663181836,
+      "filteredNumerator": 2189080627504,
+      "fractionNumerator": 1408577543037914266535264571206050680158182169439713,
+      "fractionDenominator": 11972621413014756705924586149611790497021399392059392,
+      "utilization": 0.11764988588937839
+    },
+    {
+      "logUsers": 20,
+      "bits": 151,
+      "coverageNumerator": 1208232417183744691,
+      "filteredNumerator": 70050580773641,
+      "fractionNumerator": 24500740690220376446890144839667789708293702656519649,
+      "fractionDenominator": 191561942608236107294793378393788647952342390272950272,
+      "utilization": 0.12789983415613462
+    },
+    {
+      "logUsers": 30,
+      "bits": 147,
+      "coverageNumerator": 38663449598892002922,
+      "filteredNumerator": 2241619294926485,
+      "fractionNumerator": 763540727434545817918188159459756109025835009155591649,
+      "fractionDenominator": 3064991081731777716716694054300618367237478244367204352,
+      "utilization": 0.24911678601137427
+    },
+    {
+      "logUsers": 40,
+      "bits": 144,
+      "coverageNumerator": 1237242930153009075370,
+      "filteredNumerator": 71732544651728263,
+      "fractionNumerator": 24505764722572643927371841323349035716979621065506483681,
+      "fractionDenominator": 24519928653854221733733552434404946937899825954937634816,
+      "utilization": 0.9994223502245243
+    }
+  ],
+  "65": [
+    {
+      "logUsers": 0,
+      "bits": 159,
+      "coverageNumerator": 203037579220383,
+      "filteredNumerator": 8867818799,
+      "fractionNumerator": 313281129287204966001716383807816363385714342199507,
+      "fractionDenominator": 374144419156711147060143317175368453031918731001856,
+      "utilization": 0.8373267466966721
+    },
+    {
+      "logUsers": 10,
+      "bits": 155,
+      "coverageNumerator": 46716434610813776,
+      "filteredNumerator": 2040375376084,
+      "fractionNumerator": 658924273850496112412223230874735038200640506527955,
+      "fractionDenominator": 5986310706507378352962293074805895248510699696029696,
+      "utilization": 0.11007184661067074
+    },
+    {
+      "logUsers": 20,
+      "bits": 151,
+      "coverageNumerator": 1495029094607835168,
+      "filteredNumerator": 65296518807121,
+      "fractionNumerator": 11421445005676994170837199239484244503420597575975123,
+      "fractionDenominator": 95780971304118053647396689196894323976171195136475136,
+      "utilization": 0.11924544980246964
+    },
+    {
+      "logUsers": 30,
+      "bits": 147,
+      "coverageNumerator": 47946594578728129106,
+      "filteredNumerator": 2094103536806783,
+      "fractionNumerator": 356651794441513411663811912274258362531212097053884627,
+      "fractionDenominator": 1532495540865888858358347027150309183618739122183602176,
+      "utilization": 0.2327261547788899
+    },
+    {
+      "logUsers": 40,
+      "bits": 144,
+      "coverageNumerator": 1642490503027361581920,
+      "filteredNumerator": 71737006596233429,
+      "fractionNumerator": 12253621458194760769097502299113930275893308671663374547,
+      "fractionDenominator": 12259964326927110866866776217202473468949912977468817408,
+      "utilization": 0.9994826356290109
+    }
+  ],
+  "67": [
+    {
+      "logUsers": 0,
+      "bits": 159,
+      "coverageNumerator": 581683063511917,
+      "filteredNumerator": 66584599761,
+      "fractionNumerator": 370234752620467040620260830951479740667901467659649,
+      "fractionDenominator": 374144419156711147060143317175368453031918731001856,
+      "utilization": 0.9895503812536983
+    },
+    {
+      "logUsers": 10,
+      "bits": 155,
+      "coverageNumerator": 19121456113619481,
+      "filteredNumerator": 2188811368318,
+      "fractionNumerator": 731312971152176607324490144941239736332632849354113,
+      "fractionDenominator": 5986310706507378352962293074805895248510699696029696,
+      "utilization": 0.1221642188330131
+    },
+    {
+      "logUsers": 20,
+      "bits": 151,
+      "coverageNumerator": 611886595635910198,
+      "filteredNumerator": 70041963786162,
+      "fractionNumerator": 12275974252372430234849147699682251280617498463931777,
+      "fractionDenominator": 95780971304118053647396689196894323976171195136475136,
+      "utilization": 0.12816715142086507
+    },
+    {
+      "logUsers": 30,
+      "bits": 147,
+      "coverageNumerator": 19580371060438023466,
+      "filteredNumerator": 2241342841167357,
+      "fractionNumerator": 381750397559232558657260444612523587178988132804562305,
+      "fractionDenominator": 1532495540865888858358347027150309183618739122183602176,
+      "utilization": 0.24910375748534733
+    },
+    {
+      "logUsers": 40,
+      "bits": 144,
+      "coverageNumerator": 626571874025047439917,
+      "filteredNumerator": 71722970927775576,
+      "fractionNumerator": 12251280546574597739280559998114191150516276586799402369,
+      "fractionDenominator": 12259964326927110866866776217202473468949912977468817408,
+      "utilization": 0.9992916961158329
+    }
+  ],
+  "68": [
+    {
+      "logUsers": 0,
+      "bits": 159,
+      "coverageNumerator": 581683063511917,
+      "filteredNumerator": 66584599761,
+      "fractionNumerator": 370234752620467040620260830951479740667901467659649,
+      "fractionDenominator": 374144419156711147060143317175368453031918731001856,
+      "utilization": 0.9895503812536983
+    },
+    {
+      "logUsers": 10,
+      "bits": 155,
+      "coverageNumerator": 19121456113619481,
+      "filteredNumerator": 2188811368318,
+      "fractionNumerator": 731312971152176607324490144941239736332632849354113,
+      "fractionDenominator": 5986310706507378352962293074805895248510699696029696,
+      "utilization": 0.1221642188330131
+    },
+    {
+      "logUsers": 20,
+      "bits": 151,
+      "coverageNumerator": 611886595635910198,
+      "filteredNumerator": 70041963786162,
+      "fractionNumerator": 12275974252372430234849147699682251280617498463931777,
+      "fractionDenominator": 95780971304118053647396689196894323976171195136475136,
+      "utilization": 0.12816715142086507
+    },
+    {
+      "logUsers": 30,
+      "bits": 147,
+      "coverageNumerator": 19580371060438023466,
+      "filteredNumerator": 2241342841167357,
+      "fractionNumerator": 381750397559232558657260444612523587178988132804562305,
+      "fractionDenominator": 1532495540865888858358347027150309183618739122183602176,
+      "utilization": 0.24910375748534733
+    },
+    {
+      "logUsers": 40,
+      "bits": 144,
+      "coverageNumerator": 626571874025047439917,
+      "filteredNumerator": 71722970927775576,
+      "fractionNumerator": 12251280546574597739280559998114191150516276586799402369,
+      "fractionDenominator": 12259964326927110866866776217202473468949912977468817408,
+      "utilization": 0.9992916961158329
+    }
+  ],
+  "71": [
+    {
+      "logUsers": 0,
+      "bits": 159,
+      "coverageNumerator": 21199353932184,
+      "filteredNumerator": 741443549,
+      "fractionNumerator": 91759642651234047223249118877326625925511223899191,
+      "fractionDenominator": 93536104789177786765035829293842113257979682750464,
+      "utilization": 0.9810077387555561
+    },
+    {
+      "logUsers": 10,
+      "bits": 154,
+      "coverageNumerator": 1005597082678653840,
+      "filteredNumerator": 35170575079691,
+      "fractionNumerator": 1587718933030972038384980982459967440368343828329527,
+      "fractionDenominator": 2993155353253689176481146537402947624255349848014848,
+      "utilization": 0.530449891718802
+    },
+    {
+      "logUsers": 20,
+      "bits": 148,
+      "coverageNumerator": 32179106645718064402,
+      "filteredNumerator": 1125458402550121,
+      "fractionNumerator": 47963445659452855086901053020199911959158760227927095,
+      "fractionDenominator": 191561942608236107294793378393788647952342390272950272,
+      "utilization": 0.25038086900978573
+    },
+    {
+      "logUsers": 30,
+      "bits": 144,
+      "coverageNumerator": 1029731412664146995136,
+      "filteredNumerator": 36014668881644748,
+      "fractionNumerator": 1531998016483211098601962721025542419800266649774519351,
+      "fractionDenominator": 3064991081731777716716694054300618367237478244367204352,
+      "utilization": 0.49983767509613874
+    },
+    {
+      "logUsers": 40,
+      "bits": 140,
+      "coverageNumerator": 32951405206449692557561,
+      "filteredNumerator": 1152469404254496386,
+      "fractionNumerator": 49032691434978621716372440349164282280756270745108280375,
+      "fractionDenominator": 49039857307708443467467104868809893875799651909875269632,
+      "utilization": 0.9998538765583094
+    }
+  ],
+  "72": [
+    {
+      "logUsers": 0,
+      "bits": 159,
+      "coverageNumerator": 540404329127,
+      "filteredNumerator": 112584234,
+      "fractionNumerator": 89052684537609420124284755450491978014115667880171,
+      "fractionDenominator": 93536104789177786765035829293842113257979682750464,
+      "utilization": 0.9520674902843815
+    },
+    {
+      "logUsers": 10,
+      "bits": 154,
+      "coverageNumerator": 167626064681602812,
+      "filteredNumerator": 34922096414977,
+      "fractionNumerator": 1574469610114589197162535185531157571159467787004139,
+      "fractionDenominator": 2993155353253689176481146537402947624255349848014848,
+      "utilization": 0.5260233513783615
+    },
+    {
+      "logUsers": 20,
+      "bits": 148,
+      "coverageNumerator": 5364067282984226133,
+      "filteredNumerator": 1117514004690201,
+      "fractionNumerator": 47622848136614349553682694205235703364891634992916715,
+      "fractionDenominator": 191561942608236107294793378393788647952342390272950272,
+      "utilization": 0.24860286697973186
+    },
+    {
+      "logUsers": 30,
+      "bits": 144,
+      "coverageNumerator": 171684163344581866291,
+      "filteredNumerator": 35767533626899586,
+      "fractionNumerator": 1521483365094527893261625024176389053165516649366792427,
+      "fractionDenominator": 3064991081731777716716694054300618367237478244367204352,
+      "utilization": 0.4964071100118377
+    },
+    {
+      "logUsers": 40,
+      "bits": 140,
+      "coverageNumerator": 5528719763051328888243,
+      "filteredNumerator": 1151816604317473344,
+      "fractionNumerator": 49004921716307220075401799044940393211107627401251629291,
+      "fractionDenominator": 49039857307708443467467104868809893875799651909875269632,
+      "utilization": 0.9992876082166795
+    }
+  ],
+  "77": [
+    {
+      "logUsers": 0,
+      "bits": 159,
+      "coverageNumerator": 522465116639310,
+      "filteredNumerator": 89463204904,
+      "fractionNumerator": 374127345575421838522550670894341769780002044218753,
+      "fractionDenominator": 374144419156711147060143317175368453031918731001856,
+      "utilization": 0.999954366334455
+    },
+    {
+      "logUsers": 10,
+      "bits": 154,
+      "coverageNumerator": 65571977738800452,
+      "filteredNumerator": 11228078379932,
+      "fractionNumerator": 2269264558123361642941973701071024654420532229279105,
+      "fractionDenominator": 11972621413014756705924586149611790497021399392059392,
+      "utilization": 0.18953781965047128
+    },
+    {
+      "logUsers": 20,
+      "bits": 148,
+      "coverageNumerator": 2098303287641642239,
+      "filteredNumerator": 359298508157816,
+      "fractionNumerator": 61490425035451372221709384311225758783252573926165889,
+      "fractionDenominator": 766247770432944429179173513575154591809369561091801088,
+      "utilization": 0.08024874904459184
+    },
+    {
+      "logUsers": 30,
+      "bits": 144,
+      "coverageNumerator": 67145705204561008968,
+      "filteredNumerator": 11497552261054968,
+      "fractionNumerator": 1956612822616854061564328701276798445869453191805898113,
+      "fractionDenominator": 12259964326927110866866776217202473468949912977468817408,
+      "utilization": 0.15959367991956203
+    },
+    {
+      "logUsers": 40,
+      "bits": 140,
+      "coverageNumerator": 2148662566575092585605,
+      "filteredNumerator": 367921672358748731,
+      "fractionNumerator": 62646878147494551660066562476782927089574332574749134209,
+      "fractionDenominator": 196159429230833773869868419475239575503198607639501078528,
+      "utilization": 0.31936715147031663
+    }
+  ]
+}

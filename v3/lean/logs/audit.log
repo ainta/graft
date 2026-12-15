@@ -1,0 +1,1207 @@
+Graft.Wire.single_p61 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p61 Graft.Wire.single_p61._proof_1) 1
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Wire.single_p61' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p61_10 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p61 Graft.Wire.single_p61._proof_1) (2 ^ 10)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Wire.many_p61_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p61_20 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p61 Graft.Wire.single_p61._proof_1) (2 ^ 20)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Wire.many_p61_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p61_30 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p61 Graft.Wire.single_p61._proof_1) (2 ^ 30)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Wire.many_p61_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p61_40 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p61 Graft.Wire.single_p61._proof_1) (2 ^ 40)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Wire.many_p61_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.all_p61 (d : ℕ) :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p61 Graft.Wire.single_p61._proof_1) (2 ^ d)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Wire.all_p61' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.correct_p61 :
+  leanSphincs.Model.Correct (Graft.Wire.scheme Graft.p61 Graft.Wire.correct_p61._proof_1) fun q => ↑q ^ 2 / 2 ^ 436
+'Graft.Wire.correct_p61' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.sizes_p61 : (Graft.Wire.key Graft.p61).size = 40 ∧ (Graft.Wire.signature Graft.p61).size = 3090
+'Graft.Wire.sizes_p61' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.single_p62 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p62 Graft.Wire.single_p62._proof_1) 1
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Wire.single_p62' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p62_10 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p62 Graft.Wire.single_p62._proof_1) (2 ^ 10)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Wire.many_p62_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p62_20 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p62 Graft.Wire.single_p62._proof_1) (2 ^ 20)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Wire.many_p62_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p62_30 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p62 Graft.Wire.single_p62._proof_1) (2 ^ 30)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Wire.many_p62_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p62_40 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p62 Graft.Wire.single_p62._proof_1) (2 ^ 40)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Wire.many_p62_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.all_p62 (d : ℕ) :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p62 Graft.Wire.single_p62._proof_1) (2 ^ d)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Wire.all_p62' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.correct_p62 :
+  leanSphincs.Model.Correct (Graft.Wire.scheme Graft.p62 Graft.Wire.correct_p62._proof_1) fun q => ↑q ^ 2 / 2 ^ 436
+'Graft.Wire.correct_p62' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.sizes_p62 : (Graft.Wire.key Graft.p62).size = 40 ∧ (Graft.Wire.signature Graft.p62).size = 3961
+'Graft.Wire.sizes_p62' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.single_p63 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p63 Graft.Wire.single_p63._proof_1) 1
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Wire.single_p63' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p63_10 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p63 Graft.Wire.single_p63._proof_1) (2 ^ 10)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Wire.many_p63_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p63_20 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p63 Graft.Wire.single_p63._proof_1) (2 ^ 20)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Wire.many_p63_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p63_30 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p63 Graft.Wire.single_p63._proof_1) (2 ^ 30)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Wire.many_p63_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p63_40 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p63 Graft.Wire.single_p63._proof_1) (2 ^ 40)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Wire.many_p63_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.all_p63 (d : ℕ) :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p63 Graft.Wire.single_p63._proof_1) (2 ^ d)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Wire.all_p63' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.correct_p63 :
+  leanSphincs.Model.Correct (Graft.Wire.scheme Graft.p63 Graft.Wire.correct_p63._proof_1) fun q => ↑q ^ 2 / 2 ^ 436
+'Graft.Wire.correct_p63' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.sizes_p63 : (Graft.Wire.key Graft.p63).size = 40 ∧ (Graft.Wire.signature Graft.p63).size = 3495
+'Graft.Wire.sizes_p63' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.single_p64 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p64 Graft.Wire.single_p64._proof_1) 1
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Wire.single_p64' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p64_10 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p64 Graft.Wire.single_p64._proof_1) (2 ^ 10)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Wire.many_p64_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p64_20 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p64 Graft.Wire.single_p64._proof_1) (2 ^ 20)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Wire.many_p64_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p64_30 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p64 Graft.Wire.single_p64._proof_1) (2 ^ 30)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Wire.many_p64_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p64_40 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p64 Graft.Wire.single_p64._proof_1) (2 ^ 40)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Wire.many_p64_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.all_p64 (d : ℕ) :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p64 Graft.Wire.single_p64._proof_1) (2 ^ d)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Wire.all_p64' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.correct_p64 :
+  leanSphincs.Model.Correct (Graft.Wire.scheme Graft.p64 Graft.Wire.correct_p64._proof_1) fun q => ↑q ^ 2 / 2 ^ 436
+'Graft.Wire.correct_p64' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.sizes_p64 : (Graft.Wire.key Graft.p64).size = 40 ∧ (Graft.Wire.signature Graft.p64).size = 4467
+'Graft.Wire.sizes_p64' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.single_p65 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p65 Graft.Wire.single_p65._proof_1) 1
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Wire.single_p65' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p65_10 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p65 Graft.Wire.single_p65._proof_1) (2 ^ 10)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Wire.many_p65_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p65_20 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p65 Graft.Wire.single_p65._proof_1) (2 ^ 20)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Wire.many_p65_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p65_30 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p65 Graft.Wire.single_p65._proof_1) (2 ^ 30)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Wire.many_p65_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p65_40 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p65 Graft.Wire.single_p65._proof_1) (2 ^ 40)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Wire.many_p65_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.all_p65 (d : ℕ) :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p65 Graft.Wire.single_p65._proof_1) (2 ^ d)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Wire.all_p65' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.correct_p65 :
+  leanSphincs.Model.Correct (Graft.Wire.scheme Graft.p65 Graft.Wire.correct_p65._proof_1) fun q => ↑q ^ 2 / 2 ^ 436
+'Graft.Wire.correct_p65' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.sizes_p65 : (Graft.Wire.key Graft.p65).size = 40 ∧ (Graft.Wire.signature Graft.p65).size = 4649
+'Graft.Wire.sizes_p65' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.single_p67 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p67 Graft.Wire.single_p67._proof_1) 1
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Wire.single_p67' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p67_10 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p67 Graft.Wire.single_p67._proof_1) (2 ^ 10)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Wire.many_p67_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p67_20 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p67 Graft.Wire.single_p67._proof_1) (2 ^ 20)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Wire.many_p67_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p67_30 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p67 Graft.Wire.single_p67._proof_1) (2 ^ 30)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Wire.many_p67_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p67_40 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p67 Graft.Wire.single_p67._proof_1) (2 ^ 40)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Wire.many_p67_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.all_p67 (d : ℕ) :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p67 Graft.Wire.single_p67._proof_1) (2 ^ d)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Wire.all_p67' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.correct_p67 :
+  leanSphincs.Model.Correct (Graft.Wire.scheme Graft.p67 Graft.Wire.correct_p67._proof_1) fun q => ↑q ^ 2 / 2 ^ 436
+'Graft.Wire.correct_p67' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.sizes_p67 : (Graft.Wire.key Graft.p67).size = 40 ∧ (Graft.Wire.signature Graft.p67).size = 3981
+'Graft.Wire.sizes_p67' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.single_p61 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p61 Graft.Current.single_p61._proof_1) 1 33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Current.single_p61' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p61_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p61 Graft.Current.single_p61._proof_1) (2 ^ 10)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Current.many_p61_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p61_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p61 Graft.Current.single_p61._proof_1) (2 ^ 20)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Current.many_p61_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p61_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p61 Graft.Current.single_p61._proof_1) (2 ^ 30)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Current.many_p61_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p61_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p61 Graft.Current.single_p61._proof_1) (2 ^ 40)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Current.many_p61_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.all_p61 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p61 Graft.Current.single_p61._proof_1) (2 ^ d)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Current.all_p61' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.single_p62 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p62 Graft.Current.single_p62._proof_1) 1 33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Current.single_p62' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p62_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p62 Graft.Current.single_p62._proof_1) (2 ^ 10)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Current.many_p62_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p62_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p62 Graft.Current.single_p62._proof_1) (2 ^ 20)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Current.many_p62_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p62_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p62 Graft.Current.single_p62._proof_1) (2 ^ 30)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Current.many_p62_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p62_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p62 Graft.Current.single_p62._proof_1) (2 ^ 40)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Current.many_p62_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.all_p62 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p62 Graft.Current.single_p62._proof_1) (2 ^ d)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Current.all_p62' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.single_p63 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p63 Graft.Current.single_p63._proof_1) 1 33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Current.single_p63' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p63_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p63 Graft.Current.single_p63._proof_1) (2 ^ 10)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Current.many_p63_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p63_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p63 Graft.Current.single_p63._proof_1) (2 ^ 20)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Current.many_p63_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p63_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p63 Graft.Current.single_p63._proof_1) (2 ^ 30)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Current.many_p63_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p63_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p63 Graft.Current.single_p63._proof_1) (2 ^ 40)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Current.many_p63_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.all_p63 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p63 Graft.Current.single_p63._proof_1) (2 ^ d)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Current.all_p63' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.single_p64 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p64 Graft.Current.single_p64._proof_1) 1 33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Current.single_p64' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p64_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p64 Graft.Current.single_p64._proof_1) (2 ^ 10)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Current.many_p64_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p64_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p64 Graft.Current.single_p64._proof_1) (2 ^ 20)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Current.many_p64_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p64_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p64 Graft.Current.single_p64._proof_1) (2 ^ 30)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Current.many_p64_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p64_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p64 Graft.Current.single_p64._proof_1) (2 ^ 40)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Current.many_p64_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.all_p64 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p64 Graft.Current.single_p64._proof_1) (2 ^ d)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Current.all_p64' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.single_p65 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p65 Graft.Current.single_p65._proof_1) 1 33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Current.single_p65' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p65_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p65 Graft.Current.single_p65._proof_1) (2 ^ 10)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Current.many_p65_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p65_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p65 Graft.Current.single_p65._proof_1) (2 ^ 20)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Current.many_p65_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p65_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p65 Graft.Current.single_p65._proof_1) (2 ^ 30)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Current.many_p65_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p65_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p65 Graft.Current.single_p65._proof_1) (2 ^ 40)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Current.many_p65_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.all_p65 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p65 Graft.Current.single_p65._proof_1) (2 ^ d)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Current.all_p65' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.single_p67 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p67 Graft.Current.single_p67._proof_1) 1 33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Current.single_p67' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p67_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p67 Graft.Current.single_p67._proof_1) (2 ^ 10)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Current.many_p67_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p67_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p67 Graft.Current.single_p67._proof_1) (2 ^ 20)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Current.many_p67_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p67_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p67 Graft.Current.single_p67._proof_1) (2 ^ 30)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Current.many_p67_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p67_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p67 Graft.Current.single_p67._proof_1) (2 ^ 40)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Current.many_p67_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.all_p67 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p67 Graft.Current.single_p67._proof_1) (2 ^ d)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Current.all_p67' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.single_p72 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p72 Graft.Wire.correct_p72._proof_1) 1
+    [({leanSphincs.Model.QueryKind.signTarget}, 130687)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Wire.single_p72' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p72_10 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p72 Graft.Wire.correct_p72._proof_1) (2 ^ 10)
+    [({leanSphincs.Model.QueryKind.signTarget}, 130687)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 154
+'Graft.Wire.many_p72_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p72_20 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p72 Graft.Wire.correct_p72._proof_1) (2 ^ 20)
+    [({leanSphincs.Model.QueryKind.signTarget}, 130687)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 148
+'Graft.Wire.many_p72_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p72_30 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p72 Graft.Wire.correct_p72._proof_1) (2 ^ 30)
+    [({leanSphincs.Model.QueryKind.signTarget}, 130687)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Wire.many_p72_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p72_40 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p72 Graft.Wire.correct_p72._proof_1) (2 ^ 40)
+    [({leanSphincs.Model.QueryKind.signTarget}, 130687)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 140
+'Graft.Wire.many_p72_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.all_p72 (d : ℕ) :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p72 Graft.Wire.correct_p72._proof_1) (2 ^ d)
+    [({leanSphincs.Model.QueryKind.signTarget}, 130687)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Wire.all_p72' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.correct_p72 :
+  leanSphincs.Model.Correct (Graft.Wire.scheme Graft.p72 Graft.Wire.correct_p72._proof_1) fun q => ↑q ^ 2 / 2 ^ 436
+'Graft.Wire.correct_p72' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.sizes_p72 : (Graft.Wire.key Graft.p72).size = 40 ∧ (Graft.Wire.signature Graft.p72).size = 3799
+'Graft.Wire.sizes_p72' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.single_p72 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p72 Graft.Wire.correct_p72._proof_1) 1 130687
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Current.single_p72' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p72_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p72 Graft.Wire.correct_p72._proof_1) (2 ^ 10)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    154
+'Graft.Current.many_p72_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p72_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p72 Graft.Wire.correct_p72._proof_1) (2 ^ 20)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    148
+'Graft.Current.many_p72_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p72_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p72 Graft.Wire.correct_p72._proof_1) (2 ^ 30)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    144
+'Graft.Current.many_p72_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p72_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p72 Graft.Wire.correct_p72._proof_1) (2 ^ 40)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    140
+'Graft.Current.many_p72_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.all_p72 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p72 Graft.Wire.correct_p72._proof_1) (2 ^ d)
+    130687
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Current.all_p72' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.single_p77 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p77 Graft.Wire.correct_p77._proof_1) 1
+    [({leanSphincs.Model.QueryKind.signTarget}, 130687)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Wire.single_p77' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p77_10 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p77 Graft.Wire.correct_p77._proof_1) (2 ^ 10)
+    [({leanSphincs.Model.QueryKind.signTarget}, 130687)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 154
+'Graft.Wire.many_p77_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p77_20 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p77 Graft.Wire.correct_p77._proof_1) (2 ^ 20)
+    [({leanSphincs.Model.QueryKind.signTarget}, 130687)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 148
+'Graft.Wire.many_p77_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p77_30 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p77 Graft.Wire.correct_p77._proof_1) (2 ^ 30)
+    [({leanSphincs.Model.QueryKind.signTarget}, 130687)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Wire.many_p77_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p77_40 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p77 Graft.Wire.correct_p77._proof_1) (2 ^ 40)
+    [({leanSphincs.Model.QueryKind.signTarget}, 130687)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 140
+'Graft.Wire.many_p77_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.all_p77 (d : ℕ) :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p77 Graft.Wire.correct_p77._proof_1) (2 ^ d)
+    [({leanSphincs.Model.QueryKind.signTarget}, 130687)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Wire.all_p77' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.correct_p77 :
+  leanSphincs.Model.Correct (Graft.Wire.scheme Graft.p77 Graft.Wire.correct_p77._proof_1) fun q => ↑q ^ 2 / 2 ^ 436
+'Graft.Wire.correct_p77' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.sizes_p77 : (Graft.Wire.key Graft.p77).size = 40 ∧ (Graft.Wire.signature Graft.p77).size = 3819
+'Graft.Wire.sizes_p77' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.single_p77 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p77 Graft.Wire.correct_p77._proof_1) 1 130687
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Current.single_p77' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p77_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p77 Graft.Wire.correct_p77._proof_1) (2 ^ 10)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    154
+'Graft.Current.many_p77_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p77_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p77 Graft.Wire.correct_p77._proof_1) (2 ^ 20)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    148
+'Graft.Current.many_p77_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p77_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p77 Graft.Wire.correct_p77._proof_1) (2 ^ 30)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    144
+'Graft.Current.many_p77_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p77_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p77 Graft.Wire.correct_p77._proof_1) (2 ^ 40)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    140
+'Graft.Current.many_p77_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.all_p77 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p77 Graft.Wire.correct_p77._proof_1) (2 ^ d)
+    130687
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Current.all_p77' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.single_p71 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p71 Graft.Wire.correct_p71._proof_1) 1
+    [({leanSphincs.Model.QueryKind.signTarget}, 130687)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Wire.single_p71' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p71_10 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p71 Graft.Wire.correct_p71._proof_1) (2 ^ 10)
+    [({leanSphincs.Model.QueryKind.signTarget}, 130687)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 154
+'Graft.Wire.many_p71_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p71_20 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p71 Graft.Wire.correct_p71._proof_1) (2 ^ 20)
+    [({leanSphincs.Model.QueryKind.signTarget}, 130687)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 148
+'Graft.Wire.many_p71_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p71_30 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p71 Graft.Wire.correct_p71._proof_1) (2 ^ 30)
+    [({leanSphincs.Model.QueryKind.signTarget}, 130687)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Wire.many_p71_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p71_40 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p71 Graft.Wire.correct_p71._proof_1) (2 ^ 40)
+    [({leanSphincs.Model.QueryKind.signTarget}, 130687)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 140
+'Graft.Wire.many_p71_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.all_p71 (d : ℕ) :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p71 Graft.Wire.correct_p71._proof_1) (2 ^ d)
+    [({leanSphincs.Model.QueryKind.signTarget}, 130687)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Wire.all_p71' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.correct_p71 :
+  leanSphincs.Model.Correct (Graft.Wire.scheme Graft.p71 Graft.Wire.correct_p71._proof_1) fun q => ↑q ^ 2 / 2 ^ 436
+'Graft.Wire.correct_p71' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.sizes_p71 : (Graft.Wire.key Graft.p71).size = 40 ∧ (Graft.Wire.signature Graft.p71).size = 2928
+'Graft.Wire.sizes_p71' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.single_p71 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p71 Graft.Wire.correct_p71._proof_1) 1 130687
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Current.single_p71' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p71_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p71 Graft.Wire.correct_p71._proof_1) (2 ^ 10)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    154
+'Graft.Current.many_p71_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p71_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p71 Graft.Wire.correct_p71._proof_1) (2 ^ 20)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    148
+'Graft.Current.many_p71_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p71_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p71 Graft.Wire.correct_p71._proof_1) (2 ^ 30)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    144
+'Graft.Current.many_p71_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p71_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p71 Graft.Wire.correct_p71._proof_1) (2 ^ 40)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    140
+'Graft.Current.many_p71_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.all_p71 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p71 Graft.Wire.correct_p71._proof_1) (2 ^ d)
+    130687
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Current.all_p71' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.single_p68 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p68 Graft.Wire.correct_p68._proof_1) 1
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Wire.single_p68' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p68_10 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p68 Graft.Wire.correct_p68._proof_1) (2 ^ 10)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Wire.many_p68_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p68_20 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p68 Graft.Wire.correct_p68._proof_1) (2 ^ 20)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Wire.many_p68_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p68_30 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p68 Graft.Wire.correct_p68._proof_1) (2 ^ 30)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Wire.many_p68_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.many_p68_40 :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p68 Graft.Wire.correct_p68._proof_1) (2 ^ 40)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Wire.many_p68_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.all_p68 (d : ℕ) :
+  leanSphincs.Model.StronglyUnforgeable (Graft.Wire.scheme Graft.p68 Graft.Wire.correct_p68._proof_1) (2 ^ d)
+    [({leanSphincs.Model.QueryKind.signTarget}, 33981680)]
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Wire.all_p68' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.correct_p68 :
+  leanSphincs.Model.Correct (Graft.Wire.scheme Graft.p68 Graft.Wire.correct_p68._proof_1) fun q => ↑q ^ 2 / 2 ^ 436
+'Graft.Wire.correct_p68' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.sizes_p68 : (Graft.Wire.key Graft.p68).size = 40 ∧ (Graft.Wire.signature Graft.p68).size = 3981
+'Graft.Wire.sizes_p68' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.single_p68 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p68 Graft.Wire.correct_p68._proof_1) 1 33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Current.single_p68' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p68_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p68 Graft.Wire.correct_p68._proof_1) (2 ^ 10)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Current.many_p68_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p68_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p68 Graft.Wire.correct_p68._proof_1) (2 ^ 20)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Current.many_p68_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p68_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p68 Graft.Wire.correct_p68._proof_1) (2 ^ 30)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Current.many_p68_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.many_p68_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p68 Graft.Wire.correct_p68._proof_1) (2 ^ 40)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Current.many_p68_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Current.all_p68 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Wire.scheme Graft.p68 Graft.Wire.correct_p68._proof_1) (2 ^ d)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Current.all_p68' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.cost_p61 : Graft.Wire.VerifiesWithin Graft.p61 Graft.Wire.cost_p61._proof_1 644
+'Graft.Wire.cost_p61' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.cost_p62 : Graft.Wire.VerifiesWithin Graft.p62 Graft.Wire.cost_p62._proof_1 575
+'Graft.Wire.cost_p62' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.cost_p63 : Graft.Wire.VerifiesWithin Graft.p63 Graft.Wire.cost_p63._proof_1 490
+'Graft.Wire.cost_p63' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.cost_p64 : Graft.Wire.VerifiesWithin Graft.p64 Graft.Wire.cost_p64._proof_1 326
+'Graft.Wire.cost_p64' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.cost_p65 : Graft.Wire.VerifiesWithin Graft.p65 Graft.Wire.cost_p65._proof_1 336
+'Graft.Wire.cost_p65' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.cost_p67 : Graft.Wire.VerifiesWithin Graft.p67 Graft.Wire.cost_p67._proof_1 399
+'Graft.Wire.cost_p67' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.cost_p68 : Graft.Wire.VerifiesWithin Graft.p68 Graft.Wire.cost_p68._proof_1 399
+'Graft.Wire.cost_p68' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.cost_p71 : Graft.Wire.VerifiesWithin Graft.p71 Graft.Wire.cost_p71._proof_1 636
+'Graft.Wire.cost_p71' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.cost_p72 : Graft.Wire.VerifiesWithin Graft.p72 Graft.Wire.cost_p72._proof_1 567
+'Graft.Wire.cost_p72' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Wire.cost_p77 : Graft.Wire.VerifiesWithin Graft.p77 Graft.Wire.cost_p77._proof_1 391
+'Graft.Wire.cost_p77' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.all_p61 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p61 Graft.Fast.fixed_p61._proof_1) (2 ^ d)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Fast.all_p61' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.all_p62 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p62 Graft.Fast.fixed_p62._proof_1) (2 ^ d)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Fast.all_p62' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.all_p63 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p63 Graft.Fast.fixed_p63._proof_1) (2 ^ d)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Fast.all_p63' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.all_p64 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p64 Graft.Fast.fixed_p64._proof_1) (2 ^ d)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Fast.all_p64' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.all_p65 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p65 Graft.Fast.fixed_p65._proof_1) (2 ^ d)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Fast.all_p65' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.all_p67 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p67 Graft.Fast.fixed_p67._proof_1) (2 ^ d)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Fast.all_p67' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.all_p68 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p68 Graft.Fast.fixed_p68._proof_1) (2 ^ d)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Fast.all_p68' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.all_p71 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p71 Graft.Fast.fixed_p71._proof_1) (2 ^ d) 130687
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Fast.all_p71' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.all_p72 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p72 Graft.Fast.fixed_p72._proof_1) (2 ^ d) 130687
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Fast.all_p72' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.all_p77 (d : ℕ) :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p77 Graft.Fast.fixed_p77._proof_1) (2 ^ d) 130687
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.keygen, leanSphincs.Model.QueryKind.signer,
+      leanSphincs.Model.QueryKind.verifier}
+    (159 - d)
+'Graft.Fast.all_p77' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.comparison_p61 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p61 Graft.Fast.fixed_p61._proof_1) 33981680 26506331 fun q =>
+    (↑q + 1) * 2⁻¹ ^ 160
+'Graft.Fast.comparison_p61' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.comparison_p62 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p62 Graft.Fast.fixed_p62._proof_1) 33981680 4958863 fun q =>
+    (↑q + 1) * 2⁻¹ ^ 160
+'Graft.Fast.comparison_p62' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.comparison_p63 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p63 Graft.Fast.fixed_p63._proof_1) 33981680 24617283 fun q =>
+    (↑q + 1) * 2⁻¹ ^ 160
+'Graft.Fast.comparison_p63' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.comparison_p64 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p64 Graft.Fast.fixed_p64._proof_1) 33981680 17188266 fun q =>
+    (↑q + 1) * 2⁻¹ ^ 160
+'Graft.Fast.comparison_p64' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.comparison_p65 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p65 Graft.Fast.fixed_p65._proof_1) 33981680 16828949 fun q =>
+    (↑q + 1) * 2⁻¹ ^ 160
+'Graft.Fast.comparison_p65' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.comparison_p67 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p67 Graft.Fast.fixed_p67._proof_1) 33981680 7523648 fun q =>
+    (↑q + 1) * 2⁻¹ ^ 160
+'Graft.Fast.comparison_p67' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.comparison_p68 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p68 Graft.Fast.fixed_p68._proof_1) 33981680 7635759 fun q =>
+    (↑q + 1) * 2⁻¹ ^ 160
+'Graft.Fast.comparison_p68' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.comparison_p71 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p71 Graft.Fast.fixed_p71._proof_1) 130687 24397376 fun q =>
+    (↑q + 1) * 2⁻¹ ^ 160
+'Graft.Fast.comparison_p71' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.comparison_p72 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p72 Graft.Fast.fixed_p72._proof_1) 130687 3813334 fun q =>
+    (↑q + 1) * 2⁻¹ ^ 160
+'Graft.Fast.comparison_p72' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.comparison_p77 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p77 Graft.Fast.fixed_p77._proof_1) 130687 5545441 fun q =>
+    (↑q + 1) * 2⁻¹ ^ 160
+'Graft.Fast.comparison_p77' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.correct_p61 :
+  leanSphincs.Model.Correct (Graft.Fast.scheme Graft.p61 Graft.Fast.fixed_p61._proof_1) Graft.Correct.failure
+'Graft.Fast.correct_p61' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.correct_p62 :
+  leanSphincs.Model.Correct (Graft.Fast.scheme Graft.p62 Graft.Fast.fixed_p62._proof_1) Graft.Correct.failure
+'Graft.Fast.correct_p62' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.correct_p63 :
+  leanSphincs.Model.Correct (Graft.Fast.scheme Graft.p63 Graft.Fast.fixed_p63._proof_1) Graft.Correct.failure
+'Graft.Fast.correct_p63' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.correct_p64 :
+  leanSphincs.Model.Correct (Graft.Fast.scheme Graft.p64 Graft.Fast.fixed_p64._proof_1) Graft.Correct.failure
+'Graft.Fast.correct_p64' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.correct_p65 :
+  leanSphincs.Model.Correct (Graft.Fast.scheme Graft.p65 Graft.Fast.fixed_p65._proof_1) Graft.Correct.failure
+'Graft.Fast.correct_p65' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.correct_p67 :
+  leanSphincs.Model.Correct (Graft.Fast.scheme Graft.p67 Graft.Fast.fixed_p67._proof_1) Graft.Correct.failure
+'Graft.Fast.correct_p67' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.correct_p68 :
+  leanSphincs.Model.Correct (Graft.Fast.scheme Graft.p68 Graft.Fast.fixed_p68._proof_1) Graft.Correct.failure
+'Graft.Fast.correct_p68' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.correct_p71 :
+  leanSphincs.Model.Correct (Graft.Fast.scheme Graft.p71 Graft.Fast.fixed_p71._proof_1) Graft.Correct.failure
+'Graft.Fast.correct_p71' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.correct_p72 :
+  leanSphincs.Model.Correct (Graft.Fast.scheme Graft.p72 Graft.Fast.fixed_p72._proof_1) Graft.Correct.failure
+'Graft.Fast.correct_p72' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.correct_p77 :
+  leanSphincs.Model.Correct (Graft.Fast.scheme Graft.p77 Graft.Fast.fixed_p77._proof_1) Graft.Correct.failure
+'Graft.Fast.correct_p77' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.fixed_p61 :
+  leanSphincs.Model.CostsAtMost (Graft.Fast.scheme Graft.p61 Graft.Fast.fixed_p61._proof_1) 3858759680 644
+'Graft.Fast.fixed_p61' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.fixed_p62 :
+  leanSphincs.Model.CostsAtMost (Graft.Fast.scheme Graft.p62 Graft.Fast.fixed_p62._proof_1) 4026531840 575
+'Graft.Fast.fixed_p62' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.fixed_p63 :
+  leanSphincs.Model.CostsAtMost (Graft.Fast.scheme Graft.p63 Graft.Fast.fixed_p63._proof_1) 4026531840 490
+'Graft.Fast.fixed_p63' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.fixed_p64 :
+  leanSphincs.Model.CostsAtMost (Graft.Fast.scheme Graft.p64 Graft.Fast.fixed_p64._proof_1) 2684354560 326
+'Graft.Fast.fixed_p64' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.fixed_p65 :
+  leanSphincs.Model.CostsAtMost (Graft.Fast.scheme Graft.p65 Graft.Fast.fixed_p65._proof_1) 2575302656 336
+'Graft.Fast.fixed_p65' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.fixed_p67 :
+  leanSphincs.Model.CostsAtMost (Graft.Fast.scheme Graft.p67 Graft.Fast.fixed_p67._proof_1) 3221225472 399
+'Graft.Fast.fixed_p67' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.fixed_p68 :
+  leanSphincs.Model.CostsAtMost (Graft.Fast.scheme Graft.p68 Graft.Fast.fixed_p68._proof_1) 1610612736 399
+'Graft.Fast.fixed_p68' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.fixed_p71 :
+  leanSphincs.Model.CostsAtMost (Graft.Fast.scheme Graft.p71 Graft.Fast.fixed_p71._proof_1) 15073280 636
+'Graft.Fast.fixed_p71' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.fixed_p72 :
+  leanSphincs.Model.CostsAtMost (Graft.Fast.scheme Graft.p72 Graft.Fast.fixed_p72._proof_1) 15728640 567
+'Graft.Fast.fixed_p72' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.fixed_p77 :
+  leanSphincs.Model.CostsAtMost (Graft.Fast.scheme Graft.p77 Graft.Fast.fixed_p77._proof_1) 12582912 391
+'Graft.Fast.fixed_p77' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p61_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p61 Graft.Fast.fixed_p61._proof_1) (2 ^ 10)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Fast.many_p61_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p61_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p61 Graft.Fast.fixed_p61._proof_1) (2 ^ 20)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Fast.many_p61_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p61_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p61 Graft.Fast.fixed_p61._proof_1) (2 ^ 30)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Fast.many_p61_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p61_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p61 Graft.Fast.fixed_p61._proof_1) (2 ^ 40)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Fast.many_p61_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p62_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p62 Graft.Fast.fixed_p62._proof_1) (2 ^ 10)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Fast.many_p62_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p62_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p62 Graft.Fast.fixed_p62._proof_1) (2 ^ 20)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Fast.many_p62_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p62_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p62 Graft.Fast.fixed_p62._proof_1) (2 ^ 30)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Fast.many_p62_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p62_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p62 Graft.Fast.fixed_p62._proof_1) (2 ^ 40)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Fast.many_p62_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p63_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p63 Graft.Fast.fixed_p63._proof_1) (2 ^ 10)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Fast.many_p63_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p63_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p63 Graft.Fast.fixed_p63._proof_1) (2 ^ 20)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Fast.many_p63_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p63_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p63 Graft.Fast.fixed_p63._proof_1) (2 ^ 30)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Fast.many_p63_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p63_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p63 Graft.Fast.fixed_p63._proof_1) (2 ^ 40)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Fast.many_p63_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p64_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p64 Graft.Fast.fixed_p64._proof_1) (2 ^ 10)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Fast.many_p64_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p64_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p64 Graft.Fast.fixed_p64._proof_1) (2 ^ 20)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Fast.many_p64_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p64_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p64 Graft.Fast.fixed_p64._proof_1) (2 ^ 30)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Fast.many_p64_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p64_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p64 Graft.Fast.fixed_p64._proof_1) (2 ^ 40)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Fast.many_p64_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p65_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p65 Graft.Fast.fixed_p65._proof_1) (2 ^ 10)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Fast.many_p65_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p65_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p65 Graft.Fast.fixed_p65._proof_1) (2 ^ 20)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Fast.many_p65_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p65_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p65 Graft.Fast.fixed_p65._proof_1) (2 ^ 30)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Fast.many_p65_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p65_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p65 Graft.Fast.fixed_p65._proof_1) (2 ^ 40)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Fast.many_p65_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p67_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p67 Graft.Fast.fixed_p67._proof_1) (2 ^ 10)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Fast.many_p67_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p67_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p67 Graft.Fast.fixed_p67._proof_1) (2 ^ 20)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Fast.many_p67_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p67_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p67 Graft.Fast.fixed_p67._proof_1) (2 ^ 30)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Fast.many_p67_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p67_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p67 Graft.Fast.fixed_p67._proof_1) (2 ^ 40)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Fast.many_p67_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p68_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p68 Graft.Fast.fixed_p68._proof_1) (2 ^ 10)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 155
+'Graft.Fast.many_p68_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p68_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p68 Graft.Fast.fixed_p68._proof_1) (2 ^ 20)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 151
+'Graft.Fast.many_p68_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p68_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p68 Graft.Fast.fixed_p68._proof_1) (2 ^ 30)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 147
+'Graft.Fast.many_p68_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p68_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p68 Graft.Fast.fixed_p68._proof_1) (2 ^ 40)
+    33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier} 144
+'Graft.Fast.many_p68_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p71_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p71 Graft.Fast.fixed_p71._proof_1) (2 ^ 10)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    154
+'Graft.Fast.many_p71_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p71_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p71 Graft.Fast.fixed_p71._proof_1) (2 ^ 20)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    148
+'Graft.Fast.many_p71_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p71_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p71 Graft.Fast.fixed_p71._proof_1) (2 ^ 30)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    144
+'Graft.Fast.many_p71_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p71_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p71 Graft.Fast.fixed_p71._proof_1) (2 ^ 40)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    140
+'Graft.Fast.many_p71_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p72_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p72 Graft.Fast.fixed_p72._proof_1) (2 ^ 10)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    154
+'Graft.Fast.many_p72_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p72_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p72 Graft.Fast.fixed_p72._proof_1) (2 ^ 20)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    148
+'Graft.Fast.many_p72_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p72_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p72 Graft.Fast.fixed_p72._proof_1) (2 ^ 30)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    144
+'Graft.Fast.many_p72_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p72_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p72 Graft.Fast.fixed_p72._proof_1) (2 ^ 40)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    140
+'Graft.Fast.many_p72_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p77_10 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p77 Graft.Fast.fixed_p77._proof_1) (2 ^ 10)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    154
+'Graft.Fast.many_p77_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p77_20 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p77 Graft.Fast.fixed_p77._proof_1) (2 ^ 20)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    148
+'Graft.Fast.many_p77_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p77_30 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p77 Graft.Fast.fixed_p77._proof_1) (2 ^ 30)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    144
+'Graft.Fast.many_p77_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.many_p77_40 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p77 Graft.Fast.fixed_p77._proof_1) (2 ^ 40)
+    130687 {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.sign, leanSphincs.Model.QueryKind.verifier}
+    140
+'Graft.Fast.many_p77_40' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.signing_p61 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p61 Graft.Fast.fixed_p61._proof_1) 33981680 26506331 fun x =>
+    2⁻¹ ^ 160
+'Graft.Fast.signing_p61' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.signing_p62 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p62 Graft.Fast.fixed_p62._proof_1) 33981680 4958863 fun x =>
+    2⁻¹ ^ 160
+'Graft.Fast.signing_p62' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.signing_p63 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p63 Graft.Fast.fixed_p63._proof_1) 33981680 24617283 fun x =>
+    2⁻¹ ^ 160
+'Graft.Fast.signing_p63' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.signing_p64 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p64 Graft.Fast.fixed_p64._proof_1) 33981680 17188266 fun x =>
+    2⁻¹ ^ 160
+'Graft.Fast.signing_p64' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.signing_p65 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p65 Graft.Fast.fixed_p65._proof_1) 33981680 16828949 fun x =>
+    2⁻¹ ^ 160
+'Graft.Fast.signing_p65' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.signing_p67 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p67 Graft.Fast.fixed_p67._proof_1) 33981680 7523648 fun x =>
+    2⁻¹ ^ 160
+'Graft.Fast.signing_p67' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.signing_p68 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p68 Graft.Fast.fixed_p68._proof_1) 33981680 7635759 fun x =>
+    2⁻¹ ^ 160
+'Graft.Fast.signing_p68' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.signing_p71 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p71 Graft.Fast.fixed_p71._proof_1) 130687 24397376 fun x =>
+    2⁻¹ ^ 160
+'Graft.Fast.signing_p71' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.signing_p72 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p72 Graft.Fast.fixed_p72._proof_1) 130687 3813334 fun x =>
+    2⁻¹ ^ 160
+'Graft.Fast.signing_p72' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.signing_p77 :
+  leanSphincs.Model.SignsWithin (Graft.Fast.scheme Graft.p77 Graft.Fast.fixed_p77._proof_1) 130687 5545441 fun x =>
+    2⁻¹ ^ 160
+'Graft.Fast.signing_p77' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.single_p61 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p61 Graft.Fast.fixed_p61._proof_1) 1 33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Fast.single_p61' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.single_p62 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p62 Graft.Fast.fixed_p62._proof_1) 1 33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Fast.single_p62' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.single_p63 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p63 Graft.Fast.fixed_p63._proof_1) 1 33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Fast.single_p63' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.single_p64 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p64 Graft.Fast.fixed_p64._proof_1) 1 33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Fast.single_p64' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.single_p65 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p65 Graft.Fast.fixed_p65._proof_1) 1 33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Fast.single_p65' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.single_p67 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p67 Graft.Fast.fixed_p67._proof_1) 1 33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Fast.single_p67' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.single_p68 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p68 Graft.Fast.fixed_p68._proof_1) 1 33981680
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Fast.single_p68' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.single_p71 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p71 Graft.Fast.fixed_p71._proof_1) 1 130687
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Fast.single_p71' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.single_p72 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p72 Graft.Fast.fixed_p72._proof_1) 1 130687
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Fast.single_p72' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.single_p77 :
+  leanSphincs.Model.Dec14.StronglyUnforgeable (Graft.Fast.scheme Graft.p77 Graft.Fast.fixed_p77._proof_1) 1 130687
+    {leanSphincs.Model.QueryKind.direct, leanSphincs.Model.QueryKind.verifier} 159
+'Graft.Fast.single_p77' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.sizes_p61 :
+  (Graft.Wire.key Graft.p61).size = 40 ∧
+    (Graft.Wire.signature Graft.p61).size = 3090 ∧ Graft.p61.cacheBytes = 25165812 ∧ Graft.p61.staticSign = 466524
+'Graft.Fast.sizes_p61' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.sizes_p62 :
+  (Graft.Wire.key Graft.p62).size = 40 ∧
+    (Graft.Wire.signature Graft.p62).size = 3961 ∧ Graft.p62.cacheBytes = 25165812 ∧ Graft.p62.staticSign = 69897
+'Graft.Fast.sizes_p62' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.sizes_p63 :
+  (Graft.Wire.key Graft.p63).size = 40 ∧
+    (Graft.Wire.signature Graft.p63).size = 3495 ∧ Graft.p63.cacheBytes = 25165812 ∧ Graft.p63.staticSign = 157130
+'Graft.Fast.sizes_p63' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.sizes_p64 :
+  (Graft.Wire.key Graft.p64).size = 40 ∧
+    (Graft.Wire.signature Graft.p64).size = 4467 ∧ Graft.p64.cacheBytes = 25165812 ∧ Graft.p64.staticSign = 152350
+'Graft.Fast.sizes_p64' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.sizes_p65 :
+  (Graft.Wire.key Graft.p65).size = 40 ∧
+    (Graft.Wire.signature Graft.p65).size = 4649 ∧ Graft.p65.cacheBytes = 25165812 ∧ Graft.p65.staticSign = 81245
+'Graft.Fast.sizes_p65' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.sizes_p67 :
+  (Graft.Wire.key Graft.p67).size = 40 ∧
+    (Graft.Wire.signature Graft.p67).size = 3981 ∧ Graft.p67.cacheBytes = 25165812 ∧ Graft.p67.staticSign = 116597
+'Graft.Fast.sizes_p67' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.sizes_p68 :
+  (Graft.Wire.key Graft.p68).size = 40 ∧
+    (Graft.Wire.signature Graft.p68).size = 3981 ∧ Graft.p68.cacheBytes = 25165812 ∧ Graft.p68.staticSign = 228708
+'Graft.Fast.sizes_p68' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.sizes_p71 :
+  (Graft.Wire.key Graft.p71).size = 40 ∧
+    (Graft.Wire.signature Graft.p71).size = 2928 ∧ Graft.p71.cacheBytes = 49140 ∧ Graft.p71.staticSign = 470191
+'Graft.Fast.sizes_p71' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.sizes_p72 :
+  (Graft.Wire.key Graft.p72).size = 40 ∧
+    (Graft.Wire.signature Graft.p72).size = 3799 ∧ Graft.p72.cacheBytes = 49140 ∧ Graft.p72.staticSign = 73724
+'Graft.Fast.sizes_p72' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.sizes_p77 :
+  (Graft.Wire.key Graft.p77).size = 40 ∧
+    (Graft.Wire.signature Graft.p77).size = 3819 ∧ Graft.p77.cacheBytes = 49140 ∧ Graft.p77.staticSign = 119656
+'Graft.Fast.sizes_p77' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.trials_p61 : Graft.Fast.Trials Graft.p61 21673526 4366281
+'Graft.Fast.trials_p61' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.trials_p62 : Graft.Fast.Trials Graft.p62 4433224 455742
+'Graft.Fast.trials_p62' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.trials_p63 : Graft.Fast.Trials Graft.p63 21432709 3027444
+'Graft.Fast.trials_p63' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.trials_p64 : Graft.Fast.Trials Graft.p64 11800031 5235885
+'Graft.Fast.trials_p64' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.trials_p65 : Graft.Fast.Trials Graft.p65 15664048 1083656
+'Graft.Fast.trials_p65' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.trials_p67 : Graft.Fast.Trials Graft.p67 5976639 1430412
+'Graft.Fast.trials_p67' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.trials_p68 : Graft.Fast.Trials Graft.p68 5976639 1430412
+'Graft.Fast.trials_p68' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.trials_p71 : Graft.Fast.Trials Graft.p71 19560904 4366281
+'Graft.Fast.trials_p71' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.trials_p72 : Graft.Fast.Trials Graft.p72 3283868 455742
+'Graft.Fast.trials_p72' depends on axioms: [propext, Classical.choice, Quot.sound]
+Graft.Fast.trials_p77 : Graft.Fast.Trials Graft.p77 3995373 1430412
+'Graft.Fast.trials_p77' depends on axioms: [propext, Classical.choice, Quot.sound]

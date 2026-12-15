@@ -1,0 +1,27 @@
+{
+  "profile": 68,
+  "n": 16,
+  "prove_s": 0.576112306,
+  "verify_s": 0.009959764,
+  "proof": 348672,
+  "cycles": 1399270,
+  "memory": 1510757,
+  "committed": 32382976,
+  "keccak": 6401,
+  "peak": 2115715072,
+  "code": 408490,
+  "repeat": 3,
+  "threads": 10,
+  "source": "frame",
+  "tables": [
+    220926,
+    495593,
+    159196,
+    482731,
+    34423,
+    6401
+  ],
+  "guest_hash": "b0fef74f44d69430ec1d3a2148b6c0234363371047ae543e82c447b734354aec",
+  "proof_sha256": "7ea57f8f4f4be95f0eff645279d400673b166ee83d520fd20c49c244a6e4b58d",
+  "claims_sha256": "0cdbfe82560c24177b434053af23da4e4e39cea8824f85e9915a66082ef96f0f"
+}

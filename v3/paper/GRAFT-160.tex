@@ -1,0 +1,1516 @@
+% GRAFT-160 -- standalone ePrint manuscript, including figures and bibliography.
+% Run tectonic GRAFT-160.tex or pdflatex GRAFT-160.tex twice.
+\documentclass[12pt,a4paper,onecolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[textwidth=145mm,textheight=232mm,top=33.6mm,footskip=11mm]{geometry}
+\usepackage{microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tikz,caption}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{titlesec}
+\usepackage[unicode,bookmarksnumbered,hidelinks]{hyperref}
+\hypersetup{pdftitle={GRAFT: Short and Efficient Stateless Hash-Based Signatures via Guarded Sharing},pdfauthor={Anonymous}}
+\urlstyle{same}
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+\titlespacing*{\section}{0pt}{2.7ex plus 1ex minus .3ex}{1.4ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .8ex minus .3ex}{1.2ex}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\captionsetup[table]{position=top,skip=5pt}
+\setlength{\tabcolsep}{4pt}
+\setlength{\parindent}{1.5em}
+\setlength{\textfloatsep}{16pt plus 4pt minus 4pt}
+\setlength{\floatsep}{13pt plus 2pt minus 2pt}
+\setlength{\intextsep}{14pt plus 4pt minus 3pt}
+\setlength{\emergencystretch}{1em}
+\renewcommand{\arraystretch}{1.10}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.09}
+\renewcommand{\floatpagefraction}{.74}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\newcommand{\LS}{leanSPHINCS}
+\newcommand{\SP}{SPHINCS$^{+}$}
+\newcommand{\Kec}{\textsf{Keccak-256}}
+\newcommand{\Shake}{\textsf{SHAKE256}}
+\newcommand{\perm}{\mbox{\textsf{Keccak-$f$[1600]}}}
+\newcommand{\concat}{\mathbin{\|}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\W}{\mathcal W}
+\newcommand{\E}{\mathbb E}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{#1.}\enspace\ignorespaces}
+\newcommand{\doiurl}[2]{\href{https://doi.org/#1}{#2}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\begin{document}
+\pdfbookmark[1]{GRAFT}{title}
+\thispagestyle{empty}
+\begin{center}
+{\Large\bfseries GRAFT: Short and Efficient Stateless\\[2pt]
+Hash-Based Signatures via Guarded Sharing\par}
+\medskip
+Anonymous\\[2pt]
+{\small 14 December 2026}
+\end{center}
+
+\begin{list}{}{\setlength{\leftmargin}{12mm}\setlength{\rightmargin}{12mm}}
+\item\small\noindent\textbf{Abstract.}\enspace
+We present GRAFT, a stateless hash-based signature scheme.
+A signature opens a path through a sequence of small trees.
+Leaves that refer to the same tree have separate hash chains,
+called guards. We bound the probability of a strong
+forgery by counting pairs of paths that can be opened with the
+same set of earlier signatures. We formalize the proof in Lean~4.
+
+GRAFT-Relay has 40-byte public keys and 3,981-byte signatures.
+Verification takes 399 calls to \perm{}. The corresponding
+figures for \LS{} are 40 bytes, 6,772 bytes and 920 calls. For up to 33,981,680 signing requests to the target key,
+our bounds on strong unforgeability in the classical random
+permutation model match those of \LS{} Automated. On an Apple
+M4, Relay signs in 20.19\,ms and verifies in 52.6\,$\mu$s.
+
+\smallskip\noindent\textbf{Keywords.}\enspace Stateless hash-based
+signatures, few-time signatures, multi-user security, formal verification.
+\end{list}
+
+
+\section{Introduction}\label{sec:intro}
+
+A Merkle tree allows a signer to authenticate many one-time
+keys with a single public key~\cite{merkle}. The signer must
+remember which keys it has used. Restoring a backup of the
+signing key can therefore cause a one-time key to be used twice.
+
+SPHINCS~\cite{sphincs} solves this problem by selecting a key as a
+function of the message and a randomizer. Two messages may select
+the same key. The key at the bottom of the construction is therefore
+a \emph{few-time} key. The one-time keys above it each sign a single
+fixed value. In \SP{}~\cite{spec,plus} the few-time signature,
+called FORS (forest of random subsets), opens one leaf in each
+of several binary trees. A hypertree of one-time keys authenticates
+the FORS public key.
+
+Consider the signature size of \LS{}~\cite{ls}. Its FORS signature opens one leaf in each
+of 17 trees of height 10. Each opening contains a secret value
+and ten siblings, for a total of $17\cdot11=187$ strings. The
+three layers of the hypertree contribute another 150 strings.
+Even if we could eliminate FORS entirely, the one-time signatures
+and their authentication paths would still occupy 3,000 bytes.
+
+\lead{GRAFT}
+We shorten both parts. For the few-time signature we use
+\emph{guarded sharing}, introduced by Ren and Yu~\cite{bgs}.
+It arranges small binary trees in layers. Each leaf outside the last layer selects a tree in the next
+layer. Many leaves point to the same tree, so
+the number of trees grows only linearly with the number of layers.
+Each leaf also has a hash chain of its own, called a \emph{guard}.
+An opening follows one path through the graph.
+
+For the second part we use a single layer of Winternitz one-time
+signatures. Each one-time key signs the root of a fixed group of
+graphs. A Merkle tree authenticates these one-time keys. We can
+therefore generate the public key without evaluating any graph. Doubling
+the group size halves the number of one-time keys. It moves one
+authentication node from above the one-time signature to below
+it and leaves the verifier's work unchanged.
+
+\begin{table}[htbp]
+\caption{Number of strings in a signature. Both signatures also
+contain 32 bytes for the randomizer or salt and the counters.}
+\label{tab:parts}
+\centering
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+ & \LS{}~\cite{ls} & GRAFT-Relay\\
+\midrule
+Few-time signature & $17\cdot11=187$ & $19\cdot6+4=118$\\
+One-time signatures & $3\cdot40=120$ & $54$\\
+Authentication paths & $5+5+20=30$ & $1+22=23$\\
+\midrule
+Total & $337\times160$ bits & $195\times162$ bits\\
+Signature size & 6,772 bytes & 3,981 bytes\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:parts} compares \LS{} with GRAFT-Relay, our
+running example. Relay saves 69 strings in the few-time signature and 73 in
+the rest of the signature. The extra two bits per string cost 49 bytes,
+for a net saving of $142\cdot20-49=2{,}791$ bytes.
+
+\lead{Security}
+Suppose we have seen several signatures under the same key.
+The values disclosed in one signature may suffice to open part of
+a new path, and other signatures may supply the rest. Let $C$
+denote the fraction of paths that can be opened in this way.
+For one user we need a bound on the mean of $C$. For many users
+we need a bound on the expected \emph{largest} value of $C$.
+Following the moment method of \LS{}~\cite{base}, we count
+pairs of paths that can be opened using the same signatures. These paths may separate and later meet at a shared tree.
+
+We bound the probability of a strong forgery in terms of this
+count. For up to 33,981,680 signing requests to the
+target key, the probability of a forgery within work $q$ is at most
+$q/2^{159}$ for one user and $q/2^{144}$ for up to $2^{40}$ users.
+We use the classical random permutation model and the work
+measures of \LS{}~\cite{ls,exact}. Our formalization of the
+byte-level scheme, reduction and numerical bounds uses Lean~4
+and VCVio~\cite{lean,vcvio}.
+
+\lead{Related work}
+Bleichenbacher and Maurer~\cite{bm} studied directed acyclic
+graphs for hash-based signatures. The subset selection in
+HORS~\cite{hors} underlies HORST in SPHINCS and FORS in
+\SP{}, standardized as SLH-DSA~\cite{fips}. The closest construction to ours is
+BGS-CC~\cite{bgs}. It combines guarded sharing with bucket
+thinning~\cite{bucket} and encodes the edges of the trees by hash
+chains. We use its rule for sharing successive trees, allow several
+guards per leaf, and analyze the resulting disclosures for multiple
+users. Cohen~\cite{ring} studies a different sharing pattern based
+on rings. Our one-time signatures use constant-sum encodings
+and rejection sampling~\cite{plusc,hypercube,constant}.
+
+
+\section{Guarded sharing}\label{sec:graph}
+
+The few-time public key in GRAFT is the root of a graph. A
+signature under this key discloses the values needed to recover
+the root along a specified path, which we call a \emph{route}.
+Section~\ref{sec:scheme} describes how the message selects
+a graph and a route.
+
+\subsection{Hash chains}
+
+We write $[d]=\{0,\ldots,d-1\}$ and use $\concat$ for concatenation.
+A \emph{label} is a string of $n$ bits. Write $H_A(x)$ for the
+first $n$ bits of $\Kec(A\concat x)$. The address $A$ identifies
+the use of the hash function, including the position in the graph.
+We omit it when the position is clear. Appendix~\ref{sec:bytes}
+gives the encodings.
+
+A chain of length $c$ consists of $c+1$ labels
+$p_0,\ldots,p_c$, where $p_{i+1}=H_{A(i)}(p_i)$. To open the chain
+at digit $v\in[c+1]$, the signer gives $p_{c-v}$. With this
+convention $v$ counts the steps left to the verifier. Anyone
+given the opening for $v$ can obtain an opening for any $v'\le v$
+by hashing $v-v'$ times. For $c=0$ the start and endpoint coincide.
+
+\subsection{The graph}
+
+The graph consists of $r$ layers of binary trees of height $L$.
+Following Ren and Yu~\cite{bgs}, we call a tree an \emph{owner}
+and its $t=2^L$ leaves \emph{slots}. Layer 0 has $O=2^u$ owners.
+Each subsequent layer has $t$ owners. Denote the root of tree $o$
+in layer $\ell$ by $R_{\ell,o}$.
+
+For $\ell<r-1$, slot $x$ in every tree of layer $\ell$ refers to the same root
+$R_{\ell+1,x}$ in the next layer. To see the benefit of sharing,
+start with one tree and consider three layers. Without
+sharing we would have $1+t+t^2$ trees. With sharing we have
+$1+2t$. In either case the signer opens just three trees.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.86cm,y=.92cm,>=Stealth,font=\small,
+ slot/.style={draw,circle,inner sep=0pt,minimum size=5.3mm,fill=white},
+ dot/.style={circle,fill,inner sep=1.2pt},
+ selected/.style={line width=.85pt}]
+\foreach \j/\owner in {0/o,7/{o'}} {
+  \node (r\j) at (\j+2.5,4.2) {$R_{\ell,\owner}$};
+  \node[dot] (l\j) at (\j+.95,3.2) {};
+  \node[dot] (v\j) at (\j+4.05,3.2) {};
+  \foreach \k in {0,1,2,3}{
+    \node[slot] (s\j\k) at (\j+.175+\k*1.55,2.1) {$\k$};
+  }
+  \draw (r\j.south) -- (l\j) -- (s\j0);
+  \draw (l\j) -- (s\j1);
+  \draw (v\j) -- (s\j3);
+  \draw[selected] (r\j.south) -- (v\j) -- (s\j2);
+}
+\node[draw,inner sep=3pt] (shared) at (6,0) {$R_{\ell+1,2}$};
+\node (gl) at (1.65,.3) {Guard of $(o,2)$};
+\node (gr) at (11,.3) {Guard of $(o',2)$};
+\draw[->] (gl.north) -- (s02.south west);
+\draw[->] (gr.north) -- (s72.south east);
+\draw[->] (shared.north west) -- (s02.south east);
+\draw[->] (shared.north east) -- (s72.south west);
+\end{tikzpicture}
+\caption{Two paths to slot 2. Arrows indicate inputs to a leaf
+hash. The two leaves share the next root and have separate guards.
+Inputs to the other leaves are omitted.}
+\label{fig:share}
+\end{figure}
+
+Each slot has $g\ge1$ chains of its own, the guards. Write
+$E_0,\ldots,E_{g-1}$ for their endpoints. The slot label is
+\begin{equation}\label{eq:slot}
+ H_A(E_0\concat\cdots\concat E_{g-1}\concat R_{\ell+1,x}).
+\end{equation}
+In the last layer omit $R_{\ell+1,x}$. In Figure~\ref{fig:share},
+opening slot 2 in the left tree gives the verifier the root
+$R_{\ell+1,2}$. To open slot 2 in the right tree one still needs
+the guards of that slot.
+
+Let $m=L+g$ and let $c=(c_0,\ldots,c_{m-1})$ give the chain
+lengths. Guards have lengths $c_L,\ldots,c_{m-1}$. As in BGS-CC~\cite[Section 4.2]{bgs},
+at a node of depth $d<L$ use the two child labels as starts of separate
+chains of length $c_d$ and hash the two endpoints in left-to-right
+order. This gives the label of the parent. A Merkle tree of height
+$u$ on the $O$ initial roots gives the graph root. To compute it,
+evaluate the layers from last to first, evaluating each tree once.
+
+\subsection{Opening and verifying a route}\label{sec:route}
+
+A route starts at an owner $o_0\in[O]$. At each layer $\ell$ it
+chooses a slot $x_\ell\in[t]$ and a word $v_\ell$ from
+\begin{equation}\label{eq:word}
+ \W=\left\{v\in\prod_{d=0}^{m-1}[c_d+1]\ \middle|\
+                   \sum_{d=0}^{m-1}v_d=e\right\}.
+\end{equation}
+It continues at owner $o_{\ell+1}=x_\ell$. Write $N=|\W|$.
+
+\lead{Opening}
+Follow the path to slot $x_\ell$ in tree $o_\ell$. At depth $d<L$,
+open the chain on the sibling edge at digit $v_{\ell,d}$. At the
+selected leaf, open guard $d-L$ at digit $v_{\ell,d}$ for
+$L\le d<m$. Finally include the $u$ siblings authenticating the
+initial owner. The opening contains $rm+u$ labels.
+
+\lead{Verification}
+Work backwards through the layers. Complete the selected guards
+and compute the leaf using~\eqref{eq:slot}. Ascending the tree,
+compute the entire chain on the path edge and the remaining steps
+on its sibling. Hash the two endpoints to obtain the parent. The
+owner root obtained this way is the input for the preceding layer.
+After processing layer 0, use the $u$ siblings to recover the graph
+root. Each layer costs
+\begin{equation}\label{eq:layer}
+                     1+L+\sum_{d<L}c_d+e
+\end{equation}
+hashes. The first two terms count the leaf and its ancestors,
+the third counts the edges on the path, and the last counts
+all remaining steps on sibling edges and guards.
+
+\lead{Example}
+Take the left tree of Figure~\ref{fig:share}, with $c=(1,1,2)$ and
+$e=2$. The path to slot 2 goes right, then left. The word $(1,0,1)$
+discloses the start of the left edge at the root, the endpoint of
+the edge from slot 3 and the middle point of the guard at slot 2.
+A second opening of slot 2 with word $(0,1,1)$ discloses the start
+of the edge from slot 3. Together these two openings give an opening
+for $(1,1,0)$. Take the two starts and hash the guard once.
+Section~\ref{sec:cover} counts such combinations of disclosures.
+
+For Relay, $r=19$, $u=4$, $L=5$, $c=(0,1,1,1,1,2)$ and $e=2$.
+There are $1+4+\binom42=11$ words, according as the last digit
+is 2, 1 or 0. Each layer contributes six labels and costs twelve
+hashes to verify. Including the four siblings gives 118 labels
+and 232 hashes.
+
+
+\section{The GRAFT signature scheme}\label{sec:scheme}
+
+The public key consists of a 19-byte prefix $P$ and a root $X$.
+From a uniform 32-byte seed $S$ the signer derives salts and chain
+starts using \Shake{}~\cite{fips202}. All other hashes use \Kec{}.
+We use 162-bit labels and 40-byte messages throughout. Each hash
+address identifies the parameter set.
+
+\subsection{Authenticating the graphs}
+
+There are $B=2^h$ graphs. Write $h=a+b$. Divide the graph roots
+into $2^a$ consecutive groups of size $2^b$. A Merkle tree of
+height $b$ on the roots in group $j$ has root $Y_j$. For $b=0$
+this is simply the graph root. One Winternitz one-time signature
+(WOTS) key~\cite{merkle} authenticates $Y_j$. The $2^a$ compressed WOTS public
+keys are the leaves of a second Merkle tree, of height $a$ and
+root $X$. We call these the lower and upper trees, respectively.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.48cm,y=1.21cm,>=Stealth,font=\small,
+ lab/.style={draw,fill=white,inner sep=2.5pt,minimum height=5.5mm},
+ val/.style={lab,fill=black!10},arr/.style={->,semithick}]
+\node[lab] (x) at (2.25,3.3) {$X$};
+\node[lab] (v0) at (.9,2.2) {$V_0$};
+\node[val] (v1) at (3.6,2.2) {$V_1$};
+\node[lab] (y0) at (.9,1.1) {$Y_0$};
+\node[lab] (y1) at (3.6,1.1) {$Y_1$};
+\node[lab] (g0) at (.22,0) {$D_0$};
+\node[val] (g1) at (1.58,0) {$D_1$};
+\node[lab] (g2) at (2.92,0) {$D_2$};
+\node[lab] (g3) at (4.28,0) {$D_3$};
+\foreach \son/\parent in {g0/y0,g1/y0,g2/y1,g3/y1,v0/x,v1/x}
+ {\draw[arr] (\son) -- (\parent);}
+\draw[arr] (y0)--node[right,font=\footnotesize]{WOTS} (v0);
+\draw[arr] (y1)--node[right,font=\footnotesize]{WOTS} (v1);
+\foreach \yy/\txt in {0/{Graph roots},1.1/{Group roots},2.2/{One-time public keys},3.3/{Public root}}
+ {\node[anchor=west] at (5.05,\yy){\txt};}
+\end{tikzpicture}
+\caption{Four graphs and two one-time keys ($a=b=1$). A signature
+for graph 0 contains a graph opening, $D_1$, a one-time signature
+on $Y_0$, and $V_1$. The verifier computes $D_0,Y_0,V_0,X$ in
+that order.}
+\label{fig:groups}
+\end{figure}
+
+A WOTS key consists of $z$ hash chains. Their lengths $W_i$
+are $w-1$ for $i<z-f$ and $w$ otherwise. Hashing the $z$ endpoints
+in order gives the leaf $V_j$. Two properties of this construction
+are useful. First, the public key $V_j$ can be computed without
+knowing $Y_j$. Second, every signature using group $j$ calls
+for exactly the same WOTS signature, even if it opens a different
+graph in that group.
+
+\subsection{Encoding the message and the group root}\label{sec:encoding}
+
+We use rejection sampling twice, first to select a graph and a
+route, and then to select the digits of the WOTS signature.
+In both cases the input is a 256-bit digest interpreted as a
+big-endian integer $y\in[J]$, $J=2^{256}$. To extract a digit of
+radix $d$, take $y\bmod d$ and replace $y$ by $\floor{y/d}$.
+Discard any quotient left after the last digit.
+
+\lead{The message digest}
+A \emph{challenge} consists of a graph index and a route. For a
+positive integer $G$, put
+\begin{equation}\label{eq:filter}
+ D=2^{h+u}(tN)^r,\qquad
+ M_0=D\floor{\frac{J}{GD}},\qquad \tau=M_0/J.
+\end{equation}
+Reject $y\ge M_0$. The first two digits, in radices $2^h$
+and $O$, give the graph index and initial owner. Each of the next $r$ pairs, in radices $t$
+and $N$, gives a slot and the lexicographic rank of a word in
+$\W$, starting at zero. Each challenge has $\floor{J/(GD)}$
+preimages. A uniform digest passes with probability $\tau$
+and gives a uniform challenge conditional on passing.
+
+The signer tries successive counters until the digest passes the
+test. Increasing $G$ makes this search longer. It also reduces
+the chance that a fresh hash query yields a challenge covered
+by earlier signatures.
+
+\lead{The WOTS digest}
+Let
+\begin{align*}
+ D_W&=\prod_{i=0}^{z-1}(1+W_i),&
+ N_W&=[X^T]\prod_{i=0}^{z-1}(1+X+\cdots+X^{W_i}).
+\end{align*}
+Here $[X^T]$ denotes coefficient extraction. Reject
+$y\ge D_W\floor{J/D_W}$. Extract $z$ digits in radices $W_i+1$
+and accept if their sum is $T$. For a uniform digest the probability
+of a particular accepted word is $\eta=\floor{J/D_W}/J$, and the
+probability of acceptance is $\tau_W=N_W\eta$.
+
+The fixed sum replaces the Winternitz checksum~\cite{plusc,constant}.
+Extending a disclosed chain reduces its digit. For the sum to
+remain $T$, some other digit would have to increase. In Relay,
+13 chains have length 6 and 41 have length 7. Irrespective of the
+digest, their verification takes $T=133$ chain steps.
+
+\subsection{Key generation, signing and verification}
+
+Write $K_d$ for \Kec{} with the address of role $d$ prepended,
+and $K_{d,j}$ when the address also specifies group $j$. The
+two counters are four-byte unsigned integers. Each search
+starts at zero, uses the first accepted digest and returns $\bot$
+after $2^{32}$ unsuccessful trials.
+
+\lead{Key generation}
+Sample $S$ and set $P$ to the first 19 bytes of $K_1(S)$.
+Generate the $z$ WOTS chain starts for each group from $S$.
+Compute the leaves $V_j$ and the root $X$ of the upper tree.
+Return $(P,X)$ as the public key. The signer keeps $S$, the
+public key and selected rows of the upper tree. Section~\ref{sec:params}
+specifies these rows.
+
+\lead{Signing}
+Derive a 24-byte salt $\rho$ from $S$ and $M$ using \Shake{}.
+Search for a counter $k_M$ such that
+\[
+                  K_3(X\concat M\concat\rho\concat k_M)
+\]
+gives an accepted challenge. Let $i$ be the selected graph and
+$j=\floor{i/2^b}$. Compute the $2^b$ graph roots of group $j$,
+retaining the opening $\sigma_G$ for the selected route in graph
+$i$. Compute $Y_j$ and the authentication path $P_b$ from graph
+$i$ to $Y_j$.
+
+Search for a counter $k_W$ such that $K_{23,j}(Y_j\concat k_W)$
+gives an accepted WOTS word $v$. Open chain $k$ at digit $v_k$ for
+each $k\in[z]$, giving the WOTS signature $\sigma_W$. Obtain the path
+$P_a$ from $V_j$ to $X$. Return
+\begin{equation}\label{eq:sig}
+           (\rho,k_M,k_W,\sigma_G,P_b,\sigma_W,P_a).
+\end{equation}
+Repeated signing of a message gives the same result. Signing
+leaves the key and the cached rows unchanged.
+
+\lead{Verification}
+Check the encoding and recompute the challenge from $k_M$.
+Recover the graph root as in Section~\ref{sec:route} and
+use $P_b$ to obtain the group root. Recompute the WOTS word
+using $k_W$. Complete the WOTS chains, hash the endpoints, and
+use $P_a$ to obtain the upper root. Reject if either digest fails
+its test. Otherwise accept exactly when the upper root equals $X$.
+The verifier checks just the two counters sent by the signer.
+
+\lead{Correctness}
+For each chain the signer's initial steps and the verifier's
+remaining steps give exactly the endpoint. Induction from the
+last layer to the first then gives the same owner roots by
+\eqref{eq:slot}. The two authentication paths and the WOTS
+signature recover $Y_j$, $V_j$ and finally $X$. Thus every
+signature returned by the signer verifies for every fixed
+permutation. We bound the probability of returning $\bot$ in
+Appendix~\ref{sec:tails}.
+
+\subsection{Signature size and verification cost}\label{sec:cost}
+
+The opening has $rm+u$ labels, the two authentication paths have
+$b+a=h$ labels, and the WOTS signature has $z$ labels. Hence
+the signature length in bytes is
+\begin{equation}\label{eq:size}
+             32+\ceil{\frac{n(rm+u+h+z)}{8}} .
+\end{equation}
+The first 32 bytes contain the salt and the two counters.
+
+We count calls to \perm{}. Hashing $s$ bytes with \Kec{}
+takes $F(s)=1+\floor{s/136}$ calls. Each hash used in verification
+takes one call except for the hash of all WOTS endpoints. Adding
+the digest tests, the paths, the graph opening and WOTS
+verification gives
+\begin{equation}\label{eq:verify}
+ V=2+h+u+r\left(1+L+\sum_{d<L}c_d+e\right)+T+F(32+21z).
+\end{equation}
+In Relay, $a=22$ and $b=1$. Substituting gives $32+\ceil{195\cdot
+162/8}=3{,}981$ bytes and $2+23+232+133+9=399$ permutations.
+Both expressions depend on $a$ and $b$ only through their sum.
+
+
+\section{Security evaluation}\label{sec:security}
+
+We model \perm{} by a uniform random permutation $\pi$ of
+$\bits^{1600}$. All users, both sponge functions and the adversary
+share $\pi$. The adversary is classical and can query $\pi$ and
+$\pi^{-1}$. We follow the definition of bit security of Kudinov,
+Wagner and Wambsgans~\cite[Definition 5]{exact} and the signing
+limits of \LS{}~\cite{ls}.
+
+\subsection{Strong unforgeability}
+
+Fix a parameter set. Generate $U$ keys from independent uniform
+seeds and give the public keys to the adversary. The adversary
+may adaptively request signatures under any key. It wins if it
+outputs $(i^*,M^*,\sigma^*)$ such that $\sigma^*$ verifies for
+$M^*$ under key $i^*$ and the signing oracle never returned
+$\sigma^*$ for that user and message. In particular, a different
+signature on a previously signed message counts as a forgery.
+
+Write $Q_i$ for the number of signing requests to user $i$.
+Repeated requests and requests returning $\bot$ count towards
+$Q_i$. Let $q_H$ count direct permutation queries in either direction
+and $q_V$ the permutation calls of the final verification. The
+two measures of work are
+\[
+ W_1=q_H+q_V,\qquad W_{\rm many}=q_H+q_V+\sum_i Q_i.
+\]
+Let $R$ be the limit on signing requests to the eventual target.
+The work $W_{\rm many}$ includes requests to all users, even
+those for whom $Q_i>R$.
+
+\begin{theorem}[Strong unforgeability]\label{thm:main}
+For every parameter set of Table~\ref{tab:params}, every adversary
+and every integer $q\ge1$,
+\begin{equation}\label{eq:main}
+ \Pr[\textnormal{win},\ Q_{i^*}\le R,\ W\le q]\le q\,2^{-\lambda}.
+\end{equation}
+The following exponents apply up to the indicated number of users.
+The first column of exponents uses $W_1$ and the others use
+$W_{\rm many}$.
+\end{theorem}
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ & & \multicolumn{5}{c}{Maximum number of users}\\
+\cmidrule(lr){3-7}
+Set & $R$ & $1$ & $2^{10}$ & $2^{20}$ & $2^{30}$ & $2^{40}$\\
+\midrule
+Automated & 33,981,680 &159&155&151&147&144\\
+Standard & 130,687 &159&154&148&144&140\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Which challenges can the adversary answer using only values
+disclosed in previous signatures? We first reduce the problem of
+forging a signature to this question and then count the challenges
+in Section~\ref{sec:cover}.
+
+\subsection{Coverage}\label{sec:disclosure}
+
+Fix a target challenge and a layer. Let $(x,v)$ be its slot and
+word. Consider an earlier challenge visiting the same graph
+and owner at this layer, with slot $x'$ and word $v'$. Write
+$x_d$ for bit $d$ of $x$ starting at the most significant bit,
+and $x_{<d}$ for the first $d$ bits.
+
+\begin{definition}\label{def:cover}
+An earlier visit \emph{supplies} coordinate $d$ of the target
+if and only if
+\[
+\begin{cases}
+ x'_{<d}=x_{<d}\ \text{and}\ (x'_d\ne x_d\ \text{or}\ v'_d\ge v_d),
+           & d<L,\\
+ x'=x\ \text{and}\ v'_d\ge v_d, & L\le d<m.
+\end{cases}
+\]
+A history \emph{covers} the challenge if every coordinate in
+every layer has a supplier in the history.
+\end{definition}
+
+At the first bit where the slots differ, the earlier route follows
+the edge that the target needs as a sibling. This gives the start
+of that chain. Above the divergence both routes use the same
+sibling, so the larger digit supplies the smaller. Below it the
+routes use disjoint edges. A guard requires a visit to the exact
+slot even for digit zero. The example in Section~\ref{sec:route}
+uses different visits to supply different coordinates.
+
+For each user sample $R$ independent uniform challenges, independently
+of the other users.
+Let $C_i$ be the fraction of the $D$ challenges covered by list
+$i$ and put
+\begin{equation}\label{eq:ku}
+                 K_U=\E\left[\max_{1\le i\le U}C_i\right].
+\end{equation}
+A fresh uniform digest passes the filter with probability $\tau$
+and then gives a uniform challenge. Even with a choice of user, the probability
+that a fresh digest yields an accepted, covered challenge is at
+most $\tau K_U$.
+
+\subsection{Security reduction}\label{sec:reduction}
+
+We first replace the two sponge functions by random oracles.
+Let $V_*$ bound the number of label positions in one key, counting
+every position on each chain. Put $A=U(U-1)$, $L_P=1+A2^{-152}$,
+and
+\begin{align}
+ \beta_0&=A\left(2^{-256}+2^{-152}
+               \left(V_*2^{-162}+\frac{2^a}{N_W}\right)\right),
+                \label{eq:setup}\\
+ \beta_1&=U(2^{-256}+2^{-192})+L_P(2\cdot2^{-162}+\eta)+\tau K_U .
+                \label{eq:query}
+\end{align}
+
+\begin{lemma}\label{lem:rom}
+In the random-oracle model, with at most $q_o$ public oracle
+calls, the probability of winning with $Q_{i^*}\le R$ is at most
+$\beta_0+q_o\beta_1$. Public calls include those of the final
+verifier.
+\end{lemma}
+
+Here is the idea of the proof, given in Appendix~\ref{sec:rom}.
+Assign independent labels to the graph and tree nodes. If a verifier
+obtains the public root, trace its computation backwards.
+At every position either the verifier used the assigned input or
+another input gave the same assigned output. Charge the latter
+event, as well as guesses of hidden inputs. The WOTS openings
+must then come from a previously used group. Their digits can
+only decrease under forward evaluation, so their fixed sum forces
+the original word. A second digest encoding that word has
+probability $\eta$ per trial. Continuing down into the graph gives
+the supply test above. This leaves a covered challenge or an exact
+replay. The term $\beta_0$ accounts for coincidences between users,
+and $\beta_1$ accounts for the events charged to a public call.
+
+\lead{From random oracles to a random permutation}
+We apply the sponge indifferentiability theorem formalized
+for \LS{}~\cite{base}, based on the simulation of Bertoni
+et al.~\cite{sponge}. The loss is $\mathcal B^2/2^{509}$, where
+$\mathcal B$ counts permutation calls by \emph{all} parties.
+Thus key generation and signing enter this part of the proof.
+If $s$ signing requests are allowed, we can use
+\[
+        \mathcal B\le U2^{72}+q+2^{72}s+2^{37}.
+\]
+This bound allows for evaluating all graphs and exhausting both
+counter spaces. The formal calculation bounds each sponge call
+by $2^{25}$ permutations, and uses at most $2^{47}$ calls per
+key generation or signing request and $2^{12}$ for verification.
+
+Every accepting verification costs exactly $V$ permutations.
+For $q<V$ the event in~\eqref{eq:main} is empty. Otherwise stop
+after at most $q-V$ direct queries and $s$ signing requests, with
+$s=R$ for one user and $s=q$ for many users. This preserves every
+winning execution within budget. Each direct query in the sponge
+simulation costs at most one public oracle call, and verification
+uses at most $V$ hash calls. Hence $q_o\le q$. For $1\le q\le2^\lambda$ we have
+\[
+       \mathcal B\le2^{113}+q2^{73},\qquad
+       \mathcal B^2\le q2^{309}.
+\]
+For larger $q$ the assertion is immediate. It remains to show
+\begin{equation}\label{eq:goal}
+                \beta_0+\beta_1+2^{-200}\le2^{-\lambda}.
+\end{equation}
+
+\section{Counting covered challenges}\label{sec:cover}
+
+A direct union bound gives $K_U\le U\E[C_1]$. At $U=2^{40}$
+this loses 40 bits. We improve the bound by using the fact that
+each user's covered fraction is an average over many graphs.
+
+\subsection{From one graph to many users}
+
+Condition on $s$ visits to one graph. Denote the fraction of
+routes covered in that graph by $Z_s$. Let $f_s$ and $g_s$
+be upper bounds on $\E[Z_s]$ and $\E[Z_s^2]$, respectively.
+For $p_s=\Pr[\operatorname{Bin}(R,1/B)=s]$ and an integer
+cutoff $m_0$, put
+\[
+ F_1=\sum_s p_sf_s,\qquad
+ F_2=\sum_{s\le m_0}p_sg_s,\qquad
+ H_1=\sum_{s>m_0}p_sf_s.
+\]
+This split lets us bound the rare, heavily used graphs separately.
+A large covered fraction on one such graph can contribute more to
+the second-moment bound than to a direct sum of probabilities.
+
+\begin{lemma}\label{lem:max}
+The expected largest covered fraction satisfies
+\begin{equation}\label{eq:max}
+  K_1\le F_1,\qquad
+  K_U\le\sqrt{U(F_2/B+F_1^2)}+UH_1 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For each user write $C_i=L_i+H_i'$ by splitting the sum over
+graphs at $m_0$ visits, keeping denominator $B$ in both terms.
+The maximum of the high parts is at most their sum, with
+expectation at most $UH_1$. For the low parts,
+\[
+ \E[\max_i L_i]\le \E\sqrt{\sum_i L_i^2}
+                         \le\sqrt{\sum_i\E[L_i^2]} .
+\]
+In the expansion of $L_i^2$ the diagonal contributes at most
+$F_2/B$. For two distinct graphs, replace both truncated fractions
+by the full fractions. Conditional on the visit counts, the
+histories in these graphs are independent. The conditional mean
+of a full fraction increases with the visit count. Given $s$ visits
+to the first graph, the number of visits to the second has law
+$\operatorname{Bin}(R-s,1/(B-1))$. Hence its expected coverage
+decreases with $s$. The covariance of an increasing and a
+decreasing function of the same variable is nonpositive. The
+off-diagonal contribution is therefore at most $F_1^2$.
+Averaging the full fractions also gives the first assertion.
+\end{proof}
+
+\subsection{Two target routes}\label{sec:two}
+
+Draw two independent target routes in a graph after fixing its
+history. The conditional probability that both are covered is
+$Z_s^2$. Averaging over the history gives the second moment.
+A single earlier visit can supply both targets. This is why
+squaring the \emph{average} covered fraction would give the wrong
+probability.
+
+The computation proceeds one layer at a time. For one target
+we record the number of earlier visits to its owner. For two
+targets we record whether they occupy the same owner and, if
+not, the visit count at each owner. These counts suffice because
+all subsequent slot and word choices are independent and uniform.
+
+Suppose the targets visit different owners and select the same
+slot $x$. At the next layer both visit owner $x$. Every earlier
+route that selected $x$ moves there too, including routes that
+visited \emph{neither} target owner. Conversely, paths in one
+owner can separate by selecting different slots. The transition
+in Appendix~\ref{sec:local} counts both possibilities. It uses
+inclusion--exclusion for the supply test within an owner and a
+binomial or multinomial distribution for visits from other owners.
+
+\lead{Example}
+For Relay the mean number of visits per graph is
+$33{,}981{,}680/2^{23}\simeq4.05$. The first-moment calculation
+gives $\tau K_1\le66{,}584{,}599{,}761/2^{200}$. Multiplying
+this bound by $2^{40}$ gives about $2^{-124}$. With $m_0=44$,
+Lemma~\ref{lem:max} instead gives
+\[
+        \tau K_{2^{40}}\le
+        \frac{71{,}722{,}970{,}927{,}775{,}576}{2^{200}} .
+\]
+The numerator is smaller than $2^{56}$, leaving room for the
+other terms in~\eqref{eq:goal}. This is how Relay reaches the
+144-bit multi-user bound.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use Lemma~\ref{lem:max} in~\eqref{eq:query}. For all ten sets
+$V_*\le2^{46}$, $a\le23$ and $N_W\ge2^{128}$. With these bounds,
+the integer calculation in Appendix~\ref{sec:numeric} gives
+\eqref{eq:goal} for each column of the theorem. Lemma~\ref{lem:rom}
+and the permutation transfer bound the probability in
+\eqref{eq:main} by $\beta_0+q(\beta_1+2^{-200})$. The result
+follows since $q\ge1$.
+\end{proof}
+
+
+\section{Parameter selection}\label{sec:params}
+
+For a given signing limit, reducing $h$ makes the upper tree
+smaller and shortens the authentication path. It also increases
+the expected number $R/2^h$ of visits to a graph. We can choose
+$h$ to keep this average nearly constant as $R$ changes. For example, Swift uses
+$h=23$ and Wallet uses $h=15$. Their mean numbers of visits per
+graph are 4.05 and 3.99, respectively. Wallet saves eight labels
+and reduces the number of WOTS keys by a factor of 256.
+
+\begin{table}[tbp]
+\centering
+\caption{GRAFT-160 parameter sets. Each digit in $c$ is one chain
+length. The bar separates edge lengths from guard lengths. The first
+seven sets use the Automated limit and the last three the Standard
+limit. All use $n=162$ and $a=h-b$.}
+\label{tab:params}
+\footnotesize\setlength{\tabcolsep}{2.4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrlrrrrrrr@{}}
+\toprule
+& &\multicolumn{2}{c}{Trees}&\multicolumn{7}{c}{Graph and route selection}&
+\multicolumn{4}{c}{One-time key}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-11}\cmidrule(lr){12-15}
+Set & Tag & $h$ & $b$ & $u$ & $L$ & $r$ & $c$ & $e$ & $N$ & $G$ & $z$ & $w$ & $f$ & $T$\\
+\midrule
+Short & 61 & 22 & 0 & 5 & 6 & 13 & \texttt{122222|3} & 5 & 236 & 31,680 & 33 & 28 & 16 & 310 \\
+Swift & 62 & 23 & 0 & 5 & 4 & 24 & \texttt{0123|4} & 4 & 20 & 6,480 & 46 & 11 & 3 & 177 \\
+Balanced & 63 & 23 & 0 & 6 & 5 & 16 & \texttt{11222|3} & 4 & 66 & 31,328 & 46 & 11 & 3 & 163 \\
+Verify & 64 & 24 & 1 & 5 & 4 & 18 & \texttt{0001|444} & 4 & 25 & 17,248 & 64 & 5 & 42 & 104 \\
+Verify-Fast & 65 & 23 & 0 & 5 & 4 & 19 & \texttt{0001|444} & 4 & 25 & 22,896 & 67 & 5 & 16 & 105 \\
+Core & 67 & 23 & 0 & 4 & 5 & 19 & \texttt{01111|2} & 2 & 11 & 8,736 & 54 & 7 & 41 & 133 \\
+Relay & 68 & 23 & 1 & 4 & 5 & 19 & \texttt{01111|2} & 2 & 11 & 8,736 & 54 & 7 & 41 & 133 \\
+\midrule
+Wallet-Short & 71 & 14 & 0 & 5 & 6 & 13 & \texttt{122222|3} & 5 & 236 & 28,592 & 33 & 28 & 16 & 310 \\
+Wallet & 72 & 15 & 0 & 5 & 4 & 24 & \texttt{0123|4} & 4 & 20 & 4,800 & 46 & 11 & 3 & 177 \\
+Wallet-Core & 77 & 15 & 0 & 4 & 5 & 19 & \texttt{01111|2} & 2 & 11 & 5,840 & 54 & 7 & 41 & 133 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We varied the tree height, the number of layers, the number
+of guards, the chain lengths and the word sum. For each graph
+we evaluated the coverage bound and combined the graph with
+candidate WOTS encodings. Equation~\eqref{eq:goal} relates the two choices. Increasing $D_W$ reduces the probability $\eta$ of a
+particular word and can allow a smaller $G$. Conversely,
+increasing $G$ can allow shorter WOTS signatures. We used
+floating-point estimates to select candidates and the integer
+bounds of Appendix~\ref{sec:numeric} for the selected sets.
+
+\lead{Label length}
+The two terms for a guessed input and a matching output
+contribute $2\cdot2^{-n}$ per matching prefix. With $n=160$
+these terms alone would exhaust the single-user bound
+$2^{-159}$. With $n=162$ these two terms use one quarter of
+the bound.
+
+\lead{Signing with a cache}
+The signer stores selected rows of the upper tree. Numbering
+depths from the root, these are $2,5,8,11,14,17,20$ for Automated
+and $2,5,8,11$ for Standard. Storing each label in 21 bytes gives
+25,165,812 and 49,140 bytes, respectively. A missing node is
+recovered from the closest stored row below it or by generating
+WOTS keys from $S$. This cache is fixed at key generation and
+can be regenerated from the seed.
+
+For a fixed permutation, induction on the height of a recomputed
+node gives the same label as in the full tree. Similarly, the
+computation of a group depends only on graphs in that group.
+The signer's output is therefore identical to the result of
+evaluating every graph and retaining every tree node. This
+pointwise equality allows us to use the simpler evaluation in
+the security proof.
+
+\lead{Choosing the group size}
+Core and Relay differ only in the parameter $b$ and their domain
+tags. Both use $2^{23}$ graphs. Core authenticates one graph per
+key and Relay authenticates two. Relay thus generates half as
+many WOTS keys, at the price of computing one extra graph during
+signing. The estimates in Table~\ref{tab:perf} include the cost of
+recovering missing authentication nodes. Appendix~\ref{sec:tails}
+derives these estimates.
+
+\section{Performance and comparison}\label{sec:perf}
+
+\begin{table}[tbp]
+\centering
+\caption{Signature sizes, permutation counts and timings on an Apple M4.
+A and S denote Automated and Standard. Signing counts estimate the mean, rounded up. Times are
+medians except for the 95th percentile of signing. Key generation uses
+ten threads. Signing and verification use one thread.}
+\label{tab:perf}
+\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+& Size & \multicolumn{3}{c}{\perm{} calls} & KeyGen &
+\multicolumn{2}{c}{Sign (ms)} &\multicolumn{2}{c}{Verify ($\mu$s)}\\
+\cmidrule(lr){3-5}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Set & (bytes) & KeyGen & Sign & Verify & (s) & Median & 95th & Scalar & Paired\\
+\midrule
+leanSPHINCS (A) & 6,772 & 643,825,664 & 83,861 & 920 & 8.666 & 6.95 & 11.67 & 160.7 & 74.0 \\
+Short & 3,090 & 3,858,759,680 & 510,853 & 644 & 55.252 & 37.58 & 55.19 & 111.4 & 73.0 \\
+Swift & 3,961 & 4,026,531,840 & 77,698 & 575 & 58.478 & 6.56 & 9.27 & 99.8 & 72.0 \\
+Balanced & 3,495 & 4,026,531,840 & 197,229 & 490 & 66.128 & 16.72 & 24.39 & 85.4 & 62.0 \\
+Verify & 4,467 & 2,684,354,560 & 184,767 & 326 & 47.338 & 20.17 & 41.00 & 58.1 & 39.7 \\
+Verify-Fast & 4,649 & 2,575,302,656 & 107,281 & 336 & 46.610 & 10.99 & 22.98 & 60.0 & 41.0 \\
+Core & 3,981 & 3,221,225,472 & 129,477 & 399 & 62.446 & 11.36 & 18.67 & 70.4 & 52.4 \\
+Relay & 3,981 & 1,610,612,736 & 241,588 & 399 & 25.720 & 20.19 & 29.05 & 70.5 & 52.6 \\
+\midrule
+leanSPHINCS (S) & 6,772 & 628,748 & 84,884 & 920 & 0.009 & 5.99 & 6.63 & 161.2 & 74.0 \\
+Wallet-Short & 2,928 & 15,073,280 & 511,432 & 636 & 0.174 & 36.38 & 66.10 & 109.8 & 71.4 \\
+Wallet & 3,799 & 15,728,640 & 79,845 & 567 & 0.239 & 6.83 & 22.18 & 99.1 & 70.8 \\
+Wallet-Core & 3,819 & 12,582,912 & 129,640 & 391 & 0.134 & 9.50 & 11.66 & 69.2 & 51.2 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We implemented GRAFT and \LS{}~\cite{ls} in C++ using
+the same Keccak routines. Table~\ref{tab:perf} compares the
+two schemes at the signing limits and security levels of
+Theorem~\ref{thm:main}. Both schemes take 40-byte messages and have 40-byte public keys. We compiled both implementations with Apple Clang~17
+(\texttt{-O3 -mcpu=native}) and ran them on an Apple M4 with
+24\,GiB of memory.
+
+For each set we ran key generation three times with the same
+test seed. After each run we signed the same 80 distinct messages,
+giving 240 signing times per set. For verification we alternated the order of the
+scalar and paired implementations over twelve rounds of the
+80 signatures. Each observation averages ten verifications.
+
+\lead{Signing}
+Swift signs in 6.56\,ms compared with 6.95\,ms for \LS{}
+Automated. Generating a Swift key takes 58.48\,s compared with
+8.67\,s for \LS{}. Relay reduces key generation to 25.72\,s and takes
+20.19\,ms to sign. At the Standard limit, Wallet-Core takes
+0.134\,s to generate a key and 9.50\,ms to sign. Its cache occupies
+49,140 bytes compared with 41,140 bytes for \LS{} Standard.
+
+\lead{Verification}
+The paired implementation processes independent chains two at
+a time using the Arm SHA-3 instructions. In \LS{} it can pair
+FORS trees as well as WOTS chains. In GRAFT it can pair chain
+suffixes, but each selected owner root is an input to the next
+leaf hash. This dependence explains why the reduction in
+permutation count is larger than the reduction in latency.
+For Relay the two reductions relative to \LS{} Automated are
+56.6\% and 28.9\%, respectively.
+
+GRAFT-Short gives the smallest signatures at the Automated
+limit, 3,090 bytes, and verifies in 73.0\,$\mu$s. GRAFT-Verify
+uses three guards per slot and only one nonzero edge length. The verifier needs just
+$1+4+1+4=10$ hashes per layer. It checks a 4,467-byte signature
+in 39.7\,$\mu$s.
+
+
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{2.4pt}
+\interlinepenalty=10000
+\setlength{\parskip}{0pt}
+
+\bibitem{spec}
+J.-P. Aumasson, D.~J. Bernstein, W. Beullens, C. Dobraunig,
+M. Eichlseder, S. Fluhrer, S.-L. Gazdag, A. H\"ulsing, P. Kampanakis,
+S. K\"olbl, T. Lange, M.~M. Lauridsen, F. Mendel, R. Niederhagen,
+C. Rechberger, J. Rijneveld, P. Schwabe, and B. Westerbaan.
+\href{https://sphincs.org/data/sphincs\%2B-r3.1-specification.pdf}{\SP{}.
+Submission to the NIST post-quantum project, version 3.1}.
+June 10, 2022.
+
+\bibitem{sphincs}
+D.~J. Bernstein, D. Hopwood, A. H\"ulsing, T. Lange, R. Niederhagen,
+L. Papachristodoulou, M. Schneider, P. Schwabe, and Z. Wilcox-O'Hearn.
+\doiurl{10.1007/978-3-662-46800-5_15}{SPHINCS: Practical stateless
+hash-based signatures}. In \emph{EUROCRYPT 2015}, LNCS 9056,
+pp.~368--397. Springer, 2015.
+\href{https://sphincs.cr.yp.to/sphincs-20150202.pdf}{Full version}.
+
+\bibitem{plus}
+D.~J. Bernstein, A. H\"ulsing, S. K\"olbl, R. Niederhagen, J. Rijneveld,
+and P. Schwabe.
+\doiurl{10.1145/3319535.3363229}{The \SP{} signature framework}.
+In \emph{ACM CCS 2019}, pp.~2129--2146. ACM, 2019.
+\href{https://sphincs.org/data/sphincs\%2B-paper.pdf}{Full version}.
+
+\bibitem{sponge}
+G. Bertoni, J. Daemen, M. Peeters, and G. Van Assche.
+\doiurl{10.1007/978-3-540-78967-3_11}{On the indifferentiability of
+the sponge construction}. In \emph{EUROCRYPT 2008}, LNCS 4965,
+pp.~181--197. Springer, 2008.
+
+\bibitem{bm}
+D. Bleichenbacher and U.~M. Maurer.
+\doiurl{10.1007/3-540-48658-5_9}{Directed acyclic graphs, one-way
+functions and digital signatures}. In \emph{CRYPTO '94}, LNCS 839,
+pp.~75--82. Springer, 1994.
+
+\bibitem{ring}
+B. Cohen.
+\href{https://github.com/bramcohen/layered-ring-hash-signatures/blob/f879f214997e0a8a33397d1c5a510745e28b4f25/paper/ring-fts.tex}{A
+layered-ring few-time signature for stateless hash-based signatures}.
+Manuscript, December 6, 2026.
+
+\bibitem{lean}
+L. de Moura and S. Ullrich.
+\doiurl{10.1007/978-3-030-79876-5_37}{The Lean 4 theorem prover and
+programming language}. In \emph{CADE-28}, LNCS 12699,
+pp.~625--635. Springer, 2021.
+
+\bibitem{base}
+Ethereum contributors.
+\href{https://github.com/ethereum/lean-sphincs/tree/a6d1db60a25539857124079b45ddc0c08d9fca65/formal}{\LS{} formal
+development}. Multi-user coverage and the transfer from random oracles
+to a shared permutation. Revision \texttt{a6d1db60}, 2026.
+
+\bibitem{ls}
+Ethereum contributors.
+\href{https://github.com/ethereum/lean-sphincs/tree/27c690a43fef4df2077002ab50bbbd0fd5c79f49}{\LS{}}.
+\href{https://github.com/ethereum/lean-sphincs/blob/27c690a43fef4df2077002ab50bbbd0fd5c79f49/formal/Scheme/Spec.lean}{Specification},
+\href{https://github.com/ethereum/lean-sphincs/blob/27c690a43fef4df2077002ab50bbbd0fd5c79f49/formal/SECURITYMODEL.md}{security model},
+\href{https://github.com/ethereum/lean-sphincs/blob/27c690a43fef4df2077002ab50bbbd0fd5c79f49/formal/Statements/Security.lean}{security theorems}
+and \href{https://github.com/ethereum/lean-sphincs/blob/27c690a43fef4df2077002ab50bbbd0fd5c79f49/formal/Statements/Costs.lean}{operation counts}.
+Revision \texttt{27c690a4}, 2026. \href{https://github.com/ethereum/lean-sphincs/blob/b8baf1bfaf5037632236cad4cb3479dfc36985fb/scripts/scheme.py}{Cost model}, revision \texttt{b8baf1bf}.
+
+\bibitem{plusc}
+A. H\"ulsing, M. Kudinov, E. Ronen, and E. Yogev.
+\doiurl{10.1109/SP46215.2023.10179381}{\SP{}C: Compressing \SP{} with
+(almost) no cost}. In \emph{IEEE Symposium on Security and Privacy},
+pp.~1435--1453. IEEE, 2023.
+
+\bibitem{hypercube}
+D. Khovratovich, M. Kudinov, and B. Wagner.
+\doiurl{10.1007/978-3-032-01887-8_4}{At the top of the hypercube---better
+size-time tradeoffs for hash-based signatures}. In \emph{CRYPTO 2025},
+LNCS 16005, pp.~93--123. Springer, 2025.
+
+\bibitem{exact}
+M. Kudinov, B. Wagner, and E. Wambsgans.
+\href{https://eprint.iacr.org/2026/2626}{The exact bit security of
+hash-based signatures}. Cryptology ePrint Archive, Report 2026/2626, 2026.
+
+\bibitem{merkle}
+R.~C. Merkle.
+\doiurl{10.1007/0-387-34805-0_21}{A certified digital signature}.
+In \emph{CRYPTO '89}, LNCS 435, pp.~218--238. Springer, 1990.
+
+\bibitem{fips202}
+National Institute of Standards and Technology.
+\doiurl{10.6028/NIST.FIPS.202}{SHA-3 Standard: Permutation-Based Hash
+and Extendable-Output Functions}. FIPS 202, August 2015.
+
+\bibitem{fips}
+National Institute of Standards and Technology.
+\doiurl{10.6028/NIST.FIPS.205}{Stateless Hash-Based Digital Signature
+Standard}. FIPS 205, August 2024.
+
+\bibitem{bgs}
+C. Ren and H. Yu.
+\href{https://eprint.iacr.org/2026/2502}{Shorter hash-based signatures
+via guarded sharing in a DAG model}. Cryptology ePrint Archive,
+Report 2026/2502, 2026.
+
+\bibitem{bucket}
+C. Ren, K. Zhang, and H. Yu.
+\href{https://eprint.iacr.org/2026/1328}{Shorter hash-based signatures
+via bucket thinning}. Cryptology ePrint Archive, Report 2026/1328, 2026.
+
+\bibitem{hors}
+L. Reyzin and N. Reyzin.
+\doiurl{10.1007/3-540-45450-0_11}{Better than BiBa: Short one-time
+signatures with fast signing and verifying}. In \emph{ACISP 2002},
+LNCS 2384, pp.~144--153. Springer, 2002.
+
+\bibitem{vcvio}
+D. Tuma, Q. Dao, J. Waters, A. Hicks, and N. Hopper.
+\href{https://eprint.iacr.org/2026/899}{VCVio: Verified cryptography in
+Lean via oracle effects and handlers}. Cryptology ePrint Archive,
+Report 2026/899, 2026.
+
+\bibitem{constant}
+K. Zhang, H. Cui, and Y. Yu.
+\doiurl{10.1007/978-3-031-38554-4_15}{Revisiting the constant-sum
+Winternitz one-time signature with applications to \SP{} and XMSS}.
+In \emph{CRYPTO 2023}, LNCS 14085, pp.~455--483. Springer, 2023.
+\end{thebibliography}
+\appendix
+
+
+\section{Proof of Lemma~\ref{lem:rom}}\label{sec:rom}
+
+Fix the adversary's random tape. We use an auxiliary experiment
+in which each user has a private table and public queries can also
+read an independent random function $H_0$. We first describe the
+tables, then bound the exceptional events, and finally relate the two
+experiments. We may store the full output of both random functions
+at each input and read the appropriate component or prefix.
+
+\lead{Private tables}
+Sample independent entries for prefix derivation, each expansion
+of chain starts, each salt and each structural hash. A structural
+hash computes a chain step or a node of a tree. Disjoint slices of
+an expansion give independent chain starts. An entry has a
+\emph{prescribed input}, obtained from the seed, the address and
+the labels of its predecessors as applicable. In particular,
+sampling a node label does not require computing its input first.
+
+For each group sample a list of answers to the WOTS trials. For
+each user sample a sequence of lists of answers to the route trials.
+Assign the next list on the first request for a distinct message.
+Repeated requests use the same list. A counter is \emph{active}
+if all smaller counters failed. Only active trials have prescribed
+inputs, and a route trial also requires an assigned message.
+
+Conditional on success, the first accepted challenge of each list
+is uniform by~\eqref{eq:filter}. On exhaustion substitute an
+independent uniform challenge for the purpose of tracking
+disclosures. Thus each distinct request contributes one challenge
+even if signing fails. The first $R$ lists of each user, including
+unused lists, give exactly the distribution in~\eqref{eq:ku}.
+The messages can be chosen adaptively. When $Q_{i^*}\le R$,
+the challenges used for the final user are still a prefix of that
+user's first $R$ choices.
+
+\lead{Visibility}
+Mark as visible all owner roots, ordinary Merkle nodes and WOTS
+endpoints. For every challenge used so far, mark the entire chains
+along the selected paths and the disclosed suffixes of the sibling
+and guard chains. For a visited group mark the WOTS suffixes
+for its first accepted word, if one exists.
+
+These rules depend on positions and digits, independently of the
+labels at those positions. They are closed under evaluation at
+prescribed inputs. For a chain the claim follows by extension of
+a suffix. Computing a slot label requires a guard endpoint, hence
+a visit to that slot, even if its successor root is visible. At an
+internal node visibility of both incoming endpoints requires a
+visit in its subtree. Its outgoing path edge is then visible, or
+the node is the owner root.
+
+\lead{Public queries}
+Read the private entry at a prescribed input in three cases.
+A structural hash requires all predecessors to be visible. A WOTS
+trial requires the group root and an active counter. A route
+trial requires the public key, an assigned message, its salt and
+an active counter. Otherwise answer from $H_0$. Break ties in a
+fixed order. Secret expansions, prefix derivations and salt
+computations always use $H_0$ on public queries.
+
+\lead{Coincidences}
+Exclude equal seeds for two users. Among users with the same
+prefix also exclude equal labels at the same position or equal
+successful WOTS words at the same group index. Conditional on
+both searches succeeding, independent words agree with probability
+$1/N_W$. The sum over ordered pairs gives~\eqref{eq:setup}.
+Outside these events distinct private entries have distinct
+prescribed inputs. Indeed, the address fixes the position, and
+a structural hash has at least one predecessor. A coincidence
+at that input would require equal labels at a common position.
+The same reasoning applies to group roots in WOTS trials and
+public roots in route trials.
+
+\lead{Guesses}
+At each public query charge the event of correctly guessing a
+seed or the salt for a message not yet requested under the
+indicated key. The cost is at most $U(2^{-256}+2^{-192})$.
+For a structural hash with a matching prefix and some hidden
+predecessor, choose one such predecessor by position. Charge
+$2^{-162}$ for a correct guess of its label.
+
+For these estimates, fix all other entries and vary the tested
+coordinate. While the coordinate is hidden, this preserves the
+preceding transcript and the choice of the coordinate. To see
+this, induct on the preceding calls. A structural query cannot
+read a private answer through a hidden input. A message trial
+cannot read a private answer before assignment of the message.
+Signing uses the private answers directly and returns only visible
+labels and assigned salts. The tested coordinate is therefore
+uniform under this resampling. We bound each event in the
+auxiliary experiment before conditioning on the absence of any
+other event.
+
+\lead{Fresh outputs}
+At the first occurrence of each public input consider the
+independent answer of $H_0$, even if the actual reply came from
+a private table. For a matching prefix the probability of obtaining
+the assigned structural label is $2^{-162}$ and that of encoding
+the assigned WOTS word is $\eta$. For any choice of prefix the
+number of matching users is at most one plus the number of ordered
+pairs with equal prefixes. Taking expectations gives the factor
+$L_P$, even for a prefix selected after seeing the public keys.
+
+A route trial names a full public key. For a uniquely matching
+user $i$, fix the complete private lists. The fresh answer passes
+the filter and gives a covered challenge with probability $\tau C_i$.
+Taking the maximum over users before averaging gives $\tau K_U$.
+Together the guesses and fresh outputs cost at most~\eqref{eq:query}
+per call.
+
+\lead{Acceptance}
+Suppose none of the charged events occurs. Starting at $X$,
+a verifier that obtained the prescribed label must have used the
+prescribed input. Otherwise a fresh output matched this label
+at the first occurrence of that input. Descending through the
+upper tree and the WOTS endpoint hash shows that the WOTS
+chain points are prescribed and visible. Since $T>0$, the group
+has been visited. The digits can only be smaller than or equal to
+the assigned digits. Equality of sums forces equality throughout.
+A new encoding of that word would have been charged as a fresh
+output, so the group root and WOTS counter agree as well.
+
+Continue down the lower path and the graph. The visible chain
+points give precisely the suppliers in Definition~\ref{def:cover}.
+The accepted challenge is covered by the completed history of
+the final user. A fresh trial yielding this challenge was charged
+above. The only remaining possibility is the successful active
+trial of a requested message, with the same salt and counter.
+Both searches succeeded on that request. Every label is fixed by
+its position, so the canonical encoding gives the exact signature
+returned earlier.
+
+\lead{Returning to the random oracle}
+Exchange each assigned private entry with the entry of $H_0$
+at its prescribed input. Keep the displaced entries as an auxiliary
+table. On an execution with no charged event these inputs are
+distinct. Every public call to such an input already received
+its assigned answer, since an earlier call before visibility
+or assignment would have guessed a hidden input. The exchange
+thus preserves the transcript.
+
+The exchange is injective on these executions. Run the fixed
+adversary with the resulting oracle to recover the order of first
+requests. Recover the private entries in dependency order, with
+trials in increasing counter order. At each step, the entries
+already recovered determine whether a prescribed input exists
+and, if so, which input it is. Read the entry from the resulting
+oracle or from the auxiliary table accordingly. This recovers
+both original tables. The two spaces have the same uniform
+measure, so the injection maps uncharged runs into nonwinning
+random-oracle runs of the same total measure.
+
+The byte encodings in Appendix~\ref{sec:bytes} are injective on
+the prescribed input types. Other byte strings can be answered
+independently and consistently. A union bound over public queries
+and averaging over the adversary's random tape prove the lemma.
+\hfill$\square$
+
+
+\section{Computing the two moments}\label{sec:local}
+
+\subsection{One owner}
+
+Fix a target slot $x$ and a history of $j$ visits to its owner.
+Let $Z_x$ count the words supplied at $x$ by this history.
+We need sums of $Z_x$ and $Z_x^2$ over histories with specified
+numbers of visits to one or two slots. Each visit is a pair of a
+slot and a word. In particular, there are $(tN)^j$ ordered histories.
+
+For $\nu\in\{1,2\}$ fix an ordered tuple of $\nu$ target words
+and write $a_i$ for their coordinatewise maximum. Supplying
+all $\nu$ words at $x$ is equivalent to supplying this maximum.
+For a subset $S\subseteq[m]$, require that none of the
+coordinates in $S$ has a supplier. Define
+\[
+ A(S)=|\{v\in\W:v_i<a_i\text{ for every }i\in S\}|.
+\]
+A visit to $x$ satisfying these restrictions has $A(S)$ choices
+of word. A visit to a different slot whose first divergence from
+$x$ is at bit $d$ supplies coordinate $d$ automatically and
+cannot supply any later coordinate. It therefore has
+\[
+ B_d(S)=\mathbf1_{d\notin S}\,A(S\cap[d])
+ \quad\text{choices, and}\quad
+ B(S)=\sum_{d<L}2^{L-1-d}B_d(S)
+\]
+counts all choices of a different slot and its word.
+
+Now distinguish another slot $x'$ at divergence $d$. Let
+$L_\nu(d;j,v,w)$ be the sum of $Z_x^\nu$ over histories with
+$v$ visits to $x$ and $w$ visits to $x'$. By inclusion--exclusion,
+\begin{equation}\label{eq:local}
+\begin{split}
+ L_\nu(d;j,v,w)={}&\binom jv\binom{j-v}w
+ \sum_{\boldsymbol v\in\W^\nu}\ \sum_{S\subseteq[m]}(-1)^{|S|}\\[-2pt]
+ &\hspace{1em}\cdot A(S)^v B_d(S)^w
+            \big(B(S)-B_d(S)\big)^{j-v-w}.
+\end{split}
+\end{equation}
+The demand $a$ in each summand comes from $\boldsymbol v$.
+Use $0^0=1$. When only $x$ is distinguished write
+$L_\nu(*;j,v,0)$ and set $B_*(S)=0$. A guard forces
+$Z_x=0$ if $v=0$. These counts extend the single-route
+calculation of Ren and Yu~\cite[Section 5]{bgs}.
+
+For two targets at different slots in the same owner we need
+the sum of $Z_xZ_{x'}$. By Cauchy--Schwarz and symmetry under
+exchanging $x$ and $x'$, an upper bound is
+\begin{equation}\label{eq:pair}
+       \ceil{\sqrt{L_2(d;j,v,w)L_2(d;j,w,v)}}.
+\end{equation}
+The conditioning on both counts keeps track of how many earlier
+routes reach each of the two successor owners.
+
+\subsection{Passing to the next layer}
+
+Fix the number $s$ of earlier visits to the graph. We evaluate
+the probability of coverage from a given layer onwards by
+backward induction. With no layers left the continuation
+probability is one. At a layer with no earlier visit to a target
+owner it is zero. The following rules give the other entries.
+In each rule multiply the indicated weight by the continuation
+probability at the new counts and sum over all feasible counts.
+
+\lead{One target}
+With $j$ visits to the owner, $v$ visits to the target slot
+have weight $L_1(*;j,v,0)/((tN)^jN)$ after testing supply.
+The next owner receives $v$ visits plus an independent
+$\operatorname{Bin}(s-j,1/t)$ number from the other owners.
+
+\lead{Two targets at the same owner}
+Fix the first target slot by symmetry. If the second slot
+is identical, use numerator $L_2(*;j,v,0)$ and start the next
+common owner with $v$ visits. If the slots differ, use
+\eqref{eq:pair} and start the two owners with $(v,w)$ visits.
+There are $2^{L-1-d}$ second slots at divergence $d$. Sum over
+them and divide by $t(tN)^jN^2$. Each of the other $s-j$ routes
+chooses a uniform slot. For different next owners the two
+additional counts are the first two components of a multinomial
+with probabilities $1/t,1/t,1-2/t$.
+
+\lead{Two targets at different owners}
+Let the counts be $j,k$. The local histories are independent.
+For a common next slot, use the numerator
+$L_1(*;j,v,0)L_1(*;k,y,0)$ and start the next owner with $v+y$
+visits. For different next slots, use
+\[
+             L_1(d;j,v,w)L_1(d;k,y,z).
+\]
+The second factor counts visits to the two slots in reverse
+order. The new counts are therefore $(v+z,w+y)$. Use the same
+divergence multiplicities as above, divide by $t(tN)^{j+k}N^2$,
+and distribute the remaining $s-j-k$ visits.
+
+\lead{Initial owners}
+After $r$ layers, average the resulting entries over the
+allocation of $s$ visits among $O$ initial owners. The count for
+one target is binomial with success probability $1/O$. Two
+targets start together with probability $1/O$. Otherwise use
+the multinomial rule with $O$ in place of $t$.
+
+\lead{Bounding large counts}
+We tabulate the local counts through eight visits. For one target
+or two targets at a common owner with more than eight visits,
+omit the local supply test. For a common owner also bound the
+joint continuation by the mean square for one successor, using
+$(\sum_x z_x/t)^2\le\sum_x z_x^2/t$. Thus the successor count has
+law $\operatorname{Bin}(s,1/t)$. For distinct owners with $j+k>8$,
+let $z,z'$ be the two conditional fractions for a fixed history.
+Apply
+\[
+             zz'\le(\alpha z^2+(z')^2/\alpha)/2
+\]
+and take the smallest of the resulting bounds for
+$\alpha\in\{1,4,1/4\}$. The squared terms are the common-owner
+entries. This gives upper bounds $f_s,g_s$ without excluding
+any history.
+
+\subsection{Numerical evaluation}\label{sec:numeric}
+
+Round layer probabilities upwards to multiples of $2^{-336}$
+and cap them at one. Use $f_s$ through $s=l$ and $g_s$ through
+$s=m_0$. The pairs $(l,m_0)$ for Short, Swift, Balanced, Verify,
+Verify-Fast and Core are
+\[
+ (92,52),\ (72,29),\ (72,38),\ (58,25),\ (72,27),\ (72,44).
+\]
+Relay uses the Core pair. The three Wallet sets use the pairs
+of Short, Swift and Core, respectively.
+
+For $s\le l$ and $d=\floor{64(R-l)/B}$ use
+\[
+        p_s\le\frac{(R/B)^s}{s!}\left(\frac{8192}{8321}\right)^d.
+\]
+This follows from $\binom Rs\le R^s/s!$,
+$(1-1/B)^{R-s}\le\exp(-(R-l)/B)$ and
+$\exp(1/64)\ge1+1/64+1/(2\cdot64^2)=8321/8192$.
+For $s>l$ the ratio of successive terms of the factorial bound
+is at most $R/(B(l+2))$. We add the resulting tail bound to
+both $F_1$ and $H_1$,
+\[
+ \sum_{s>l}p_s\le
+ \frac{(R/B)^{l+1}}{(l+1)!}\frac{B(l+2)}{B(l+2)-R}.
+\]
+For an upper bound $k/2^{200}$ on $K_U$, check that
+$k/2^{200}-UH_1$ is positive and that its square is at least
+$U(F_2/B+F_1^2)$. For one user just check $F_1\le k/2^{200}$.
+Round $\tau k$ up to obtain the numerator of the filtered bound.
+
+Let $c_{\max}=\max_d c_d$ and $O'=\max(O,t)$.
+Counting positions in the graphs, the Merkle
+trees and the one-time keys gives
+\[
+\begin{split}
+ V_*={}&BrO'(g+L+1)t(1+c_{\max})\\
+       &+B\big((u+1)O+b+1\big)+2^a(256z+a+2).
+\end{split}
+\]
+It suffices to use $A\le2^{80}$, $V_*\le2^{46}$, $a\le23$
+and $N_W\ge2^{128}$ in~\eqref{eq:setup}, and $L_P\le1+2^{-72}$
+in~\eqref{eq:query}. All terms in~\eqref{eq:goal} can now be
+compared as integers with common denominator $2^{408}$.
+
+
+\section{Signing cost and probability of failure}\label{sec:tails}
+
+A short \Shake{} input giving $s$ output bytes costs
+$X(s)=\ceil{s/136}$ permutations. A WOTS public key costs
+\[
+        L_W=X(21z)+\sum_i W_i+F(32+21z).
+\]
+With one prefix hash and $2^a-1$ internal nodes, key generation
+costs exactly $2^a(L_W+1)$ permutations.
+
+One graph has $A_0=O+(r-1)t$ owners and $H=gtA_0$ guards.
+Counting the expansion, the initial Merkle tree and the work
+in each owner gives
+\[
+ L_G=X(21H)+O-1+
+ A_0\left(2t-1+\sum_{d<L}2^{d+1}c_d+
+ t\sum_{d=L}^{m-1}c_d\right).
+\]
+Let $R_k$ be the cost of recovering an upper sibling at height $k$
+from the leaves. It is zero at a stored row, $L_W$ at an
+unstored leaf and $2R_{k-1}+1$ otherwise. Excluding the two
+searches, signing costs
+\[
+ S_0=1+2^bL_G+(2^b-1)+X(21z)+\sum_i W_i-T+\sum_{k=0}^{a-1}R_k.
+\]
+The first term is the salt derivation. For the signing estimate
+in Table~\ref{tab:perf} we model the successive digests as uniform and independent.
+The two waiting times then have geometric distributions.
+Neglecting truncation, the expected cost is $S_0+1/\tau+1/\tau_W$.
+For Relay, $L_G=113{,}645$, $S_0=228{,}708$ and the estimate
+rounds up to 241,588 permutations.
+
+\lead{Search tails}
+For fixed values of the fields other than the counter, each
+digest trial fits in one padded rate block. Distinct counters
+give distinct permutation inputs. Under a uniform permutation
+the outputs are sampled without replacement. If a fraction $p$ of the outputs passes the test, the probability
+that the first $k$ trials all fail is at most
+$(1-p)^k\le\exp(-kp)$.
+
+There are at most $2^{152+162+320+192}=2^{826}$ choices of the
+prefix, root, message and salt for a route search. There are at
+most $2^{152+23+162}=2^{337}$ choices of prefix, group index and
+root for a WOTS search. Put
+\[
+    b_M=\ceil{\frac{987\cdot0.69315}{\tau}},\qquad
+    b_W=\ceil{\frac{498\cdot0.69315}{\tau_W}}.
+\]
+Since $\ln2<0.69315$, the probability that some search requires
+more than its indicated number of trials is at most
+$2^{826-987}+2^{337-498}=2^{-160}$. This bound holds simultaneously
+for all messages and seeds of a fixed parameter set. For example,
+Relay signs within $S_0+b_M+b_W=7{,}635{,}759$ permutations
+outside this event.
+
+Both acceptance probabilities are at least $2^{-20}$ for all
+sets. With $2^{32}$ trials, the probability of exhausting a
+search in a fixed context is at most $\exp(-4096)$. Summing over
+the two spaces of contexts gives less than $2^{-436}$, even
+when the seed and message depend on the permutation.
+
+\section{Byte encoding}\label{sec:bytes}
+
+All integers are unsigned and big-endian. A label used as a hash
+input occupies 21 bytes, with six zero bits on the right. The
+public key is $P\concat X$ in 40 bytes. The parameter set is
+fixed externally. The message is exactly 40 bytes.
+
+The 32-byte address consists of the byte \texttt{85} in hexadecimal,
+the one-byte tag of Table~\ref{tab:params}, the 19-byte prefix $P$,
+and seven fields in the following order.
+\begin{center}
+\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Field & Role & Index & Layer & Owner & Heap & Digit & Step\\
+\midrule
+Bytes & 1 & 4 & 1 & 1 & 2 & 1 & 1\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Unused fields are zero. Role 1 uses 19 zero bytes for the prefix.
+The table gives the input after the address and the output
+length. Take the leading bits of \Kec{} for fixed-length hashes. The three
+rows marked XOF use \Shake{}. Both functions use a 136-byte
+rate and a 512-bit capacity. Their delimited suffix bytes are
+\texttt{01} and \texttt{1f}, respectively~\cite{ls,fips202}.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlll@{}}
+\toprule
+Role & Use & Input after address & Output\\
+\midrule
+1  & Prefix & $S$ & 152 bits\\
+2  & Salt & $S\concat M$ & XOF, 24 bytes\\
+3  & Route trial & $X\concat M\concat\rho\concat k_M$ & 256 bits\\
+10 & Guard starts & $S$ & XOF, $21H$ bytes\\
+11 & Guard step & Previous label & 162 bits\\
+12 & Edge step & Previous label & 162 bits\\
+13 & Owner node & Slot inputs or two endpoints & 162 bits\\
+14 & Initial Merkle tree & Two children & 162 bits\\
+20 & WOTS starts & $S$ & XOF, $21z$ bytes\\
+21 & WOTS step & Previous label & 162 bits\\
+22 & WOTS public key & Ordered endpoints & 162 bits\\
+23 & WOTS trial & $Y_j\concat k_W$ & 256 bits\\
+24 & Lower or upper tree & Two children & 162 bits\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Roles 10--14 use the graph index. Roles 11--13 also give the
+layer and owner. Number nodes as in a binary heap, with root 1
+and children $2p,2p+1$ for node $p$. Use the child index for
+an edge, the leaf index for a guard, and the node's own index
+for roles 13 and 14. Guard digits start at $L$. Chain steps
+start at zero. All binary hashes take the left child first.
+
+Use the first 162 bits of each successive 21-byte slice of an
+expansion. For role 10 take the $H$ starts in decreasing layer
+order, then increasing owner, decreasing leaf index and increasing
+guard digit. Roles 20--23 use the group index. Role 20 lists
+starts in increasing chain order and role 21 places the chain
+index in the owner field. Role 24 uses the global parent index,
+the tree kind in the layer field (lower 1, upper 0), and the
+height above the leaves in the owner field. The ancestor of leaf $i$ at height $k\ge1$ has global
+index $\lfloor i/2^k\rfloor$.
+
+Encode~\eqref{eq:sig} as 24 bytes of salt and two four-byte counters
+followed by a single bit string of labels. Write each label in
+162 bits, most significant bit first. Write graph openings in
+increasing order of layer and then of digit, followed by initial
+owner siblings, lower siblings, WOTS openings in chain order
+and upper siblings. All paths start at the leaves. Pad only the
+end of the bit string with zeros to the next byte boundary.
+Reject incorrect lengths and nonzero padding bits in either
+the public key or the signature.
+\end{document}

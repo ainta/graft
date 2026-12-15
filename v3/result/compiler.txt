@@ -1,0 +1,7 @@
+Apple clang version 17.0.0 (clang-1700.6.3.2)
+Target: arm64-apple-darwin25.3.0
+Thread model: posix
+InstalledDir: /Library/Developer/CommandLineTools/usr/bin
+c++ -std=c++17 -O3 -mcpu=native -DNDEBUG -pthread native/lean.cpp -o work/lean
+c++ -std=c++17 -O3 -mcpu=native -DNDEBUG -pthread native/gs.cpp -o work/gp5
+c++ -std=c++17 -O3 -mcpu=native -DNDEBUG -pthread native/fixture.cpp -o work/fixture

@@ -1,0 +1,1382 @@
+[
+  {
+    "n": 16,
+    "profile": 0,
+    "threads": 10,
+    "code": 384041,
+    "repeat": 3,
+    "guest_hash": "6dd7a35e43e98e9397eb39f5c63f4e817bd1959a950feb209f6210276a0193ef",
+    "claims_sha256": "780d6eb193c7106bcd8eb964b76f0cf7175cdb4cfd2db15bfe5b94565e09b67c",
+    "runs": 3,
+    "prove_s": 2.930507931,
+    "prove_s_all": [
+      2.930507931,
+      2.425492375,
+      3.048134042
+    ],
+    "verify_s": 0.010800347,
+    "verify_s_all": [
+      0.010783347,
+      0.010800347,
+      0.011377486
+    ],
+    "cycles": 4557346,
+    "cycles_all": [
+      4557346,
+      4557346,
+      4557346
+    ],
+    "keccak": 14737,
+    "keccak_all": [
+      14737,
+      14737,
+      14737
+    ],
+    "memory": 4916294,
+    "memory_all": [
+      4916294,
+      4916294,
+      4916294
+    ],
+    "committed": 124534784,
+    "committed_all": [
+      124534784,
+      124534784,
+      124534784
+    ],
+    "peak": 7017463808,
+    "peak_all": [
+      7017480192,
+      7017463808,
+      6701252608
+    ],
+    "proof": 372384,
+    "proof_all": [
+      372384,
+      372384,
+      372384
+    ],
+    "peak_max": 7017480192,
+    "signatures_per_s": 5.45980436727233
+  },
+  {
+    "n": 16,
+    "profile": 1,
+    "threads": 10,
+    "code": 384041,
+    "repeat": 3,
+    "guest_hash": "6dd7a35e43e98e9397eb39f5c63f4e817bd1959a950feb209f6210276a0193ef",
+    "claims_sha256": "f72f5f9ba8fa1696f88ce92a400e0a948b5dc97bcc2d1e33a39f044c74fe8caf",
+    "runs": 3,
+    "prove_s": 3.01838318,
+    "prove_s_all": [
+      3.01838318,
+      3.866943208,
+      2.714872445
+    ],
+    "verify_s": 0.012523361,
+    "verify_s_all": [
+      0.012523361,
+      0.012802806,
+      0.01086875
+    ],
+    "cycles": 4557384,
+    "cycles_all": [
+      4557384,
+      4557384,
+      4557384
+    ],
+    "keccak": 14737,
+    "keccak_all": [
+      14737,
+      14737,
+      14737
+    ],
+    "memory": 4916332,
+    "memory_all": [
+      4916332,
+      4916332,
+      4916332
+    ],
+    "committed": 124534784,
+    "committed_all": [
+      124534784,
+      124534784,
+      124534784
+    ],
+    "peak": 7015989248,
+    "peak_all": [
+      7015989248,
+      6825967616,
+      7035158528
+    ],
+    "proof": 371936,
+    "proof_all": [
+      371936,
+      371936,
+      371936
+    ],
+    "peak_max": 7035158528,
+    "signatures_per_s": 5.300851166285654
+  },
+  {
+    "n": 16,
+    "profile": 61,
+    "threads": 10,
+    "code": 424397,
+    "repeat": 3,
+    "guest_hash": "2704dfccc16ab57fc3add18ebf0a0811822bbe81b142d6b7736e090347105124",
+    "claims_sha256": "732969f48e42c197bba13f431d4ab109feae7f9a11ed3cbbf643caff51c30115",
+    "runs": 3,
+    "prove_s": 0.821936125,
+    "prove_s_all": [
+      0.825828958,
+      0.816585055,
+      0.821936125
+    ],
+    "verify_s": 0.010113194,
+    "verify_s_all": [
+      0.010113194,
+      0.0093485,
+      0.010326542
+    ],
+    "cycles": 1616367,
+    "cycles_all": [
+      1616367,
+      1616367,
+      1616367
+    ],
+    "keccak": 10321,
+    "keccak_all": [
+      10321,
+      10321,
+      10321
+    ],
+    "memory": 1740419,
+    "memory_all": [
+      1740419,
+      1740419,
+      1740419
+    ],
+    "committed": 48906240,
+    "committed_all": [
+      48906240,
+      48906240,
+      48906240
+    ],
+    "peak": 3129393152,
+    "peak_all": [
+      3129114624,
+      3129622528,
+      3129393152
+    ],
+    "proof": 334216,
+    "proof_all": [
+      334216,
+      334216,
+      334216
+    ],
+    "peak_max": 3129622528,
+    "signatures_per_s": 19.466232853556594
+  },
+  {
+    "n": 16,
+    "profile": 62,
+    "threads": 10,
+    "code": 418968,
+    "repeat": 3,
+    "guest_hash": "059a949d478360ce74254bfdbc2d85d18f11faedb59989e12a16e941c5c76ec4",
+    "claims_sha256": "aaa0d580a760ed768d2300c82d21390cecb50196becc45ba4b4d3c757c832c7e",
+    "runs": 3,
+    "prove_s": 0.825359778,
+    "prove_s_all": [
+      0.845723722,
+      0.825359778,
+      0.822031486
+    ],
+    "verify_s": 0.009751736,
+    "verify_s_all": [
+      0.010006153,
+      0.009751736,
+      0.009407945
+    ],
+    "cycles": 1666796,
+    "cycles_all": [
+      1666796,
+      1666796,
+      1666796
+    ],
+    "keccak": 9217,
+    "keccak_all": [
+      9217,
+      9217,
+      9217
+    ],
+    "memory": 1798662,
+    "memory_all": [
+      1798662,
+      1798662,
+      1798662
+    ],
+    "committed": 48906240,
+    "committed_all": [
+      48906240,
+      48906240,
+      48906240
+    ],
+    "peak": 3131342848,
+    "peak_all": [
+      3131228160,
+      3131342848,
+      3133407232
+    ],
+    "proof": 334024,
+    "proof_all": [
+      334024,
+      334024,
+      334024
+    ],
+    "peak_max": 3133407232,
+    "signatures_per_s": 19.385485489456453
+  },
+  {
+    "n": 16,
+    "profile": 63,
+    "threads": 10,
+    "code": 415678,
+    "repeat": 3,
+    "guest_hash": "322a269a17e1d6fc3e3f53ac52c5c7a251dbb8853ec073984326500b5ec12617",
+    "claims_sha256": "95732233ea3a740112cbacca361726bd5efd3bd2885526ebda0a2c6ea8b19e83",
+    "runs": 3,
+    "prove_s": 0.553677764,
+    "prove_s_all": [
+      0.556556625,
+      0.536895111,
+      0.553677764
+    ],
+    "verify_s": 0.00955825,
+    "verify_s_all": [
+      0.00955825,
+      0.009696111,
+      0.009193681
+    ],
+    "cycles": 1467126,
+    "cycles_all": [
+      1467126,
+      1467126,
+      1467126
+    ],
+    "keccak": 7857,
+    "keccak_all": [
+      7857,
+      7857,
+      7857
+    ],
+    "memory": 1581146,
+    "memory_all": [
+      1581146,
+      1581146,
+      1581146
+    ],
+    "committed": 32382976,
+    "committed_all": [
+      32382976,
+      32382976,
+      32382976
+    ],
+    "peak": 2120564736,
+    "peak_all": [
+      2120564736,
+      2120957952,
+      2119483392
+    ],
+    "proof": 349504,
+    "proof_all": [
+      349504,
+      349504,
+      349504
+    ],
+    "peak_max": 2120957952,
+    "signatures_per_s": 28.8976748576813
+  },
+  {
+    "n": 16,
+    "profile": 64,
+    "threads": 10,
+    "code": 413398,
+    "repeat": 3,
+    "guest_hash": "66cebae90fefd4418775afef25e1fa9279728da08a0ceaa00ae971957bc74932",
+    "claims_sha256": "6742423cbac6696d5a05db198931de88b199c63e976ff6dae0bc29317de2613e",
+    "runs": 3,
+    "prove_s": 0.528400889,
+    "prove_s_all": [
+      0.528400889,
+      0.51948443,
+      0.534549361
+    ],
+    "verify_s": 0.009296375,
+    "verify_s_all": [
+      0.009296375,
+      0.009488472,
+      0.009249542
+    ],
+    "cycles": 1357227,
+    "cycles_all": [
+      1357227,
+      1357227,
+      1357227
+    ],
+    "keccak": 5233,
+    "keccak_all": [
+      5233,
+      5233,
+      5233
+    ],
+    "memory": 1469382,
+    "memory_all": [
+      1469382,
+      1469382,
+      1469382
+    ],
+    "committed": 31924224,
+    "committed_all": [
+      31924224,
+      31924224,
+      31924224
+    ],
+    "peak": 2093383680,
+    "peak_all": [
+      2091401216,
+      2093383680,
+      2093580288
+    ],
+    "proof": 346080,
+    "proof_all": [
+      346080,
+      346080,
+      346080
+    ],
+    "peak_max": 2093580288,
+    "signatures_per_s": 30.280039895996463
+  },
+  {
+    "n": 16,
+    "profile": 65,
+    "threads": 10,
+    "code": 416029,
+    "repeat": 3,
+    "guest_hash": "567270b7d0407ac291c6be7d9494b8566b1d6456564dae6e478a9e1d7a71f6fb",
+    "claims_sha256": "2c677831769a235a360f758d6a8959ce0f32ec8b1353752dacd426135e4e802f",
+    "runs": 3,
+    "prove_s": 0.535797347,
+    "prove_s_all": [
+      0.541644125,
+      0.528471069,
+      0.535797347
+    ],
+    "verify_s": 0.00956825,
+    "verify_s_all": [
+      0.009282472,
+      0.009620361,
+      0.00956825
+    ],
+    "cycles": 1405757,
+    "cycles_all": [
+      1405757,
+      1405757,
+      1405757
+    ],
+    "keccak": 5393,
+    "keccak_all": [
+      5393,
+      5393,
+      5393
+    ],
+    "memory": 1522039,
+    "memory_all": [
+      1522039,
+      1522039,
+      1522039
+    ],
+    "committed": 31924224,
+    "committed_all": [
+      31924224,
+      31924224,
+      31924224
+    ],
+    "peak": 2097938432,
+    "peak_all": [
+      2097938432,
+      2096922624,
+      2098167808
+    ],
+    "proof": 346688,
+    "proof_all": [
+      346688,
+      346688,
+      346688
+    ],
+    "peak_max": 2098167808,
+    "signatures_per_s": 29.86203662557515
+  },
+  {
+    "n": 16,
+    "profile": 67,
+    "threads": 10,
+    "code": 408489,
+    "repeat": 3,
+    "guest_hash": "2d93af392b6c4efa7a89c1867d6dc69469e987e8ec7bceb87586ecba2dda7efb",
+    "claims_sha256": "02d21fb1fd0ffb76059480e78462505dff17ea15659d17e3199149e06713784a",
+    "runs": 3,
+    "prove_s": 0.543813056,
+    "prove_s_all": [
+      0.554905722,
+      0.543813056,
+      0.539332375
+    ],
+    "verify_s": 0.009575556,
+    "verify_s_all": [
+      0.009641889,
+      0.009575556,
+      0.009255819
+    ],
+    "cycles": 1399303,
+    "cycles_all": [
+      1399303,
+      1399303,
+      1399303
+    ],
+    "keccak": 6401,
+    "keccak_all": [
+      6401,
+      6401,
+      6401
+    ],
+    "memory": 1510769,
+    "memory_all": [
+      1510769,
+      1510769,
+      1510769
+    ],
+    "committed": 32382976,
+    "committed_all": [
+      32382976,
+      32382976,
+      32382976
+    ],
+    "peak": 2116141056,
+    "peak_all": [
+      2112995328,
+      2116288512,
+      2116141056
+    ],
+    "proof": 347712,
+    "proof_all": [
+      347712,
+      347712,
+      347712
+    ],
+    "peak_max": 2116288512,
+    "signatures_per_s": 29.421875446844737
+  },
+  {
+    "n": 16,
+    "profile": 68,
+    "threads": 10,
+    "code": 408490,
+    "repeat": 3,
+    "guest_hash": "b0fef74f44d69430ec1d3a2148b6c0234363371047ae543e82c447b734354aec",
+    "claims_sha256": "0cdbfe82560c24177b434053af23da4e4e39cea8824f85e9915a66082ef96f0f",
+    "runs": 3,
+    "prove_s": 0.552082028,
+    "prove_s_all": [
+      0.552082028,
+      0.576112306,
+      0.551751514
+    ],
+    "verify_s": 0.009774028,
+    "verify_s_all": [
+      0.009597181,
+      0.009959764,
+      0.009774028
+    ],
+    "cycles": 1399270,
+    "cycles_all": [
+      1399270,
+      1399270,
+      1399270
+    ],
+    "keccak": 6401,
+    "keccak_all": [
+      6401,
+      6401,
+      6401
+    ],
+    "memory": 1510757,
+    "memory_all": [
+      1510757,
+      1510757,
+      1510757
+    ],
+    "committed": 32382976,
+    "committed_all": [
+      32382976,
+      32382976,
+      32382976
+    ],
+    "peak": 2115715072,
+    "peak_all": [
+      2115518464,
+      2115715072,
+      2118008832
+    ],
+    "proof": 348672,
+    "proof_all": [
+      348672,
+      348672,
+      348672
+    ],
+    "peak_max": 2118008832,
+    "signatures_per_s": 28.981200597966218
+  },
+  {
+    "n": 16,
+    "profile": 71,
+    "threads": 10,
+    "code": 422992,
+    "repeat": 3,
+    "guest_hash": "781dd5256832bd55d66138821c22b371e2cb135cf3e45e16cfc6e48c516277cc",
+    "claims_sha256": "293adaaef0932e84f19648409a5216833b1b6635d31bdb94a7bab522db32d738",
+    "runs": 3,
+    "prove_s": 0.779059889,
+    "prove_s_all": [
+      0.814044195,
+      0.764733986,
+      0.779059889
+    ],
+    "verify_s": 0.010304708,
+    "verify_s_all": [
+      0.010766667,
+      0.010304708,
+      0.009475639
+    ],
+    "cycles": 1573402,
+    "cycles_all": [
+      1573402,
+      1573402,
+      1573402
+    ],
+    "keccak": 10193,
+    "keccak_all": [
+      10193,
+      10193,
+      10193
+    ],
+    "memory": 1693629,
+    "memory_all": [
+      1693629,
+      1693629,
+      1693629
+    ],
+    "committed": 41041920,
+    "committed_all": [
+      41041920,
+      41041920,
+      41041920
+    ],
+    "peak": 2666905600,
+    "peak_all": [
+      2666905600,
+      2665725952,
+      2667200512
+    ],
+    "proof": 322120,
+    "proof_all": [
+      322120,
+      322120,
+      322120
+    ],
+    "peak_max": 2667200512,
+    "signatures_per_s": 20.53757384498074
+  },
+  {
+    "n": 16,
+    "profile": 72,
+    "threads": 10,
+    "code": 417653,
+    "repeat": 3,
+    "guest_hash": "25f99302ffdb74034aefe44b71d1d3c5398e66cfe4e7a5216a78ad88059766bf",
+    "claims_sha256": "6db27233397aa71301d311da33d5ef1762def5ab7f05fb27d8bd4c618e5b3afc",
+    "runs": 3,
+    "prove_s": 0.835806847,
+    "prove_s_all": [
+      0.891326597,
+      0.827696139,
+      0.835806847
+    ],
+    "verify_s": 0.010324472,
+    "verify_s_all": [
+      0.010324472,
+      0.010680791,
+      0.009574931
+    ],
+    "cycles": 1623646,
+    "cycles_all": [
+      1623646,
+      1623646,
+      1623646
+    ],
+    "keccak": 9089,
+    "keccak_all": [
+      9089,
+      9089,
+      9089
+    ],
+    "memory": 1751830,
+    "memory_all": [
+      1751830,
+      1751830,
+      1751830
+    ],
+    "committed": 48906240,
+    "committed_all": [
+      48906240,
+      48906240,
+      48906240
+    ],
+    "peak": 3128786944,
+    "peak_all": [
+      3127918592,
+      3129573376,
+      3128786944
+    ],
+    "proof": 332808,
+    "proof_all": [
+      332808,
+      332808,
+      332808
+    ],
+    "peak_max": 3129573376,
+    "signatures_per_s": 19.143178902433664
+  },
+  {
+    "n": 16,
+    "profile": 77,
+    "threads": 10,
+    "code": 407037,
+    "repeat": 3,
+    "guest_hash": "665acc551d14591f00164f1b3b4ca79ab1531d21db8b8c152d86ae3f41f14a32",
+    "claims_sha256": "a8be2f20bf3585d2a4e4027fc4f123aaf4aa411597c53ca79ab1846c901cd4aa",
+    "runs": 3,
+    "prove_s": 0.549344056,
+    "prove_s_all": [
+      0.552373,
+      0.549344056,
+      0.532712903
+    ],
+    "verify_s": 0.009410528,
+    "verify_s_all": [
+      0.00948875,
+      0.00935257,
+      0.009410528
+    ],
+    "cycles": 1356075,
+    "cycles_all": [
+      1356075,
+      1356075,
+      1356075
+    ],
+    "keccak": 6273,
+    "keccak_all": [
+      6273,
+      6273,
+      6273
+    ],
+    "memory": 1463680,
+    "memory_all": [
+      1463680,
+      1463680,
+      1463680
+    ],
+    "committed": 32382976,
+    "committed_all": [
+      32382976,
+      32382976,
+      32382976
+    ],
+    "peak": 2110570496,
+    "peak_all": [
+      2110570496,
+      2110226432,
+      2112815104
+    ],
+    "proof": 347968,
+    "proof_all": [
+      347968,
+      347968,
+      347968
+    ],
+    "peak_max": 2112815104,
+    "signatures_per_s": 29.12564507660751
+  },
+  {
+    "n": 1,
+    "profile": 0,
+    "threads": 10,
+    "code": 384041,
+    "repeat": 3,
+    "guest_hash": "6dd7a35e43e98e9397eb39f5c63f4e817bd1959a950feb209f6210276a0193ef",
+    "claims_sha256": "1354bd4d01e8972ed91434649144642329ba7d9f143dd0441c278a6b537b1bff",
+    "runs": 1,
+    "prove_s": 0.163798806,
+    "prove_s_all": [
+      0.163798806
+    ],
+    "verify_s": 0.008270611,
+    "verify_s_all": [
+      0.008270611
+    ],
+    "cycles": 298949,
+    "cycles_all": [
+      298949
+    ],
+    "keccak": 928,
+    "keccak_all": [
+      928
+    ],
+    "memory": 321489,
+    "memory_all": [
+      321489
+    ],
+    "committed": 8274944,
+    "committed_all": [
+      8274944
+    ],
+    "peak": 684261376,
+    "peak_all": [
+      684261376
+    ],
+    "proof": 312304,
+    "proof_all": [
+      312304
+    ],
+    "peak_max": 684261376,
+    "signatures_per_s": 6.105050607023351
+  },
+  {
+    "n": 1,
+    "profile": 67,
+    "threads": 10,
+    "code": 408489,
+    "repeat": 3,
+    "guest_hash": "2d93af392b6c4efa7a89c1867d6dc69469e987e8ec7bceb87586ecba2dda7efb",
+    "claims_sha256": "e169009247d7fb9e4f8f263d86d6f1fd31721993fd242a70907ff6943f3c6628",
+    "runs": 1,
+    "prove_s": 0.108951417,
+    "prove_s_all": [
+      0.108951417
+    ],
+    "verify_s": 0.008718375,
+    "verify_s_all": [
+      0.008718375
+    ],
+    "cycles": 103222,
+    "cycles_all": [
+      103222
+    ],
+    "keccak": 407,
+    "keccak_all": [
+      407
+    ],
+    "memory": 110301,
+    "memory_all": [
+      110301
+    ],
+    "committed": 3138048,
+    "committed_all": [
+      3138048
+    ],
+    "peak": 403111936,
+    "peak_all": [
+      403111936
+    ],
+    "proof": 270616,
+    "proof_all": [
+      270616
+    ],
+    "peak_max": 403111936,
+    "signatures_per_s": 9.17840288392027
+  },
+  {
+    "n": 1,
+    "profile": 68,
+    "threads": 10,
+    "code": 408490,
+    "repeat": 3,
+    "guest_hash": "b0fef74f44d69430ec1d3a2148b6c0234363371047ae543e82c447b734354aec",
+    "claims_sha256": "238c01eacad09a5312698f7261e55fbda172df0474059e1c624629cbc3cc2900",
+    "runs": 1,
+    "prove_s": 0.105648444,
+    "prove_s_all": [
+      0.105648444
+    ],
+    "verify_s": 0.008822778,
+    "verify_s_all": [
+      0.008822778
+    ],
+    "cycles": 103216,
+    "cycles_all": [
+      103216
+    ],
+    "keccak": 407,
+    "keccak_all": [
+      407
+    ],
+    "memory": 110298,
+    "memory_all": [
+      110298
+    ],
+    "committed": 3138048,
+    "committed_all": [
+      3138048
+    ],
+    "peak": 387284992,
+    "peak_all": [
+      387284992
+    ],
+    "proof": 273656,
+    "proof_all": [
+      273656
+    ],
+    "peak_max": 387284992,
+    "signatures_per_s": 9.465354738210817
+  },
+  {
+    "n": 1,
+    "profile": 62,
+    "threads": 10,
+    "code": 418968,
+    "repeat": 3,
+    "guest_hash": "059a949d478360ce74254bfdbc2d85d18f11faedb59989e12a16e941c5c76ec4",
+    "claims_sha256": "a3f2a73c965aaa0226086954fe8ab88df54ebd1d2005ab1afd40b9ac30ae87d3",
+    "runs": 1,
+    "prove_s": 0.11620825,
+    "prove_s_all": [
+      0.11620825
+    ],
+    "verify_s": 0.008932375,
+    "verify_s_all": [
+      0.008932375
+    ],
+    "cycles": 120159,
+    "cycles_all": [
+      120159
+    ],
+    "keccak": 583,
+    "keccak_all": [
+      583
+    ],
+    "memory": 128505,
+    "memory_all": [
+      128505
+    ],
+    "committed": 3679232,
+    "committed_all": [
+      3679232
+    ],
+    "peak": 433537024,
+    "peak_all": [
+      433537024
+    ],
+    "proof": 288872,
+    "proof_all": [
+      288872
+    ],
+    "peak_max": 433537024,
+    "signatures_per_s": 8.605241022044476
+  },
+  {
+    "n": 1,
+    "profile": 64,
+    "threads": 10,
+    "code": 413398,
+    "repeat": 3,
+    "guest_hash": "66cebae90fefd4418775afef25e1fa9279728da08a0ceaa00ae971957bc74932",
+    "claims_sha256": "7a00ed59ffb82f7c493c2edfec5dd1b4f030eee65d4ff2c9d44ed4c67a1ed6a1",
+    "runs": 1,
+    "prove_s": 0.10645232,
+    "prove_s_all": [
+      0.10645232
+    ],
+    "verify_s": 0.00842325,
+    "verify_s_all": [
+      0.00842325
+    ],
+    "cycles": 100718,
+    "cycles_all": [
+      100718
+    ],
+    "keccak": 334,
+    "keccak_all": [
+      334
+    ],
+    "memory": 107862,
+    "memory_all": [
+      107862
+    ],
+    "committed": 2617856,
+    "committed_all": [
+      2617856
+    ],
+    "peak": 357711872,
+    "peak_all": [
+      357711872
+    ],
+    "proof": 258128,
+    "proof_all": [
+      258128
+    ],
+    "peak_max": 357711872,
+    "signatures_per_s": 9.393876995823106
+  },
+  {
+    "n": 4,
+    "profile": 0,
+    "threads": 10,
+    "code": 384041,
+    "repeat": 3,
+    "guest_hash": "6dd7a35e43e98e9397eb39f5c63f4e817bd1959a950feb209f6210276a0193ef",
+    "claims_sha256": "1649fa0555a70957a62a5b8b59eea911ce1915114b7dc7f30260ac499e6a6747",
+    "runs": 1,
+    "prove_s": 0.491971917,
+    "prove_s_all": [
+      0.491971917
+    ],
+    "verify_s": 0.008047,
+    "verify_s_all": [
+      0.008047
+    ],
+    "cycles": 1150616,
+    "cycles_all": [
+      1150616
+    ],
+    "keccak": 3690,
+    "keccak_all": [
+      3690
+    ],
+    "memory": 1240440,
+    "memory_all": [
+      1240440
+    ],
+    "committed": 31526912,
+    "committed_all": [
+      31526912
+    ],
+    "peak": 2061713408,
+    "peak_all": [
+      2061713408
+    ],
+    "proof": 344944,
+    "proof_all": [
+      344944
+    ],
+    "peak_max": 2061713408,
+    "signatures_per_s": 8.130545386394484
+  },
+  {
+    "n": 4,
+    "profile": 67,
+    "threads": 10,
+    "code": 408489,
+    "repeat": 3,
+    "guest_hash": "2d93af392b6c4efa7a89c1867d6dc69469e987e8ec7bceb87586ecba2dda7efb",
+    "claims_sha256": "f47e7be31607dd6e00e221de5412e9613a7b333464092021f53d9d1ec53df31a",
+    "runs": 1,
+    "prove_s": 0.224803389,
+    "prove_s_all": [
+      0.224803389
+    ],
+    "verify_s": 0.008606486,
+    "verify_s_all": [
+      0.008606486
+    ],
+    "cycles": 362406,
+    "cycles_all": [
+      362406
+    ],
+    "keccak": 1606,
+    "keccak_all": [
+      1606
+    ],
+    "memory": 390385,
+    "memory_all": [
+      390385
+    ],
+    "committed": 8488960,
+    "committed_all": [
+      8488960
+    ],
+    "peak": 779845632,
+    "peak_all": [
+      779845632
+    ],
+    "proof": 279680,
+    "proof_all": [
+      279680
+    ],
+    "peak_max": 779845632,
+    "signatures_per_s": 17.793326060578206
+  },
+  {
+    "n": 4,
+    "profile": 68,
+    "threads": 10,
+    "code": 408490,
+    "repeat": 3,
+    "guest_hash": "b0fef74f44d69430ec1d3a2148b6c0234363371047ae543e82c447b734354aec",
+    "claims_sha256": "4df86f18df27c8896f4e383af644ca1723aeb0df2cee92b3f213cfc99085b117",
+    "runs": 1,
+    "prove_s": 0.222155417,
+    "prove_s_all": [
+      0.222155417
+    ],
+    "verify_s": 0.0088045,
+    "verify_s_all": [
+      0.0088045
+    ],
+    "cycles": 362429,
+    "cycles_all": [
+      362429
+    ],
+    "keccak": 1606,
+    "keccak_all": [
+      1606
+    ],
+    "memory": 390387,
+    "memory_all": [
+      390387
+    ],
+    "committed": 8488960,
+    "committed_all": [
+      8488960
+    ],
+    "peak": 791461888,
+    "peak_all": [
+      791461888
+    ],
+    "proof": 280640,
+    "proof_all": [
+      280640
+    ],
+    "peak_max": 791461888,
+    "signatures_per_s": 18.00541285022998
+  },
+  {
+    "n": 4,
+    "profile": 62,
+    "threads": 10,
+    "code": 418968,
+    "repeat": 3,
+    "guest_hash": "059a949d478360ce74254bfdbc2d85d18f11faedb59989e12a16e941c5c76ec4",
+    "claims_sha256": "235d699bfed48d015bdd946b6794e9c3784c6d25d9dbc4ddc8eb6542bceea069",
+    "runs": 1,
+    "prove_s": 0.273476347,
+    "prove_s_all": [
+      0.273476347
+    ],
+    "verify_s": 0.008600042,
+    "verify_s_all": [
+      0.008600042
+    ],
+    "cycles": 429478,
+    "cycles_all": [
+      429478
+    ],
+    "keccak": 2310,
+    "keccak_all": [
+      2310
+    ],
+    "memory": 462530,
+    "memory_all": [
+      462530
+    ],
+    "committed": 12619776,
+    "committed_all": [
+      12619776
+    ],
+    "peak": 992133120,
+    "peak_all": [
+      992133120
+    ],
+    "proof": 311624,
+    "proof_all": [
+      311624
+    ],
+    "peak_max": 992133120,
+    "signatures_per_s": 14.626493456854606
+  },
+  {
+    "n": 4,
+    "profile": 64,
+    "threads": 10,
+    "code": 413398,
+    "repeat": 3,
+    "guest_hash": "66cebae90fefd4418775afef25e1fa9279728da08a0ceaa00ae971957bc74932",
+    "claims_sha256": "578877214390a32d7f5a361ba56a77bec123385ae4687327aea5bc9e0d8c677a",
+    "runs": 1,
+    "prove_s": 0.185774889,
+    "prove_s_all": [
+      0.185774889
+    ],
+    "verify_s": 0.008531028,
+    "verify_s_all": [
+      0.008531028
+    ],
+    "cycles": 352041,
+    "cycles_all": [
+      352041
+    ],
+    "keccak": 1314,
+    "keccak_all": [
+      1314
+    ],
+    "memory": 380166,
+    "memory_all": [
+      380166
+    ],
+    "committed": 8374272,
+    "committed_all": [
+      8374272
+    ],
+    "peak": 683982848,
+    "peak_all": [
+      683982848
+    ],
+    "proof": 313984,
+    "proof_all": [
+      313984
+    ],
+    "peak_max": 683982848,
+    "signatures_per_s": 21.531435284560985
+  },
+  {
+    "n": 8,
+    "profile": 0,
+    "threads": 10,
+    "code": 384041,
+    "repeat": 3,
+    "guest_hash": "6dd7a35e43e98e9397eb39f5c63f4e817bd1959a950feb209f6210276a0193ef",
+    "claims_sha256": "f75f2c8184a5153db56b379b6839d672ea41726973fc52a1d6b2da582801b7d4",
+    "runs": 1,
+    "prove_s": 1.000527833,
+    "prove_s_all": [
+      1.000527833
+    ],
+    "verify_s": 0.010260486,
+    "verify_s_all": [
+      0.010260486
+    ],
+    "cycles": 2286192,
+    "cycles_all": [
+      2286192
+    ],
+    "keccak": 7372,
+    "keccak_all": [
+      7372
+    ],
+    "memory": 2465720,
+    "memory_all": [
+      2465720
+    ],
+    "committed": 62529536,
+    "committed_all": [
+      62529536
+    ],
+    "peak": 3561455616,
+    "peak_all": [
+      3561455616
+    ],
+    "proof": 359240,
+    "proof_all": [
+      359240
+    ],
+    "peak_max": 3561455616,
+    "signatures_per_s": 7.995779563685561
+  },
+  {
+    "n": 8,
+    "profile": 67,
+    "threads": 10,
+    "code": 408489,
+    "repeat": 3,
+    "guest_hash": "2d93af392b6c4efa7a89c1867d6dc69469e987e8ec7bceb87586ecba2dda7efb",
+    "claims_sha256": "fac07b6a6adf08d89a749c2002dcfff5108e61981ae760106b672150899ded70",
+    "runs": 1,
+    "prove_s": 0.303607222,
+    "prove_s_all": [
+      0.303607222
+    ],
+    "verify_s": 0.008563111,
+    "verify_s_all": [
+      0.008563111
+    ],
+    "cycles": 708049,
+    "cycles_all": [
+      708049
+    ],
+    "keccak": 3204,
+    "keccak_all": [
+      3204
+    ],
+    "memory": 763841,
+    "memory_all": [
+      763841
+    ],
+    "committed": 16453632,
+    "committed_all": [
+      16453632
+    ],
+    "peak": 1128792064,
+    "peak_all": [
+      1128792064
+    ],
+    "proof": 337160,
+    "proof_all": [
+      337160
+    ],
+    "peak_max": 1128792064,
+    "signatures_per_s": 26.34983432640479
+  },
+  {
+    "n": 8,
+    "profile": 68,
+    "threads": 10,
+    "code": 408490,
+    "repeat": 3,
+    "guest_hash": "b0fef74f44d69430ec1d3a2148b6c0234363371047ae543e82c447b734354aec",
+    "claims_sha256": "9c800c4c44aa043299a96c6721ad45772d23088a23db4427785d508539a81163",
+    "runs": 1,
+    "prove_s": 0.322519222,
+    "prove_s_all": [
+      0.322519222
+    ],
+    "verify_s": 0.008773292,
+    "verify_s_all": [
+      0.008773292
+    ],
+    "cycles": 708049,
+    "cycles_all": [
+      708049
+    ],
+    "keccak": 3204,
+    "keccak_all": [
+      3204
+    ],
+    "memory": 763849,
+    "memory_all": [
+      763849
+    ],
+    "committed": 16453632,
+    "committed_all": [
+      16453632
+    ],
+    "peak": 1116078080,
+    "peak_all": [
+      1116078080
+    ],
+    "proof": 334920,
+    "proof_all": [
+      334920
+    ],
+    "peak_max": 1116078080,
+    "signatures_per_s": 24.804723111976255
+  },
+  {
+    "n": 8,
+    "profile": 62,
+    "threads": 10,
+    "code": 418968,
+    "repeat": 3,
+    "guest_hash": "059a949d478360ce74254bfdbc2d85d18f11faedb59989e12a16e941c5c76ec4",
+    "claims_sha256": "e3bf680b76ebc9867d1d375706ae3c5906a6f577e3b0473b9a445d84b96cc089",
+    "runs": 1,
+    "prove_s": 0.458979583,
+    "prove_s_all": [
+      0.458979583
+    ],
+    "verify_s": 0.009214611,
+    "verify_s_all": [
+      0.009214611
+    ],
+    "cycles": 841858,
+    "cycles_all": [
+      841858
+    ],
+    "keccak": 4612,
+    "keccak_all": [
+      4612
+    ],
+    "memory": 907884,
+    "memory_all": [
+      907884
+    ],
+    "committed": 24715264,
+    "committed_all": [
+      24715264
+    ],
+    "peak": 1673084928,
+    "peak_all": [
+      1673084928
+    ],
+    "proof": 321008,
+    "proof_all": [
+      321008
+    ],
+    "peak_max": 1673084928,
+    "signatures_per_s": 17.4299692106348
+  },
+  {
+    "n": 8,
+    "profile": 64,
+    "threads": 10,
+    "code": 413398,
+    "repeat": 3,
+    "guest_hash": "66cebae90fefd4418775afef25e1fa9279728da08a0ceaa00ae971957bc74932",
+    "claims_sha256": "5e09b6e1b9384dc5add482bf7fa32febfef31bfc3608e450307309329d091fd3",
+    "runs": 1,
+    "prove_s": 0.271900764,
+    "prove_s_all": [
+      0.271900764
+    ],
+    "verify_s": 0.0087205,
+    "verify_s_all": [
+      0.0087205
+    ],
+    "cycles": 687098,
+    "cycles_all": [
+      687098
+    ],
+    "keccak": 2620,
+    "keccak_all": [
+      2620
+    ],
+    "memory": 743250,
+    "memory_all": [
+      743250
+    ],
+    "committed": 16224256,
+    "committed_all": [
+      16224256
+    ],
+    "peak": 1106509824,
+    "peak_all": [
+      1106509824
+    ],
+    "proof": 334888,
+    "proof_all": [
+      334888
+    ],
+    "peak_max": 1106509824,
+    "signatures_per_s": 29.4224991585533
+  }
+]

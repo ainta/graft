@@ -1,0 +1,11 @@
+experimental prover tier: base
+  generating leanSPHINCS signatures: 1/16  generating leanSPHINCS signatures: 2/16  generating leanSPHINCS signatures: 3/16  generating leanSPHINCS signatures: 4/16  generating leanSPHINCS signatures: 5/16  generating leanSPHINCS signatures: 6/16  generating leanSPHINCS signatures: 7/16  generating leanSPHINCS signatures: 8/16  generating leanSPHINCS signatures: 9/16  generating leanSPHINCS signatures: 10/16  generating leanSPHINCS signatures: 11/16  generating leanSPHINCS signatures: 12/16  generating leanSPHINCS signatures: 13/16  generating leanSPHINCS signatures: 14/16  generating leanSPHINCS signatures: 15/16  generating leanSPHINCS signatures: 16/16  generated 16 leanSPHINCS signatures in 0.277 s                              
+  passes                      : 0.201 s  0.187 s  0.179 s
+
+aggregation, 16 leanSPHINCS signatures / guest 0
+  cycles (VM steps)           : 77,225 = 2^16.237
+    details                   : SET 2^15.065 (44.4%)  KECCAK 2^13.702 (17.3%)  DEREF 2^13.53 (15.3%)  MUL 2^12.863 (9.6%)  XOR 2^12.801 (9.2%)  JUMP 2^11.65 (4.2%)  MEMORY 2^17.156  BYTECODE 2^18.647  TOTAL_COMMITTED 2^22.014
+  proof size                  : 253.6 KiB
+  proving time                : 0.189 s ± 12.8%      peak memory 0.497 GiB
+  per signature               : 84.543 signatures/s
+  verifying                   : 8.467 ms

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="GRAFT-160, a stateless hash-based signature. Local experiments on the same Apple M4 as leanSPHINCS, with concrete security statements in Lean 4.">
+<title>GRAFT-160 · Ethereum signature research</title>
+<style><!--STYLE--></style>
+</head>
+<body>
+<a class="skip" href="#profile">Skip to the comparison</a>
+<header><div class="shell mast">
+<a class="brand" href="#top" aria-label="GRAFT research home">
+<svg viewBox="0 0 42 42" width="38" height="38" aria-hidden="true">
+<path d="M5 33L21 17L37 33M5 17L21 33L37 17M21 33V5" fill="none" stroke="currentColor" stroke-width="2.6"/>
+<g fill="currentColor"><circle cx="5" cy="17" r="4"/><circle cx="37" cy="17" r="4"/><circle cx="21" cy="33" r="4"/><circle cx="5" cy="33" r="4"/><circle cx="37" cy="33" r="4"/><circle cx="21" cy="5" r="4"/></g>
+</svg>GRAFT</a>
+<nav aria-label="On this page"><a href="#profile">Comparison</a><a href="#security">Security</a><a href="#network">Ethereum</a><a href="#proofs">leanVM</a><a href="#source">Evidence</a></nav>
+<span class="date">14 DEC 2026</span></div></header>
+<main class="shell" id="top">
+<section class="hero" aria-labelledby="title">
+<div>
+<div class="eyebrow"><span class="pip"></span>Signature research &nbsp;/&nbsp; Ethereum</div>
+<h1 id="title">GRAFT<span>-160</span></h1>
+<p class="lead">A stateless hash-based signature that puts less data on the wire and more work on the signer.</p>
+<p class="heroNote">We compare GRAFT with leanSPHINCS at a common security target and signing limit. Both schemes use Keccak-256 and SHAKE256.</p>
+</div>
+<figure class="graph">
+<svg role="img" viewBox="0 0 420 206" aria-labelledby="art-title art-desc">
+<title id="art-title">Shared subtrees in the signing graph</title>
+<desc id="art-desc">Different paths in successive layers lead to common roots. One path and its guard are marked in green.</desc>
+<defs>
+<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse" x="3" y="3"><circle cx="4" cy="4" r=".85" fill="#c9d2c6"/></pattern>
+<g id="dag"><path d="M0 20L28 0L0 -20M28 0H53L84 -36M53 0L84 36M84 -36H108L139 0L108 36H84M139 0H164L194 -36M164 0L194 36M194 -36H219L250 0L219 36H194M250 0H275L306 -36M275 0L306 36H329M306 -36H329L360 0L329 36"/></g>
+<g id="verts"><circle r="4" cx="0" cy="-20"/><circle r="4" cx="0" cy="20"/><circle r="4" cx="28"/><circle r="4" cx="53"/><circle r="4" cx="84" cy="-36"/><circle r="4" cx="84" cy="36"/><circle r="4" cx="108" cy="-36"/><circle r="4" cx="108" cy="36"/><circle r="4" cx="139"/><circle r="4" cx="164"/><circle r="4" cx="194" cy="-36"/><circle r="4" cx="194" cy="36"/><circle r="4" cx="219" cy="-36"/><circle r="4" cx="219" cy="36"/><circle r="4" cx="250"/><circle r="4" cx="275"/><circle r="4" cx="306" cy="-36"/><circle r="4" cx="306" cy="36"/><circle r="4" cx="329" cy="-36"/><circle r="4" cx="329" cy="36"/><circle r="4" cx="360"/></g>
+</defs>
+<rect x="4" y="3" width="412" height="192" rx="6" fill="url(#dots)"/>
+<g fill="none" stroke="#9baea1" stroke-width="1.3"><use href="#dag" x="28" y="65"/><use href="#dag" x="28" y="137"/></g>
+<g transform="translate(28 65)">
+<path fill="none" stroke="#117451" stroke-width="3.7" stroke-linecap="round" d="M0 -20L28 0H53L84 36H108L139 72H164L194 36H219L250 0H275L306 36H329L360 72"/>
+<g fill="var(--paper)" stroke="#688175" stroke-width="1.6"><use href="#verts"/><use href="#verts" y="72"/></g>
+<g fill="var(--green)"><circle r="5" cy="-20"/><circle r="5" cx="28"/><circle r="5" cx="53"/><circle r="5" cx="84" cy="36"/><circle r="5" cx="108" cy="36"/><circle r="5" cx="139" cy="72"/><circle r="5" cx="164" cy="72"/><circle r="5" cx="194" cy="36"/><circle r="5" cx="219" cy="36"/><circle r="5" cx="250"/><circle r="5" cx="275"/><circle r="5" cx="306" cy="36"/><circle r="5" cx="329" cy="36"/><circle r="5" cx="360" cy="72"/></g>
+<path d="M206 7V36" stroke="#b66624" stroke-width="2"/><rect width="11" height="11" x="200.5" y="-3" fill="#cd712c" transform="rotate(45 206 2.5)"/>
+</g></svg>
+<figcaption><span>01</span> Shared roots and a guard, schematic</figcaption>
+</figure>
+</section>
+<section id="profile" class="chart" aria-labelledby="compare">
+<div class="picker">
+<div><h2 id="compare">Compare the profiles</h2><p id="caption"></p></div>
+<div role="group" aria-label="Signing quota" class="seg" id="quota">
+<button data-kind="auto" aria-pressed="true">Automated</button><button data-kind="wallet" aria-pressed="false">Standard</button>
+</div></div>
+<div class="picks" id="buttons" role="group" aria-label="GRAFT profile"></div>
+<div id="readout" aria-live="polite" aria-atomic="true">
+<div class="metricstrip" id="metrics"></div>
+<p id="summary" class="highlight"></p>
+</div>
+<noscript><p>Relay uses 3,981 bytes and 399 verification permutations. The comparison uses 6,772 bytes and 920 permutations for leanSPHINCS Automated. Enable JavaScript for the interactive tables.</p></noscript>
+<div class="legend"><i></i><span id="legend">GRAFT</span><i></i>leanSPHINCS<span class="fine">Lower values are better</span></div>
+</section>
+<section class="block" id="signer">
+<div class="sectionid">01 &nbsp; Performance</div>
+<div class="split"><div><h2>What the signer pays</h2>
+<p id="signercopy"></p>
+<p>Key generation uses ten threads. Signing and verification each use one. Both verifiers hash independent inputs in pairs when possible. All times come from the same Apple M4 and two local C++ implementations compiled with the same options.</p>
+</div><div class="scroll" id="native"></div></div>
+<div class="detail"><details><summary>Measurement protocol and tail latency</summary><div id="tail"></div>
+<p>We used three runs per scheme, the same public test seed and 80 deterministic 40-byte messages per run. Signing percentiles pool the 240 timing samples, which reuse the 80 messages. Setup ranges cover three key generations. Relay ran in a separate series after the other profiles. These figures describe those implementations and the machine load during the experiment.</p>
+<p>A separate verification experiment alternated scalar and paired implementations over twelve runs of the same 80 signatures per profile. Each of the 960 observations per implementation averages ten checks. Paired verification uses ARM SHA-3 instructions within a single signature. The two designs expose different amounts of work that can run in parallel.</p>
+<p>Observed signing work counts every evaluated permutation, including unused lanes in a parallel hash pair. Expected work uses scalar counts and the ideal independent-digest model for the searches.</p>
+<p>The cache stores an immutable selection of public tree hashes. A signer can regenerate them from its seed. The cache figure counts the stored hash bytes alone. Temporary buffers, process memory and private seed storage cost extra.</p></details></div>
+<div class="catalogHead"><h3>Every profile at this quota</h3><span>Choose a row to inspect it</span></div>
+<div id="listing" class="scroll"></div>
+</section>
+<section class="block" id="security">
+<div class="sectionid">02 &nbsp; Security</div>
+<div class="split"><div><h2>What Lean checks</h2>
+<p>Both constructions use one ideal random permutation with classical forward and inverse queries. For the selected quota, the proofs bound the chance of a strong forgery by <span class="math">q / 2<sup>b</sup></span>.</p>
+<p>A new valid signature on a previously signed message also counts as a forgery. The proof includes requests that repeat a message or return no signature.</p>
+</div>
+<div class="theory"><div class="boxhead">Classical security &nbsp;·&nbsp; b in bits</div><div id="tiers"></div>
+<p id="securitytext"></p>
+<a href="https://github.com/ethereum/lean-sphincs/blob/@@comparison@@/formal/Statements/Security.lean">Read the comparison theorem ↗</a></div></div>
+<div class="detail">
+<details><summary>What counts toward q and the quota</summary>
+<p>For one user, q counts the adversary’s own permutation calls and the final verification. For multiple users it also counts all signing requests, one per request. The cap applies to the key ultimately targeted. Internal work by the honest signer and key generator enters the permutation reduction. A separate theorem that charges all permutation calls gives 159 − d bits for up to 2<sup>d</sup> users, with a lower limit of zero.</p>
+<p>The security proof is per fixed profile. It does not give a concrete quantum bound, NIST approval, cross-profile key reuse or protection against side channels. The research code has had no independent audit.</p>
+</details>
+<details><summary>Construction, parameters and signing bounds</summary>
+<p>Each key authenticates a forest of directed acyclic graphs. Multiple owner trees lead to the same next-layer root. A terminal guard chain adds a separate opening for each incoming position. The verifier follows the selected route, hashes the lower root into a one-time signature challenge and checks the upper Merkle path. Repeated disclosures across shared roots enter the coverage analysis.</p>
+<div id="params"></div>
+<p>The Lean proof compares a sparse-cache signer to the original full-graph evaluation under every fixed oracle table. It carries the equality of responses into the adaptive signing game. It also checks correctness, the byte encoding and the maximum number of verification permutations. Hardware, compiled programs, contracts and leanVM guests are measured separately.</p>
+<p id="bounds"></p>
+</details>
+</div>
+</section>
+<section id="network" class="block">
+<div class="sectionid">03 &nbsp; Execution layer</div>
+<div class="split"><div><h2>One frame transaction</h2>
+<p id="txcopy"></p>
+<p>The <a href="https://github.com/ethereum/EIPs/blob/@@draft@@/EIPS/eip-8141.md">EIP-8141 draft</a> names an earlier 5,646-byte leanSPHINCS verifier. We priced both 40-byte formats in the same hypothetical three-frame transaction. Neither format has a native gas price here.</p></div>
+<div id="tx" class="scroll"></div></div>
+<div class="detail"><details><summary>How to read the gas figures</summary>
+<p>The transaction contains a proof frame, an account frame and a call to an existing recipient. Calculation uses 12,000 + 64 times the sum of the three RLP frame lengths. Those lengths exclude the outer envelope. Execution is below the floor in this example and state gas is zero. The example does not establish a fee for an arbitrary transaction or a block throughput ratio.</p>
+<p>We executed two local verifier contracts on a Cancun interpreter. Each checks a key hash, 32-byte frame digest, 40-byte key and signature. The digest takes eight zero bytes of padding to form the signed message. The local verifier medians include the key hash. The native illustration applies 25.5 gas to each verification permutation plus one key hash, before rounding. The draft quotes 21,200 gas for its older verifier. Contract costs and native prices are separate alternatives.</p></details></div>
+</section>
+<section class="block" id="proofs">
+<div class="sectionid">04 &nbsp; Aggregation</div>
+<div class="split"><div><h2>Sixteen signatures, one proof</h2>
+<p id="vmcopy"></p>
+<p>The two experimental 40-byte guests run on the same <a href="https://github.com/leanEthereum/leanVM/tree/@@vm_commit@@">leanVM revision</a>. Its built-in 18-byte path for the earlier 143-bit scheme took <strong>0.186 s</strong> using the upstream fixture. It has dedicated packing support.</p></div>
+<div id="vm" class="scroll"></div></div>
+<div class="detail"><details><summary>Batch sizes, replay and interpretation</summary>
+<div id="batches"></div>
+<p>Each 16-signature result is the median of three runs, with three timed proofs per run. Smaller batches have one run each. The aggregate commits to 40-byte keys and 32-byte frame digests using the existing 72-byte claim container. Each guest adds eight zero bytes to the digest. On the host, a fixture index selects a variable-length witness. No change to the prover, proof verifier or Keccak opcode is required.</p>
+<p>We verified 51 serialized proofs with one key per batch and 12 with 16 distinct keys. Each replay also checked rejection after changing either a public-key byte or a message byte. The guests have different address layouts and packing work. The results depend on these implementations, system memory pressure and this small batch size. Larger batches, recursion and the correctness of the guest implementations need separate review.</p>
+</details></div>
+</section>
+<section class="block review" id="source">
+<div class="sectionid">05 &nbsp; Evidence</div>
+<div class="split"><div><h2>Before protocol review</h2>
+<p>This is a research prototype. Ethereum has made no decision to adopt GRAFT. A useful next test is an independent implementation against the vectors, followed by a review of the proof assumptions and the correspondence between code and specification.</p>
+<p>Deployment would also require a profile identifier, an agreed transaction encoding, wallet recovery tests, and comparison against an optimized 20-byte leanSPHINCS guest under larger and recursive batches.</p>
+</div><div>
+<h3>Reproduce the comparison</h3>
+<p>The accompanying research package includes the article, Lean sources, integer calculations, native test vectors, gas records and serialized proofs.</p>
+<div class="actions"><button id="getdata">Save data · JSON</button><button id="csv">Save table · CSV</button></div>
+<div class="refs">
+<a href="pdf/GRAFT-160.pdf">Read the paper · PDF</a>
+<a href="GRAFT-160-TeX.zip" download>Download the paper source · TeX</a>
+<a href="https://github.com/ethereum/lean-sphincs/pull/90">leanSPHINCS parameter change</a>
+<a href="https://github.com/ethereum/lean-sphincs/blob/@@comparison@@/formal/Statements/Costs.lean">Costs at 27c690a</a>
+<a href="https://github.com/ethereum/EIPs/blob/@@draft@@/EIPS/eip-8141.md">Frame transaction draft</a>
+<a href="https://pq.ethereum.org/plan/">Ethereum PQ roadmap</a></div>
+</div></div>
+</section>
+<footer><span>GRAFT · Research snapshot</span><span>GP5 &nbsp; / &nbsp; 14 DEC 2026</span><a href="#top">Back to top ↑</a></footer>
+</main>
+<script>const RECORDS=/*RECORDS*/;</script>
+<script>/*SCRIPT*/</script>
+</body>
+</html>
+
