@@ -1,0 +1,16 @@
+212 device 5195 index 5801385 block 177 public-bytes 21462 22479 device-work 88786
+213 device 5397 index 6757742 block 206 public-bytes 21462 22459 device-work 111052
+214 device 5235 index 1410527 block 43 public-bytes 21462 22479 device-work 102804
+215 device 5175 index 5049098 block 154 public-bytes 42966 43983 device-work 71474
+216 device 5033 index 6870457 block 209 public-bytes 21462 22398 device-work 94808
+217 device 4749 index 13554573 block 413 public-bytes 21462 22357 device-work 119962
+218 device 5337 index 4922644 block 150 public-bytes 42966 43942 device-work 88152
+219 device 5296 index 4615251 block 140 public-bytes 21462 44023 device-work 96728
+212 index 5801385 group 177 device_bytes 5195 full_bytes 6576 negative_tests 13
+213 index 6757742 group 206 device_bytes 5397 full_bytes 6758 negative_tests 13
+214 index 1410527 group 43 device_bytes 5235 full_bytes 6616 negative_tests 13
+215 index 5049098 group 154 device_bytes 5175 full_bytes 6596 negative_tests 13
+216 index 6870457 group 209 device_bytes 5033 full_bytes 6333 negative_tests 13
+217 index 13554573 group 413 device_bytes 4749 full_bytes 6009 negative_tests 13
+218 index 4922644 group 150 device_bytes 5337 full_bytes 6718 negative_tests 13
+219 index 4615251 group 140 device_bytes 5296 full_bytes 6738 negative_tests 13

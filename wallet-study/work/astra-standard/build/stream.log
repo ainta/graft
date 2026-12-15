@@ -1,0 +1,5 @@
+204 equal 240 xof_original 155904 xof_slice 672 tree_original 1023 tree_stack 9 median_ms 40.2946
+205 equal 240 xof_original 155904 xof_slice 672 tree_original 2047 tree_stack 10 median_ms 55.9041
+206 equal 240 xof_original 134400 xof_slice 672 tree_original 2047 tree_stack 10 median_ms 80.3816
+208 equal 240 xof_original 134400 xof_slice 672 tree_original 2047 tree_stack 10 median_ms 91.759
+209 equal 240 xof_original 145152 xof_slice 672 tree_original 2047 tree_stack 10 median_ms 59.4215

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>GRAFT · 공개 캐시와 사용 횟수</title>
+<style>
+:root{color-scheme:light;--base:#15322f;--muted:#475f5d;--mint:#e5f3ee;--accent:#116454;--rule:#cedbd8}
+*{box-sizing:border-box}body{margin:0;background:#f6f9f8;color:var(--base);font:16px/1.55 system-ui,sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+main{max-width:1000px;margin:0 auto;padding:38px 22px}h1{letter-spacing:-.045em;line-height:1.24;font-size:clamp(25px,4vw,37px);margin:9px 0}h2{letter-spacing:-.025em;font-size:21px;margin:0 0 12px}
+p{margin:7px 0;color:var(--muted)}small,.small{font-size:13px;color:var(--muted)}.label{color:var(--accent);font-size:12px;font-weight:750;letter-spacing:.09em}
+section{margin:22px 0;background:white;border:1px solid var(--rule);border-radius:14px;padding:20px 22px}
+label{display:block;font-weight:650;margin-bottom:6px}select,input,button{font:inherit;color:inherit;max-width:100%}select,input[type=number]{background:white;border:1px solid #96b1aa;padding:8px 10px;border-radius:7px;width:100%;font-weight:650}
+button{cursor:pointer;font-size:14px;padding:6px 10px;background:var(--mint);border:1px solid #bad7ce;border-radius:20px}button:hover,button:focus{background:#bddcd2}
+.controls,.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}input[type=range]{width:100%;accent-color:var(--accent);margin:15px 0 10px}.presets{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.cards div{border-left:3px solid #69998e;padding-left:14px}.cards b{display:block;font-size:clamp(18px,3vw,26px);white-space:nowrap;letter-spacing:-.04em}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:right;border-bottom:1px solid var(--rule);padding:13px 6px}th{font-size:13px;font-weight:550;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}td:nth-child(2){width:33%;font-weight:650}.track{height:7px;border-radius:3px;background:#edf3f0;margin-top:5px;overflow:hidden}.track span{display:block;border-radius:3px;background:#258374;height:100%}.best{background:#edf8f3}.pill{font-size:12px;margin-left:8px;color:var(--accent)}
+.copy{background:var(--mint);padding:14px 16px;border-radius:9px;margin:14px 0 0}.copy p{color:var(--base);margin:0}.pair p{font-size:15px}.pair strong{font-size:19px}
+@media(max-width:600px){main{padding:20px 12px}section{padding:16px 13px}.controls,.pair{grid-template-columns:1fr;gap:12px}.cards{grid-template-columns:1fr;gap:9px}.cards div{display:flex;align-items:center;justify-content:space-between}th,td{font-size:13px;padding:9px 3px}.pill{display:block;margin:1px 0}h2{font-size:18px}}
+</style>
+</head>
+<body><main>
+<div class="label">GRAFT–160 &nbsp; / &nbsp; 로컬 연구용 계산기</div>
+<h1>지갑은 얼마나 미리 계산해 두면 좋을까?</h1>
+<p>서명 횟수를 바꾸면 초기 준비를 포함한 건당 작업량과 저장 공간을 비교할 수 있습니다. 동일한 후보 안에서는 저장 방식을 바꿔도 키와 서명이 같습니다.</p>
+<section>
+<div class="controls">
+<div><label for="id">연구 후보</label><select id="id"><option value="225">225 · 일반 지갑</option><option value="222">222 · 자동 서명</option><option value="230">230 · 재시도 없음</option></select></div>
+<div><label for="n">서로 다른 메시지 수</label><input id="n" type="number" min="1" max="33981680" step="1" value="100"></div></div>
+<input id="scale" type="range" min="0" max="1000" aria-label="서명 횟수 조정, 로그 눈금">
+<div class="presets"><button data-n="1">첫 서명</button><button data-n="100">100회</button><button data-n="1000">1천 회</button><button data-n="130687">130,687회</button><button data-n="1000000">100만 회</button><button data-n="33981680">33,981,680회</button></div>
+</section>
+<div class="cards" aria-live="polite"><div><small>완전한 서명</small><b id="size"></b></div><div><small>검증 순열</small><b id="ver"></b></div><div><small>기기 응답 + 보조 증명</small><b id="split"></b></div></div>
+<section><h2>초기 준비를 포함한 건당 순열 수</h2>
+<table><thead><tr><th>저장 방식</th><th>Keccak-f 횟수</th><th>공개 데이터</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="copy"><p id="note"></p></div>
+<p class="small">막대는 가장 큰 작업량에 맞춘 로그 눈금입니다. 같은 시드에서 얻는 경로가 메시지마다 독립·균등하다는 모형을 썼습니다. 캐시 적중률, 사용 블록 수는 기댓값입니다.</p>
+</section>
+<section class="pair"><div><h2>준비 비용을 회수하는 시점</h2><strong id="cross"></strong><p>매번 시드에서 재생성하는 경우와 모든 블록을 미리 만드는 경우를 누적 순열 수로 비교합니다. 실제 첫 요청 지연은 별도입니다.</p></div><div><h2>공개 서명으로 다음 경로 복구</h2><strong id="archive"></strong><p>과거 서명을 전부 확보했다고 가정합니다. 중간 트리에서 같은 잎이나 형제 잎을 한 번이라도 썼을 확률입니다. 누락된 공개 데이터를 복구할 때 쓸 수 있습니다.</p></div></section>
+<p class="small">후보마다 키와 형식이 다릅니다. 225와 222는 논리적인 평균 순열 수, 230은 고정 순열 수를 사용합니다. 고정 횟수는 실행 시간 보장이 아닙니다. 시드 보관, 장치와 호스트 간 통신, 운영체제 메모리, 공개 테이블, 최종 검증은 표의 비용에서 제외했습니다. 기기 응답과 보조 증명의 별도 패딩으로 두 길이의 합이 전체 서명보다 1바이트 길 수 있습니다.</p>
+<p class="small">암호학적 증명과 외부 검토가 남아 있는 공개 시험용 구현입니다. 실제 키를 입력하는 기능이나 외부 통신은 없습니다.</p>
+</main>
+<script>
+"use strict";
+const data={"225":{"id":225,"branches":512,"middle_leaves":512,"top_bytes":21462,"branch_bytes":22459,"all_bytes":11520470,"leaf_bytes":5829248,"leaf_extra":1020,"device_packet":5316,"helper_proof":1361,"crossover_seed":258,"crossover_top":512,"mean_touched":null,"user_cost":{"bytes":6677.0,"V":861.0,"labels":327.0,"kg":231937.0,"bottom":28991.0,"mid":231935.0,"warm":76633.08580750471,"miss":310182.6133214063,"cold":542118.6133214063,"fill":233549.52751390156,"static":72934.0,"upper":21462.0,"shard":22459.0,"cache":11520470.0,"prep":119809295.0871176,"signer_labels":260.0,"helper_labels":67.0}},"222":{"id":222,"branches":1024,"middle_leaves":1024,"top_bytes":42966,"branch_bytes":43983,"all_bytes":45081558,"leaf_bytes":22295808,"leaf_extra":2044,"device_packet":5175,"helper_proof":1422,"crossover_seed":514,"crossover_top":1024,"mean_touched":null,"user_cost":{"bytes":6596.0,"V":872.0,"labels":323.0,"kg":451585.0,"bottom":14111.0,"mid":451583.0,"warm":53039.55549969874,"miss":505625.72225220466,"cold":957209.7222522047,"fill":452586.16675250593,"static":50278.0,"upper":42966.0,"shard":43983.0,"cache":45081558.0,"prep":463899819.7545661,"signer_labels":253.0,"helper_labels":70.0}},"230":{"id":230,"branches":512,"middle_leaves":1024,"top_bytes":21462,"branch_bytes":43979,"all_bytes":22538710,"leaf_bytes":11145856,"leaf_extra":1532,"device_packet":5345,"helper_proof":1398,"crossover_seed":342,"crossover_top":512,"mean_touched":null,"user_cost":{"bytes":6742.0,"V":925.0,"labels":331.0,"kg":269313.0,"bottom":33663.0,"mid":538623.0,"warm":77713.0,"miss":616666.0,"cold":885978.0,"fill":538953.0,"static":77710.0,"upper":21462.0,"shard":43979.0,"cache":22538710.0,"prep":276213249.0,"signer_labels":262.0,"helper_labels":69.0}}};
+const max=33981680;
+function estimate(d,n){
+  const c=d.user_cost,a=d.branches,areas=a*d.middle_leaves/2;
+  const touch=-a*Math.expm1(n*Math.log1p(-1/a));
+  const history=-Math.expm1(n*Math.log1p(-1/areas));
+  const rows=[
+    ["시드만 보관",c.cold,0],
+    ["상단만 보관",c.kg/n+c.miss,d.top_bytes],
+    ["사용한 블록만 보관",c.kg/n+c.warm+touch*c.fill/n,d.top_bytes+d.branch_bytes*touch],
+    ["공개 잎 전체 압축",c.prep/n+c.warm+d.leaf_extra,d.leaf_bytes],
+    ["모든 경로 준비",c.prep/n+c.warm,d.all_bytes]
+  ];
+  return {touch,history,rows};
+}
+function f(x){return Math.round(x).toLocaleString("ko-KR")}
+function bytes(x){return x<1e3?f(x)+" B":x<1e6?(x/1000).toFixed(2)+" KB":(x/1e6).toFixed(2)+" MB"}
+const el=id=>document.getElementById(id);
+function show(count){
+  let n=Math.round(Number(count));
+  if(!Number.isFinite(n))n=1;
+  n=Math.max(1,Math.min(max,n));
+  el("n").value=n;
+  el("scale").value=Math.round(1000*Math.log(n)/Math.log(max));
+  const d=data[el("id").value],c=d.user_cost;
+  const {touch,history,rows}=estimate(d,n);
+  const sizes=rows.map(v=>v[1]);
+  const lo=Math.min(...sizes),hi=Math.max(...sizes),base=Math.log10(lo)-.2;
+  el("size").textContent=f(c.bytes)+" B";
+  el("ver").textContent=f(c.V)+"회";
+  el("split").textContent=f(d.device_packet)+" + "+f(d.helper_proof)+" B";
+  el("rows").innerHTML=rows.map(([s,c,b])=>{
+    const w=100*(Math.log10(c)-base)/(Math.log10(hi)-base);
+    const best=Math.abs(c-lo)<.01;
+    return '<tr class="'+(best?'best':'')+'"><td>'+s+(best?'<span class="pill">최소 연산</span>':'')+'</td><td>'+f(Math.ceil(c))+'<div class="track"><span style="width:'+w+'%"></span></div></td><td>'+bytes(b)+'</td></tr>';
+  }).join("");
+  el("note").textContent=f(n)+"번 서명하면 "+f(d.branches)+"개 중 평균 "+touch.toFixed(1)+"개 블록을 사용합니다. 사용한 블록을 계속 보관하면 다음 요청이 적중할 확률은 "+(100*touch/d.branches).toFixed(1)+"%입니다.";
+  el("cross").textContent="약 "+f(d.crossover_seed)+"회";
+  el("archive").textContent="약 "+(100*history).toFixed(history<.1?4:2)+"%";
+}
+el("id").onchange=()=>show(el("n").value);
+el("n").onchange=()=>show(el("n").value);
+el("scale").oninput=()=>show(Math.exp(Math.log(max)*Number(el("scale").value)/1000));
+document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>show(b.dataset.n));
+show(100);
+</script></body>
+</html>

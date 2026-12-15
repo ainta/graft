@@ -1,0 +1,5 @@
+arm64
+Apple clang version 17.0.0 (clang-1700.6.3.2)
+Target: arm64-apple-darwin25.3.0
+Apple M4
+10

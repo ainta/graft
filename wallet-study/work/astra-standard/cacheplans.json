@@ -1,0 +1,2630 @@
+[
+  {
+    "id": 204,
+    "branches": 512,
+    "middle_leaves": 512,
+    "top_bytes": 21462,
+    "branch_bytes": 22398,
+    "all_bytes": 11489238,
+    "leaf_bytes": 5798016,
+    "leaf_extra": 1020,
+    "device_packet": 5053,
+    "helper_proof": 1300,
+    "crossover_seed": 259,
+    "crossover_top": 512,
+    "mean_touched": [
+      {
+        "n": 1,
+        "touch": 1.0,
+        "hit_fraction": 0.0,
+        "expected_bytes": 43860,
+        "seed_per_sign": 601347,
+        "top_per_sign": 601348,
+        "full_per_sign": 132988019,
+        "lazy_per_sign": 601348
+      },
+      {
+        "n": 2,
+        "touch": 1.998,
+        "hit_fraction": 0.000977,
+        "expected_bytes": 66214,
+        "seed_per_sign": 601347,
+        "top_per_sign": 473347,
+        "full_per_sign": 66537146,
+        "lazy_per_sign": 473094
+      },
+      {
+        "n": 10,
+        "touch": 9.913,
+        "hit_fraction": 0.008743,
+        "expected_bytes": 243484,
+        "seed_per_sign": 601347,
+        "top_per_sign": 370947,
+        "full_per_sign": 13376448,
+        "lazy_per_sign": 368682
+      },
+      {
+        "n": 50,
+        "touch": 47.681,
+        "hit_fraction": 0.04639,
+        "expected_bytes": 1089410,
+        "seed_per_sign": 601347,
+        "top_per_sign": 350467,
+        "full_per_sign": 2744308,
+        "lazy_per_sign": 338448
+      },
+      {
+        "n": 100,
+        "touch": 90.921,
+        "hit_fraction": 0.090793,
+        "expected_bytes": 2057904,
+        "seed_per_sign": 601347,
+        "top_per_sign": 347907,
+        "full_per_sign": 1415290,
+        "lazy_per_sign": 324385
+      },
+      {
+        "n": 250,
+        "touch": 197.946,
+        "hit_fraction": 0.208217,
+        "expected_bytes": 4455050,
+        "seed_per_sign": 601347,
+        "top_per_sign": 346371,
+        "full_per_sign": 617880,
+        "lazy_per_sign": 292427
+      },
+      {
+        "n": 500,
+        "touch": 319.363,
+        "hit_fraction": 0.361274,
+        "expected_bytes": 7174556,
+        "seed_per_sign": 601347,
+        "top_per_sign": 345859,
+        "full_per_sign": 352076,
+        "lazy_per_sign": 252262
+      },
+      {
+        "n": 512,
+        "touch": 323.83,
+        "hit_fraction": 0.36752,
+        "expected_bytes": 7274602,
+        "seed_per_sign": 601347,
+        "top_per_sign": 345847,
+        "full_per_sign": 345847,
+        "lazy_per_sign": 250632
+      },
+      {
+        "n": 1000,
+        "touch": 439.522,
+        "hit_fraction": 0.560478,
+        "expected_bytes": 9865865,
+        "seed_per_sign": 601347,
+        "top_per_sign": 345603,
+        "full_per_sign": 219175,
+        "lazy_per_sign": 200397
+      },
+      {
+        "n": 2000,
+        "touch": 501.74,
+        "hit_fraction": 0.74913,
+        "expected_bytes": 11259434,
+        "seed_per_sign": 601347,
+        "top_per_sign": 345475,
+        "full_per_sign": 152724,
+        "lazy_per_sign": 151395
+      },
+      {
+        "n": 10000,
+        "touch": 512.0,
+        "hit_fraction": 0.9488,
+        "expected_bytes": 11489238,
+        "seed_per_sign": 601347,
+        "top_per_sign": 345372,
+        "full_per_sign": 99563,
+        "lazy_per_sign": 99563
+      },
+      {
+        "n": 130687,
+        "touch": 512.0,
+        "hit_fraction": 0.996082,
+        "expected_bytes": 11489238,
+        "seed_per_sign": 601347,
+        "top_per_sign": 345349,
+        "full_per_sign": 87290,
+        "lazy_per_sign": 87290
+      },
+      {
+        "n": 33981680,
+        "touch": 512.0,
+        "hit_fraction": 0.999985,
+        "expected_bytes": 11489238,
+        "seed_per_sign": 601347,
+        "top_per_sign": 345347,
+        "full_per_sign": 86277,
+        "lazy_per_sign": 86277
+      }
+    ]
+  },
+  {
+    "id": 212,
+    "branches": 512,
+    "middle_leaves": 512,
+    "top_bytes": 21462,
+    "branch_bytes": 22479,
+    "all_bytes": 11530710,
+    "leaf_bytes": 5839488,
+    "leaf_extra": 1020,
+    "device_packet": 5195,
+    "helper_proof": 1381,
+    "crossover_seed": 259,
+    "crossover_top": 512,
+    "mean_touched": [
+      {
+        "n": 1,
+        "touch": 1.0,
+        "hit_fraction": 0.0,
+        "expected_bytes": 43941,
+        "seed_per_sign": 543017,
+        "top_per_sign": 543018,
+        "full_per_sign": 117544779,
+        "lazy_per_sign": 543018
+      },
+      {
+        "n": 2,
+        "touch": 1.998,
+        "hit_fraction": 0.000977,
+        "expected_bytes": 66376,
+        "seed_per_sign": 543017,
+        "top_per_sign": 430122,
+        "full_per_sign": 58816519,
+        "lazy_per_sign": 429898
+      },
+      {
+        "n": 10,
+        "touch": 9.913,
+        "hit_fraction": 0.008743,
+        "expected_bytes": 244287,
+        "seed_per_sign": 543017,
+        "top_per_sign": 339805,
+        "full_per_sign": 11833911,
+        "lazy_per_sign": 337803
+      },
+      {
+        "n": 50,
+        "touch": 47.681,
+        "hit_fraction": 0.04639,
+        "expected_bytes": 1093272,
+        "seed_per_sign": 543017,
+        "top_per_sign": 321741,
+        "full_per_sign": 2437389,
+        "lazy_per_sign": 311119
+      },
+      {
+        "n": 100,
+        "touch": 90.921,
+        "hit_fraction": 0.090793,
+        "expected_bytes": 2065269,
+        "seed_per_sign": 543017,
+        "top_per_sign": 319483,
+        "full_per_sign": 1262824,
+        "lazy_per_sign": 298695
+      },
+      {
+        "n": 250,
+        "touch": 197.946,
+        "hit_fraction": 0.208217,
+        "expected_bytes": 4471083,
+        "seed_per_sign": 543017,
+        "top_per_sign": 318128,
+        "full_per_sign": 558085,
+        "lazy_per_sign": 270454
+      },
+      {
+        "n": 500,
+        "touch": 319.363,
+        "hit_fraction": 0.361274,
+        "expected_bytes": 7200425,
+        "seed_per_sign": 543017,
+        "top_per_sign": 317677,
+        "full_per_sign": 323172,
+        "lazy_per_sign": 234957
+      },
+      {
+        "n": 512,
+        "touch": 323.83,
+        "hit_fraction": 0.36752,
+        "expected_bytes": 7300832,
+        "seed_per_sign": 543017,
+        "top_per_sign": 317666,
+        "full_per_sign": 317666,
+        "lazy_per_sign": 233517
+      },
+      {
+        "n": 1000,
+        "touch": 439.522,
+        "hit_fraction": 0.560478,
+        "expected_bytes": 9901466,
+        "seed_per_sign": 543017,
+        "top_per_sign": 317451,
+        "full_per_sign": 205716,
+        "lazy_per_sign": 189120
+      },
+      {
+        "n": 2000,
+        "touch": 501.74,
+        "hit_fraction": 0.74913,
+        "expected_bytes": 11300075,
+        "seed_per_sign": 543017,
+        "top_per_sign": 317338,
+        "full_per_sign": 146987,
+        "lazy_per_sign": 145813
+      },
+      {
+        "n": 10000,
+        "touch": 512.0,
+        "hit_fraction": 0.9488,
+        "expected_bytes": 11530710,
+        "seed_per_sign": 543017,
+        "top_per_sign": 317248,
+        "full_per_sign": 100005,
+        "lazy_per_sign": 100005
+      },
+      {
+        "n": 130687,
+        "touch": 512.0,
+        "hit_fraction": 0.996082,
+        "expected_bytes": 11530710,
+        "seed_per_sign": 543017,
+        "top_per_sign": 317227,
+        "full_per_sign": 89158,
+        "lazy_per_sign": 89158
+      },
+      {
+        "n": 33981680,
+        "touch": 512.0,
+        "hit_fraction": 0.999985,
+        "expected_bytes": 11530710,
+        "seed_per_sign": 543017,
+        "top_per_sign": 317225,
+        "full_per_sign": 88262,
+        "lazy_per_sign": 88262
+      }
+    ]
+  },
+  {
+    "id": 220,
+    "branches": 512,
+    "middle_leaves": 512,
+    "top_bytes": 21462,
+    "branch_bytes": 22438,
+    "all_bytes": 11509718,
+    "leaf_bytes": 5818496,
+    "leaf_extra": 1020,
+    "device_packet": 5276,
+    "helper_proof": 1341,
+    "crossover_seed": 258,
+    "crossover_top": 512,
+    "mean_touched": [
+      {
+        "n": 1,
+        "touch": 1.0,
+        "hit_fraction": 0.0,
+        "expected_bytes": 43900,
+        "seed_per_sign": 558863,
+        "top_per_sign": 558864,
+        "full_per_sign": 123899327,
+        "lazy_per_sign": 558864
+      },
+      {
+        "n": 2,
+        "touch": 1.998,
+        "hit_fraction": 0.000977,
+        "expected_bytes": 66294,
+        "seed_per_sign": 558863,
+        "top_per_sign": 439055,
+        "full_per_sign": 61988602,
+        "lazy_per_sign": 438820
+      },
+      {
+        "n": 10,
+        "touch": 9.913,
+        "hit_fraction": 0.008743,
+        "expected_bytes": 243880,
+        "seed_per_sign": 558863,
+        "top_per_sign": 343209,
+        "full_per_sign": 12460021,
+        "lazy_per_sign": 341098
+      },
+      {
+        "n": 50,
+        "touch": 47.681,
+        "hit_fraction": 0.04639,
+        "expected_bytes": 1091317,
+        "seed_per_sign": 558863,
+        "top_per_sign": 324039,
+        "full_per_sign": 2554305,
+        "lazy_per_sign": 312842
+      },
+      {
+        "n": 100,
+        "touch": 90.921,
+        "hit_fraction": 0.090793,
+        "expected_bytes": 2061541,
+        "seed_per_sign": 558863,
+        "top_per_sign": 321643,
+        "full_per_sign": 1316091,
+        "lazy_per_sign": 299728
+      },
+      {
+        "n": 250,
+        "touch": 197.946,
+        "hit_fraction": 0.208217,
+        "expected_bytes": 4462968,
+        "seed_per_sign": 558863,
+        "top_per_sign": 320205,
+        "full_per_sign": 573162,
+        "lazy_per_sign": 269948
+      },
+      {
+        "n": 500,
+        "touch": 319.363,
+        "hit_fraction": 0.361274,
+        "expected_bytes": 7187331,
+        "seed_per_sign": 558863,
+        "top_per_sign": 319726,
+        "full_per_sign": 325519,
+        "lazy_per_sign": 232525
+      },
+      {
+        "n": 512,
+        "touch": 323.83,
+        "hit_fraction": 0.36752,
+        "expected_bytes": 7287555,
+        "seed_per_sign": 558863,
+        "top_per_sign": 319715,
+        "full_per_sign": 319715,
+        "lazy_per_sign": 231006
+      },
+      {
+        "n": 1000,
+        "touch": 439.522,
+        "hit_fraction": 0.560478,
+        "expected_bytes": 9883446,
+        "seed_per_sign": 558863,
+        "top_per_sign": 319486,
+        "full_per_sign": 201698,
+        "lazy_per_sign": 184203
+      },
+      {
+        "n": 2000,
+        "touch": 501.74,
+        "hit_fraction": 0.74913,
+        "expected_bytes": 11279504,
+        "seed_per_sign": 558863,
+        "top_per_sign": 319367,
+        "full_per_sign": 139787,
+        "lazy_per_sign": 138549
+      },
+      {
+        "n": 10000,
+        "touch": 512.0,
+        "hit_fraction": 0.9488,
+        "expected_bytes": 11509718,
+        "seed_per_sign": 558863,
+        "top_per_sign": 319271,
+        "full_per_sign": 90258,
+        "lazy_per_sign": 90258
+      },
+      {
+        "n": 130687,
+        "touch": 512.0,
+        "hit_fraction": 0.996082,
+        "expected_bytes": 11509718,
+        "seed_per_sign": 558863,
+        "top_per_sign": 319249,
+        "full_per_sign": 78824,
+        "lazy_per_sign": 78824
+      },
+      {
+        "n": 33981680,
+        "touch": 512.0,
+        "hit_fraction": 0.999985,
+        "expected_bytes": 11509718,
+        "seed_per_sign": 558863,
+        "top_per_sign": 319247,
+        "full_per_sign": 77880,
+        "lazy_per_sign": 77880
+      }
+    ]
+  },
+  {
+    "id": 221,
+    "branches": 512,
+    "middle_leaves": 512,
+    "top_bytes": 21462,
+    "branch_bytes": 22438,
+    "all_bytes": 11509718,
+    "leaf_bytes": 5818496,
+    "leaf_extra": 1020,
+    "device_packet": 5357,
+    "helper_proof": 1341,
+    "crossover_seed": 258,
+    "crossover_top": 512,
+    "mean_touched": [
+      {
+        "n": 1,
+        "touch": 1.0,
+        "hit_fraction": 0.0,
+        "expected_bytes": 43900,
+        "seed_per_sign": 555717,
+        "top_per_sign": 555718,
+        "full_per_sign": 123896181,
+        "lazy_per_sign": 555718
+      },
+      {
+        "n": 2,
+        "touch": 1.998,
+        "hit_fraction": 0.000977,
+        "expected_bytes": 66294,
+        "seed_per_sign": 555717,
+        "top_per_sign": 435909,
+        "full_per_sign": 61985456,
+        "lazy_per_sign": 435674
+      },
+      {
+        "n": 10,
+        "touch": 9.913,
+        "hit_fraction": 0.008743,
+        "expected_bytes": 243880,
+        "seed_per_sign": 555717,
+        "top_per_sign": 340063,
+        "full_per_sign": 12456875,
+        "lazy_per_sign": 337952
+      },
+      {
+        "n": 50,
+        "touch": 47.681,
+        "hit_fraction": 0.04639,
+        "expected_bytes": 1091317,
+        "seed_per_sign": 555717,
+        "top_per_sign": 320893,
+        "full_per_sign": 2551159,
+        "lazy_per_sign": 309696
+      },
+      {
+        "n": 100,
+        "touch": 90.921,
+        "hit_fraction": 0.090793,
+        "expected_bytes": 2061541,
+        "seed_per_sign": 555717,
+        "top_per_sign": 318497,
+        "full_per_sign": 1312945,
+        "lazy_per_sign": 296582
+      },
+      {
+        "n": 250,
+        "touch": 197.946,
+        "hit_fraction": 0.208217,
+        "expected_bytes": 4462968,
+        "seed_per_sign": 555717,
+        "top_per_sign": 317059,
+        "full_per_sign": 570016,
+        "lazy_per_sign": 266802
+      },
+      {
+        "n": 500,
+        "touch": 319.363,
+        "hit_fraction": 0.361274,
+        "expected_bytes": 7187331,
+        "seed_per_sign": 555717,
+        "top_per_sign": 316580,
+        "full_per_sign": 322373,
+        "lazy_per_sign": 229379
+      },
+      {
+        "n": 512,
+        "touch": 323.83,
+        "hit_fraction": 0.36752,
+        "expected_bytes": 7287555,
+        "seed_per_sign": 555717,
+        "top_per_sign": 316569,
+        "full_per_sign": 316569,
+        "lazy_per_sign": 227860
+      },
+      {
+        "n": 1000,
+        "touch": 439.522,
+        "hit_fraction": 0.560478,
+        "expected_bytes": 9883446,
+        "seed_per_sign": 555717,
+        "top_per_sign": 316340,
+        "full_per_sign": 198552,
+        "lazy_per_sign": 181057
+      },
+      {
+        "n": 2000,
+        "touch": 501.74,
+        "hit_fraction": 0.74913,
+        "expected_bytes": 11279504,
+        "seed_per_sign": 555717,
+        "top_per_sign": 316221,
+        "full_per_sign": 136641,
+        "lazy_per_sign": 135403
+      },
+      {
+        "n": 10000,
+        "touch": 512.0,
+        "hit_fraction": 0.9488,
+        "expected_bytes": 11509718,
+        "seed_per_sign": 555717,
+        "top_per_sign": 316125,
+        "full_per_sign": 87112,
+        "lazy_per_sign": 87112
+      },
+      {
+        "n": 130687,
+        "touch": 512.0,
+        "hit_fraction": 0.996082,
+        "expected_bytes": 11509718,
+        "seed_per_sign": 555717,
+        "top_per_sign": 316103,
+        "full_per_sign": 75678,
+        "lazy_per_sign": 75678
+      },
+      {
+        "n": 33981680,
+        "touch": 512.0,
+        "hit_fraction": 0.999985,
+        "expected_bytes": 11509718,
+        "seed_per_sign": 555717,
+        "top_per_sign": 316101,
+        "full_per_sign": 74734,
+        "lazy_per_sign": 74734
+      }
+    ]
+  },
+  {
+    "id": 222,
+    "branches": 1024,
+    "middle_leaves": 1024,
+    "top_bytes": 42966,
+    "branch_bytes": 43983,
+    "all_bytes": 45081558,
+    "leaf_bytes": 22295808,
+    "leaf_extra": 2044,
+    "device_packet": 5175,
+    "helper_proof": 1422,
+    "crossover_seed": 514,
+    "crossover_top": 1024,
+    "mean_touched": [
+      {
+        "n": 1,
+        "touch": 1.0,
+        "hit_fraction": 0.0,
+        "expected_bytes": 86949,
+        "seed_per_sign": 957210,
+        "top_per_sign": 957211,
+        "full_per_sign": 463952860,
+        "lazy_per_sign": 957211
+      },
+      {
+        "n": 2,
+        "touch": 1.999,
+        "hit_fraction": 0.000488,
+        "expected_bytes": 130889,
+        "seed_per_sign": 957210,
+        "top_per_sign": 731419,
+        "full_per_sign": 232002950,
+        "lazy_per_sign": 731198
+      },
+      {
+        "n": 10,
+        "touch": 9.956,
+        "hit_fraction": 0.004383,
+        "expected_bytes": 480868,
+        "seed_per_sign": 957210,
+        "top_per_sign": 550785,
+        "full_per_sign": 46443022,
+        "lazy_per_sign": 548801
+      },
+      {
+        "n": 50,
+        "touch": 48.822,
+        "hit_fraction": 0.023556,
+        "expected_bytes": 2190312,
+        "seed_per_sign": 957210,
+        "top_per_sign": 514658,
+        "full_per_sign": 9331036,
+        "lazy_per_sign": 503997
+      },
+      {
+        "n": 100,
+        "touch": 95.317,
+        "hit_fraction": 0.046834,
+        "expected_bytes": 4235278,
+        "seed_per_sign": 957210,
+        "top_per_sign": 510142,
+        "full_per_sign": 4692038,
+        "lazy_per_sign": 488946
+      },
+      {
+        "n": 250,
+        "touch": 221.917,
+        "hit_fraction": 0.112331,
+        "expected_bytes": 9803548,
+        "seed_per_sign": 957210,
+        "top_per_sign": 507433,
+        "full_per_sign": 1908639,
+        "lazy_per_sign": 456593
+      },
+      {
+        "n": 500,
+        "touch": 395.741,
+        "hit_fraction": 0.208517,
+        "expected_bytes": 17448857,
+        "seed_per_sign": 957210,
+        "top_per_sign": 506529,
+        "full_per_sign": 980840,
+        "lazy_per_sign": 412157
+      },
+      {
+        "n": 512,
+        "touch": 403.064,
+        "hit_fraction": 0.212765,
+        "expected_bytes": 17770944,
+        "seed_per_sign": 957210,
+        "top_per_sign": 506508,
+        "full_per_sign": 959094,
+        "lazy_per_sign": 410214
+      },
+      {
+        "n": 1000,
+        "touch": 638.542,
+        "hit_fraction": 0.361458,
+        "expected_bytes": 28127960,
+        "seed_per_sign": 957210,
+        "top_per_sign": 506078,
+        "full_per_sign": 516940,
+        "lazy_per_sign": 342487
+      },
+      {
+        "n": 2000,
+        "touch": 878.904,
+        "hit_fraction": 0.560548,
+        "expected_bytes": 38699820,
+        "seed_per_sign": 957210,
+        "top_per_sign": 505852,
+        "full_per_sign": 284990,
+        "lazy_per_sign": 252156
+      },
+      {
+        "n": 10000,
+        "touch": 1023.942,
+        "hit_fraction": 0.897606,
+        "expected_bytes": 45078985,
+        "seed_per_sign": 957210,
+        "top_per_sign": 505671,
+        "full_per_sign": 99430,
+        "lazy_per_sign": 99427
+      },
+      {
+        "n": 130687,
+        "touch": 1024.0,
+        "hit_fraction": 0.992164,
+        "expected_bytes": 45081558,
+        "seed_per_sign": 957210,
+        "top_per_sign": 505630,
+        "full_per_sign": 56590,
+        "lazy_per_sign": 56590
+      },
+      {
+        "n": 33981680,
+        "touch": 1024.0,
+        "hit_fraction": 0.99997,
+        "expected_bytes": 45081558,
+        "seed_per_sign": 957210,
+        "top_per_sign": 505626,
+        "full_per_sign": 53054,
+        "lazy_per_sign": 53054
+      }
+    ]
+  },
+  {
+    "id": 223,
+    "branches": 512,
+    "middle_leaves": 1024,
+    "top_bytes": 21462,
+    "branch_bytes": 43922,
+    "all_bytes": 22509526,
+    "leaf_bytes": 11116672,
+    "leaf_extra": 1532,
+    "device_packet": 5033,
+    "helper_proof": 1341,
+    "crossover_seed": 343,
+    "crossover_top": 512,
+    "mean_touched": [
+      {
+        "n": 1,
+        "touch": 1.0,
+        "hit_fraction": 0.0,
+        "expected_bytes": 65384,
+        "seed_per_sign": 819683,
+        "top_per_sign": 819684,
+        "full_per_sign": 254529845,
+        "lazy_per_sign": 819684
+      },
+      {
+        "n": 2,
+        "touch": 1.998,
+        "hit_fraction": 0.000977,
+        "expected_bytes": 109220,
+        "seed_per_sign": 819683,
+        "top_per_sign": 696035,
+        "full_per_sign": 127302867,
+        "lazy_per_sign": 695550
+      },
+      {
+        "n": 10,
+        "touch": 9.913,
+        "hit_fraction": 0.008743,
+        "expected_bytes": 456842,
+        "seed_per_sign": 819683,
+        "top_per_sign": 597116,
+        "full_per_sign": 25521285,
+        "lazy_per_sign": 592775
+      },
+      {
+        "n": 50,
+        "touch": 47.681,
+        "hit_fraction": 0.04639,
+        "expected_bytes": 2115685,
+        "seed_per_sign": 819683,
+        "top_per_sign": 577333,
+        "full_per_sign": 5164968,
+        "lazy_per_sign": 554300
+      },
+      {
+        "n": 100,
+        "touch": 90.921,
+        "hit_fraction": 0.090793,
+        "expected_bytes": 4014882,
+        "seed_per_sign": 819683,
+        "top_per_sign": 574860,
+        "full_per_sign": 2620429,
+        "lazy_per_sign": 529781
+      },
+      {
+        "n": 250,
+        "touch": 197.946,
+        "hit_fraction": 0.208217,
+        "expected_bytes": 8715633,
+        "seed_per_sign": 819683,
+        "top_per_sign": 573376,
+        "full_per_sign": 1093705,
+        "lazy_per_sign": 469997
+      },
+      {
+        "n": 500,
+        "touch": 319.363,
+        "hit_fraction": 0.361274,
+        "expected_bytes": 14048527,
+        "seed_per_sign": 819683,
+        "top_per_sign": 572881,
+        "full_per_sign": 584797,
+        "lazy_per_sign": 393510
+      },
+      {
+        "n": 512,
+        "touch": 323.83,
+        "hit_fraction": 0.36752,
+        "expected_bytes": 14244715,
+        "seed_per_sign": 819683,
+        "top_per_sign": 572870,
+        "full_per_sign": 572870,
+        "lazy_per_sign": 390397
+      },
+      {
+        "n": 1000,
+        "touch": 439.522,
+        "hit_fraction": 0.560478,
+        "expected_bytes": 19326126,
+        "seed_per_sign": 819683,
+        "top_per_sign": 572634,
+        "full_per_sign": 330343,
+        "lazy_per_sign": 294358
+      },
+      {
+        "n": 2000,
+        "touch": 501.74,
+        "hit_fraction": 0.74913,
+        "expected_bytes": 22058885,
+        "seed_per_sign": 819683,
+        "top_per_sign": 572510,
+        "full_per_sign": 203116,
+        "lazy_per_sign": 200569
+      },
+      {
+        "n": 10000,
+        "touch": 512.0,
+        "hit_fraction": 0.9488,
+        "expected_bytes": 22509526,
+        "seed_per_sign": 819683,
+        "top_per_sign": 572411,
+        "full_per_sign": 101335,
+        "lazy_per_sign": 101335
+      },
+      {
+        "n": 130687,
+        "touch": 512.0,
+        "hit_fraction": 0.996082,
+        "expected_bytes": 22509526,
+        "seed_per_sign": 819683,
+        "top_per_sign": 572389,
+        "full_per_sign": 77836,
+        "lazy_per_sign": 77836
+      },
+      {
+        "n": 33981680,
+        "touch": 512.0,
+        "hit_fraction": 0.999985,
+        "expected_bytes": 22509526,
+        "seed_per_sign": 819683,
+        "top_per_sign": 572387,
+        "full_per_sign": 75897,
+        "lazy_per_sign": 75897
+      }
+    ]
+  },
+  {
+    "id": 224,
+    "branches": 512,
+    "middle_leaves": 1024,
+    "top_bytes": 21462,
+    "branch_bytes": 43963,
+    "all_bytes": 22530518,
+    "leaf_bytes": 11137664,
+    "leaf_extra": 1532,
+    "device_packet": 5296,
+    "helper_proof": 1381,
+    "crossover_seed": 343,
+    "crossover_top": 512,
+    "mean_touched": [
+      {
+        "n": 1,
+        "touch": 1.0,
+        "hit_fraction": 0.0,
+        "expected_bytes": 65425,
+        "seed_per_sign": 759303,
+        "top_per_sign": 759304,
+        "full_per_sign": 238622409,
+        "lazy_per_sign": 759304
+      },
+      {
+        "n": 2,
+        "touch": 1.998,
+        "hit_fraction": 0.000977,
+        "expected_bytes": 109302,
+        "seed_per_sign": 759303,
+        "top_per_sign": 643336,
+        "full_per_sign": 119342145,
+        "lazy_per_sign": 642881
+      },
+      {
+        "n": 10,
+        "touch": 9.913,
+        "hit_fraction": 0.008743,
+        "expected_bytes": 457248,
+        "seed_per_sign": 759303,
+        "top_per_sign": 550561,
+        "full_per_sign": 23917934,
+        "lazy_per_sign": 546491
+      },
+      {
+        "n": 50,
+        "touch": 47.681,
+        "hit_fraction": 0.04639,
+        "expected_bytes": 2117640,
+        "seed_per_sign": 759303,
+        "top_per_sign": 532006,
+        "full_per_sign": 4833092,
+        "lazy_per_sign": 510412
+      },
+      {
+        "n": 100,
+        "touch": 90.921,
+        "hit_fraction": 0.090793,
+        "expected_bytes": 4018609,
+        "seed_per_sign": 759303,
+        "top_per_sign": 529687,
+        "full_per_sign": 2447487,
+        "lazy_per_sign": 487424
+      },
+      {
+        "n": 250,
+        "touch": 197.946,
+        "hit_fraction": 0.208217,
+        "expected_bytes": 8723749,
+        "seed_per_sign": 759303,
+        "top_per_sign": 528295,
+        "full_per_sign": 1016124,
+        "lazy_per_sign": 431373
+      },
+      {
+        "n": 500,
+        "touch": 319.363,
+        "hit_fraction": 0.361274,
+        "expected_bytes": 14061621,
+        "seed_per_sign": 759303,
+        "top_per_sign": 527831,
+        "full_per_sign": 539003,
+        "lazy_per_sign": 359663
+      },
+      {
+        "n": 512,
+        "touch": 323.83,
+        "hit_fraction": 0.36752,
+        "expected_bytes": 14257992,
+        "seed_per_sign": 759303,
+        "top_per_sign": 527820,
+        "full_per_sign": 527820,
+        "lazy_per_sign": 356745
+      },
+      {
+        "n": 1000,
+        "touch": 439.522,
+        "hit_fraction": 0.560478,
+        "expected_bytes": 19344146,
+        "seed_per_sign": 759303,
+        "top_per_sign": 527599,
+        "full_per_sign": 300442,
+        "lazy_per_sign": 266705
+      },
+      {
+        "n": 2000,
+        "touch": 501.74,
+        "hit_fraction": 0.74913,
+        "expected_bytes": 22079457,
+        "seed_per_sign": 759303,
+        "top_per_sign": 527483,
+        "full_per_sign": 181162,
+        "lazy_per_sign": 178774
+      },
+      {
+        "n": 10000,
+        "touch": 512.0,
+        "hit_fraction": 0.9488,
+        "expected_bytes": 22530518,
+        "seed_per_sign": 759303,
+        "top_per_sign": 527390,
+        "full_per_sign": 85738,
+        "lazy_per_sign": 85738
+      },
+      {
+        "n": 130687,
+        "touch": 512.0,
+        "hit_fraction": 0.996082,
+        "expected_bytes": 22530518,
+        "seed_per_sign": 759303,
+        "top_per_sign": 527369,
+        "full_per_sign": 63707,
+        "lazy_per_sign": 63707
+      },
+      {
+        "n": 33981680,
+        "touch": 512.0,
+        "hit_fraction": 0.999985,
+        "expected_bytes": 22530518,
+        "seed_per_sign": 759303,
+        "top_per_sign": 527367,
+        "full_per_sign": 61889,
+        "lazy_per_sign": 61889
+      }
+    ]
+  },
+  {
+    "id": 225,
+    "branches": 512,
+    "middle_leaves": 512,
+    "top_bytes": 21462,
+    "branch_bytes": 22459,
+    "all_bytes": 11520470,
+    "leaf_bytes": 5829248,
+    "leaf_extra": 1020,
+    "device_packet": 5316,
+    "helper_proof": 1361,
+    "crossover_seed": 258,
+    "crossover_top": 512,
+    "mean_touched": [
+      {
+        "n": 1,
+        "touch": 1.0,
+        "hit_fraction": 0.0,
+        "expected_bytes": 43921,
+        "seed_per_sign": 542119,
+        "top_per_sign": 542120,
+        "full_per_sign": 119885929,
+        "lazy_per_sign": 542120
+      },
+      {
+        "n": 2,
+        "touch": 1.998,
+        "hit_fraction": 0.000977,
+        "expected_bytes": 66336,
+        "seed_per_sign": 542119,
+        "top_per_sign": 426152,
+        "full_per_sign": 59981281,
+        "lazy_per_sign": 425924
+      },
+      {
+        "n": 10,
+        "touch": 9.913,
+        "hit_fraction": 0.008743,
+        "expected_bytes": 244088,
+        "seed_per_sign": 542119,
+        "top_per_sign": 333377,
+        "full_per_sign": 12057563,
+        "lazy_per_sign": 331335
+      },
+      {
+        "n": 50,
+        "touch": 47.681,
+        "hit_fraction": 0.04639,
+        "expected_bytes": 1092318,
+        "seed_per_sign": 542119,
+        "top_per_sign": 314822,
+        "full_per_sign": 2472819,
+        "lazy_per_sign": 303988
+      },
+      {
+        "n": 100,
+        "touch": 90.921,
+        "hit_fraction": 0.090793,
+        "expected_bytes": 2063450,
+        "seed_per_sign": 542119,
+        "top_per_sign": 312502,
+        "full_per_sign": 1274727,
+        "lazy_per_sign": 291298
+      },
+      {
+        "n": 250,
+        "touch": 197.946,
+        "hit_fraction": 0.208217,
+        "expected_bytes": 4467124,
+        "seed_per_sign": 542119,
+        "top_per_sign": 311111,
+        "full_per_sign": 555871,
+        "lazy_per_sign": 262482
+      },
+      {
+        "n": 500,
+        "touch": 319.363,
+        "hit_fraction": 0.361274,
+        "expected_bytes": 7194037,
+        "seed_per_sign": 542119,
+        "top_per_sign": 310647,
+        "full_per_sign": 316252,
+        "lazy_per_sign": 226272
+      },
+      {
+        "n": 512,
+        "touch": 323.83,
+        "hit_fraction": 0.36752,
+        "expected_bytes": 7294356,
+        "seed_per_sign": 542119,
+        "top_per_sign": 310636,
+        "full_per_sign": 310636,
+        "lazy_per_sign": 224802
+      },
+      {
+        "n": 1000,
+        "touch": 439.522,
+        "hit_fraction": 0.560478,
+        "expected_bytes": 9892676,
+        "seed_per_sign": 542119,
+        "top_per_sign": 310415,
+        "full_per_sign": 196443,
+        "lazy_per_sign": 179516
+      },
+      {
+        "n": 2000,
+        "touch": 501.74,
+        "hit_fraction": 0.74913,
+        "expected_bytes": 11290040,
+        "seed_per_sign": 542119,
+        "top_per_sign": 310299,
+        "full_per_sign": 136538,
+        "lazy_per_sign": 135340
+      },
+      {
+        "n": 10000,
+        "touch": 512.0,
+        "hit_fraction": 0.9488,
+        "expected_bytes": 11520470,
+        "seed_per_sign": 542119,
+        "top_per_sign": 310206,
+        "full_per_sign": 88615,
+        "lazy_per_sign": 88615
+      },
+      {
+        "n": 130687,
+        "touch": 512.0,
+        "hit_fraction": 0.996082,
+        "expected_bytes": 11520470,
+        "seed_per_sign": 542119,
+        "top_per_sign": 310185,
+        "full_per_sign": 77550,
+        "lazy_per_sign": 77550
+      },
+      {
+        "n": 33981680,
+        "touch": 512.0,
+        "hit_fraction": 0.999985,
+        "expected_bytes": 11520470,
+        "seed_per_sign": 542119,
+        "top_per_sign": 310183,
+        "full_per_sign": 76637,
+        "lazy_per_sign": 76637
+      }
+    ]
+  },
+  {
+    "id": 226,
+    "branches": 512,
+    "middle_leaves": 512,
+    "top_bytes": 21462,
+    "branch_bytes": 22459,
+    "all_bytes": 11520470,
+    "leaf_bytes": 5829248,
+    "leaf_extra": 1020,
+    "device_packet": 5397,
+    "helper_proof": 1361,
+    "crossover_seed": 258,
+    "crossover_top": 512,
+    "mean_touched": [
+      {
+        "n": 1,
+        "touch": 1.0,
+        "hit_fraction": 0.0,
+        "expected_bytes": 43921,
+        "seed_per_sign": 538483,
+        "top_per_sign": 538484,
+        "full_per_sign": 119798881,
+        "lazy_per_sign": 538484
+      },
+      {
+        "n": 2,
+        "touch": 1.998,
+        "hit_fraction": 0.000977,
+        "expected_bytes": 66336,
+        "seed_per_sign": 538483,
+        "top_per_sign": 422516,
+        "full_per_sign": 59936021,
+        "lazy_per_sign": 422288
+      },
+      {
+        "n": 10,
+        "touch": 9.913,
+        "hit_fraction": 0.008743,
+        "expected_bytes": 244088,
+        "seed_per_sign": 538483,
+        "top_per_sign": 329741,
+        "full_per_sign": 12045733,
+        "lazy_per_sign": 327701
+      },
+      {
+        "n": 50,
+        "touch": 47.681,
+        "hit_fraction": 0.04639,
+        "expected_bytes": 1092318,
+        "seed_per_sign": 538483,
+        "top_per_sign": 311186,
+        "full_per_sign": 2467676,
+        "lazy_per_sign": 300359
+      },
+      {
+        "n": 100,
+        "touch": 90.921,
+        "hit_fraction": 0.090793,
+        "expected_bytes": 2063450,
+        "seed_per_sign": 538483,
+        "top_per_sign": 308867,
+        "full_per_sign": 1270418,
+        "lazy_per_sign": 287677
+      },
+      {
+        "n": 250,
+        "touch": 197.946,
+        "hit_fraction": 0.208217,
+        "expected_bytes": 4467124,
+        "seed_per_sign": 538483,
+        "top_per_sign": 307475,
+        "full_per_sign": 552064,
+        "lazy_per_sign": 258880
+      },
+      {
+        "n": 500,
+        "touch": 319.363,
+        "hit_fraction": 0.361274,
+        "expected_bytes": 7194037,
+        "seed_per_sign": 538483,
+        "top_per_sign": 307011,
+        "full_per_sign": 312613,
+        "lazy_per_sign": 222695
+      },
+      {
+        "n": 512,
+        "touch": 323.83,
+        "hit_fraction": 0.36752,
+        "expected_bytes": 7294356,
+        "seed_per_sign": 538483,
+        "top_per_sign": 307000,
+        "full_per_sign": 307000,
+        "lazy_per_sign": 221226
+      },
+      {
+        "n": 1000,
+        "touch": 439.522,
+        "hit_fraction": 0.560478,
+        "expected_bytes": 9892676,
+        "seed_per_sign": 538483,
+        "top_per_sign": 306779,
+        "full_per_sign": 192887,
+        "lazy_per_sign": 175971
+      },
+      {
+        "n": 2000,
+        "touch": 501.74,
+        "hit_fraction": 0.74913,
+        "expected_bytes": 11290040,
+        "seed_per_sign": 538483,
+        "top_per_sign": 306663,
+        "full_per_sign": 133024,
+        "lazy_per_sign": 131827
+      },
+      {
+        "n": 10000,
+        "touch": 512.0,
+        "hit_fraction": 0.9488,
+        "expected_bytes": 11520470,
+        "seed_per_sign": 538483,
+        "top_per_sign": 306571,
+        "full_per_sign": 85134,
+        "lazy_per_sign": 85134
+      },
+      {
+        "n": 130687,
+        "touch": 512.0,
+        "hit_fraction": 0.996082,
+        "expected_bytes": 11520470,
+        "seed_per_sign": 538483,
+        "top_per_sign": 306549,
+        "full_per_sign": 74077,
+        "lazy_per_sign": 74077
+      },
+      {
+        "n": 33981680,
+        "touch": 512.0,
+        "hit_fraction": 0.999985,
+        "expected_bytes": 11520470,
+        "seed_per_sign": 538483,
+        "top_per_sign": 306547,
+        "full_per_sign": 73165,
+        "lazy_per_sign": 73165
+      }
+    ]
+  },
+  {
+    "id": 227,
+    "branches": 512,
+    "middle_leaves": 1024,
+    "top_bytes": 21462,
+    "branch_bytes": 43963,
+    "all_bytes": 22530518,
+    "leaf_bytes": 11137664,
+    "leaf_extra": 1532,
+    "device_packet": 5316,
+    "helper_proof": 1381,
+    "crossover_seed": 343,
+    "crossover_top": 512,
+    "mean_touched": [
+      {
+        "n": 1,
+        "touch": 1.0,
+        "hit_fraction": 0.0,
+        "expected_bytes": 65425,
+        "seed_per_sign": 773032,
+        "top_per_sign": 773033,
+        "full_per_sign": 238636138,
+        "lazy_per_sign": 773033
+      },
+      {
+        "n": 2,
+        "touch": 1.998,
+        "hit_fraction": 0.000977,
+        "expected_bytes": 109302,
+        "seed_per_sign": 773032,
+        "top_per_sign": 657065,
+        "full_per_sign": 119355874,
+        "lazy_per_sign": 656610
+      },
+      {
+        "n": 10,
+        "touch": 9.913,
+        "hit_fraction": 0.008743,
+        "expected_bytes": 457248,
+        "seed_per_sign": 773032,
+        "top_per_sign": 564290,
+        "full_per_sign": 23931663,
+        "lazy_per_sign": 560220
+      },
+      {
+        "n": 50,
+        "touch": 47.681,
+        "hit_fraction": 0.04639,
+        "expected_bytes": 2117640,
+        "seed_per_sign": 773032,
+        "top_per_sign": 545735,
+        "full_per_sign": 4846821,
+        "lazy_per_sign": 524141
+      },
+      {
+        "n": 100,
+        "touch": 90.921,
+        "hit_fraction": 0.090793,
+        "expected_bytes": 4018609,
+        "seed_per_sign": 773032,
+        "top_per_sign": 543415,
+        "full_per_sign": 2461216,
+        "lazy_per_sign": 501153
+      },
+      {
+        "n": 250,
+        "touch": 197.946,
+        "hit_fraction": 0.208217,
+        "expected_bytes": 8723749,
+        "seed_per_sign": 773032,
+        "top_per_sign": 542024,
+        "full_per_sign": 1029853,
+        "lazy_per_sign": 445102
+      },
+      {
+        "n": 500,
+        "touch": 319.363,
+        "hit_fraction": 0.361274,
+        "expected_bytes": 14061621,
+        "seed_per_sign": 773032,
+        "top_per_sign": 541560,
+        "full_per_sign": 552732,
+        "lazy_per_sign": 373392
+      },
+      {
+        "n": 512,
+        "touch": 323.83,
+        "hit_fraction": 0.36752,
+        "expected_bytes": 14257992,
+        "seed_per_sign": 773032,
+        "top_per_sign": 541549,
+        "full_per_sign": 541549,
+        "lazy_per_sign": 370474
+      },
+      {
+        "n": 1000,
+        "touch": 439.522,
+        "hit_fraction": 0.560478,
+        "expected_bytes": 19344146,
+        "seed_per_sign": 773032,
+        "top_per_sign": 541328,
+        "full_per_sign": 314171,
+        "lazy_per_sign": 280433
+      },
+      {
+        "n": 2000,
+        "touch": 501.74,
+        "hit_fraction": 0.74913,
+        "expected_bytes": 22079457,
+        "seed_per_sign": 773032,
+        "top_per_sign": 541212,
+        "full_per_sign": 194891,
+        "lazy_per_sign": 192503
+      },
+      {
+        "n": 10000,
+        "touch": 512.0,
+        "hit_fraction": 0.9488,
+        "expected_bytes": 22530518,
+        "seed_per_sign": 773032,
+        "top_per_sign": 541119,
+        "full_per_sign": 99467,
+        "lazy_per_sign": 99467
+      },
+      {
+        "n": 130687,
+        "touch": 512.0,
+        "hit_fraction": 0.996082,
+        "expected_bytes": 22530518,
+        "seed_per_sign": 773032,
+        "top_per_sign": 541098,
+        "full_per_sign": 77436,
+        "lazy_per_sign": 77436
+      },
+      {
+        "n": 33981680,
+        "touch": 512.0,
+        "hit_fraction": 0.999985,
+        "expected_bytes": 22530518,
+        "seed_per_sign": 773032,
+        "top_per_sign": 541096,
+        "full_per_sign": 75618,
+        "lazy_per_sign": 75618
+      }
+    ]
+  },
+  {
+    "id": 228,
+    "branches": 512,
+    "middle_leaves": 512,
+    "top_bytes": 21462,
+    "branch_bytes": 22414,
+    "all_bytes": 11497430,
+    "leaf_bytes": 5806208,
+    "leaf_extra": 1020,
+    "device_packet": 5426,
+    "helper_proof": 1317,
+    "crossover_seed": 257,
+    "crossover_top": 512,
+    "mean_touched": [
+      {
+        "n": 1,
+        "touch": 1.0,
+        "hit_fraction": 0.0,
+        "expected_bytes": 43876,
+        "seed_per_sign": 701430,
+        "top_per_sign": 701431,
+        "full_per_sign": 158140020,
+        "lazy_per_sign": 701431
+      },
+      {
+        "n": 2,
+        "touch": 1.998,
+        "hit_fraction": 0.000977,
+        "expected_bytes": 66246,
+        "seed_per_sign": 701430,
+        "top_per_sign": 547575,
+        "full_per_sign": 79112820,
+        "lazy_per_sign": 547274
+      },
+      {
+        "n": 10,
+        "touch": 9.913,
+        "hit_fraction": 0.008743,
+        "expected_bytes": 243642,
+        "seed_per_sign": 701430,
+        "top_per_sign": 424490,
+        "full_per_sign": 15891060,
+        "lazy_per_sign": 421796
+      },
+      {
+        "n": 50,
+        "touch": 47.681,
+        "hit_fraction": 0.04639,
+        "expected_bytes": 1090173,
+        "seed_per_sign": 701430,
+        "top_per_sign": 399873,
+        "full_per_sign": 3246708,
+        "lazy_per_sign": 385580
+      },
+      {
+        "n": 100,
+        "touch": 90.921,
+        "hit_fraction": 0.090793,
+        "expected_bytes": 2059359,
+        "seed_per_sign": 701430,
+        "top_per_sign": 396796,
+        "full_per_sign": 1666164,
+        "lazy_per_sign": 368822
+      },
+      {
+        "n": 250,
+        "touch": 197.946,
+        "hit_fraction": 0.208217,
+        "expected_bytes": 4458217,
+        "seed_per_sign": 701430,
+        "top_per_sign": 394949,
+        "full_per_sign": 717837,
+        "lazy_per_sign": 330798
+      },
+      {
+        "n": 500,
+        "touch": 319.363,
+        "hit_fraction": 0.361274,
+        "expected_bytes": 7179666,
+        "seed_per_sign": 701430,
+        "top_per_sign": 394334,
+        "full_per_sign": 401728,
+        "lazy_per_sign": 283026
+      },
+      {
+        "n": 512,
+        "touch": 323.83,
+        "hit_fraction": 0.36752,
+        "expected_bytes": 7279783,
+        "seed_per_sign": 701430,
+        "top_per_sign": 394320,
+        "full_per_sign": 394320,
+        "lazy_per_sign": 281087
+      },
+      {
+        "n": 1000,
+        "touch": 439.522,
+        "hit_fraction": 0.560478,
+        "expected_bytes": 9872897,
+        "seed_per_sign": 701430,
+        "top_per_sign": 394026,
+        "full_per_sign": 243674,
+        "lazy_per_sign": 221343
+      },
+      {
+        "n": 2000,
+        "touch": 501.74,
+        "hit_fraction": 0.74913,
+        "expected_bytes": 11267462,
+        "seed_per_sign": 701430,
+        "top_per_sign": 393872,
+        "full_per_sign": 164647,
+        "lazy_per_sign": 163066
+      },
+      {
+        "n": 10000,
+        "touch": 512.0,
+        "hit_fraction": 0.9488,
+        "expected_bytes": 11497430,
+        "seed_per_sign": 701430,
+        "top_per_sign": 393749,
+        "full_per_sign": 101425,
+        "lazy_per_sign": 101425
+      },
+      {
+        "n": 130687,
+        "touch": 512.0,
+        "hit_fraction": 0.996082,
+        "expected_bytes": 11497430,
+        "seed_per_sign": 701430,
+        "top_per_sign": 393721,
+        "full_per_sign": 86829,
+        "lazy_per_sign": 86829
+      },
+      {
+        "n": 33981680,
+        "touch": 512.0,
+        "hit_fraction": 0.999985,
+        "expected_bytes": 11497430,
+        "seed_per_sign": 701430,
+        "top_per_sign": 393719,
+        "full_per_sign": 85624,
+        "lazy_per_sign": 85624
+      }
+    ]
+  },
+  {
+    "id": 229,
+    "branches": 512,
+    "middle_leaves": 512,
+    "top_bytes": 21462,
+    "branch_bytes": 22495,
+    "all_bytes": 11538902,
+    "leaf_bytes": 5847680,
+    "leaf_extra": 1020,
+    "device_packet": 5588,
+    "helper_proof": 1398,
+    "crossover_seed": 257,
+    "crossover_top": 512,
+    "mean_touched": [
+      {
+        "n": 1,
+        "touch": 1.0,
+        "hit_fraction": 0.0,
+        "expected_bytes": 43957,
+        "seed_per_sign": 610949,
+        "top_per_sign": 610950,
+        "full_per_sign": 136303934,
+        "lazy_per_sign": 610950
+      },
+      {
+        "n": 2,
+        "touch": 1.998,
+        "hit_fraction": 0.000977,
+        "expected_bytes": 66408,
+        "seed_per_sign": 610949,
+        "top_per_sign": 478342,
+        "full_per_sign": 68192062,
+        "lazy_per_sign": 478083
+      },
+      {
+        "n": 10,
+        "touch": 9.913,
+        "hit_fraction": 0.008743,
+        "expected_bytes": 244445,
+        "seed_per_sign": 610949,
+        "top_per_sign": 372255,
+        "full_per_sign": 13702564,
+        "lazy_per_sign": 369933
+      },
+      {
+        "n": 50,
+        "touch": 47.681,
+        "hit_fraction": 0.04639,
+        "expected_bytes": 1094035,
+        "seed_per_sign": 610949,
+        "top_per_sign": 351038,
+        "full_per_sign": 2804664,
+        "lazy_per_sign": 338719
+      },
+      {
+        "n": 100,
+        "touch": 90.921,
+        "hit_fraction": 0.090793,
+        "expected_bytes": 2066723,
+        "seed_per_sign": 610949,
+        "top_per_sign": 348386,
+        "full_per_sign": 1442427,
+        "lazy_per_sign": 324276
+      },
+      {
+        "n": 250,
+        "touch": 197.946,
+        "hit_fraction": 0.208217,
+        "expected_bytes": 4474250,
+        "seed_per_sign": 610949,
+        "top_per_sign": 346794,
+        "full_per_sign": 625084,
+        "lazy_per_sign": 291504
+      },
+      {
+        "n": 500,
+        "touch": 319.363,
+        "hit_fraction": 0.361274,
+        "expected_bytes": 7205534,
+        "seed_per_sign": 610949,
+        "top_per_sign": 346264,
+        "full_per_sign": 352637,
+        "lazy_per_sign": 250330
+      },
+      {
+        "n": 512,
+        "touch": 323.83,
+        "hit_fraction": 0.36752,
+        "expected_bytes": 7306014,
+        "seed_per_sign": 610949,
+        "top_per_sign": 346252,
+        "full_per_sign": 346252,
+        "lazy_per_sign": 248659
+      },
+      {
+        "n": 1000,
+        "touch": 439.522,
+        "hit_fraction": 0.560478,
+        "expected_bytes": 9908498,
+        "seed_per_sign": 610949,
+        "top_per_sign": 345999,
+        "full_per_sign": 216413,
+        "lazy_per_sign": 197167
+      },
+      {
+        "n": 2000,
+        "touch": 501.74,
+        "hit_fraction": 0.74913,
+        "expected_bytes": 11308103,
+        "seed_per_sign": 610949,
+        "top_per_sign": 345866,
+        "full_per_sign": 148301,
+        "lazy_per_sign": 146939
+      },
+      {
+        "n": 10000,
+        "touch": 512.0,
+        "hit_fraction": 0.9488,
+        "expected_bytes": 11538902,
+        "seed_per_sign": 610949,
+        "top_per_sign": 345760,
+        "full_per_sign": 93812,
+        "lazy_per_sign": 93812
+      },
+      {
+        "n": 130687,
+        "touch": 512.0,
+        "hit_fraction": 0.996082,
+        "expected_bytes": 11538902,
+        "seed_per_sign": 610949,
+        "top_per_sign": 345736,
+        "full_per_sign": 81232,
+        "lazy_per_sign": 81232
+      },
+      {
+        "n": 33981680,
+        "touch": 512.0,
+        "hit_fraction": 0.999985,
+        "expected_bytes": 11538902,
+        "seed_per_sign": 610949,
+        "top_per_sign": 345734,
+        "full_per_sign": 80194,
+        "lazy_per_sign": 80194
+      }
+    ]
+  },
+  {
+    "id": 230,
+    "branches": 512,
+    "middle_leaves": 1024,
+    "top_bytes": 21462,
+    "branch_bytes": 43979,
+    "all_bytes": 22538710,
+    "leaf_bytes": 11145856,
+    "leaf_extra": 1532,
+    "device_packet": 5345,
+    "helper_proof": 1398,
+    "crossover_seed": 342,
+    "crossover_top": 512,
+    "mean_touched": [
+      {
+        "n": 1,
+        "touch": 1.0,
+        "hit_fraction": 0.0,
+        "expected_bytes": 65441,
+        "seed_per_sign": 885978,
+        "top_per_sign": 885979,
+        "full_per_sign": 276290962,
+        "lazy_per_sign": 885979
+      },
+      {
+        "n": 2,
+        "touch": 1.998,
+        "hit_fraction": 0.000977,
+        "expected_bytes": 109334,
+        "seed_per_sign": 885978,
+        "top_per_sign": 751323,
+        "full_per_sign": 138184338,
+        "lazy_per_sign": 750797
+      },
+      {
+        "n": 10,
+        "touch": 9.913,
+        "hit_fraction": 0.008743,
+        "expected_bytes": 457407,
+        "seed_per_sign": 885978,
+        "top_per_sign": 643598,
+        "full_per_sign": 27699038,
+        "lazy_per_sign": 638885
+      },
+      {
+        "n": 50,
+        "touch": 47.681,
+        "hit_fraction": 0.04639,
+        "expected_bytes": 2118403,
+        "seed_per_sign": 885978,
+        "top_per_sign": 622053,
+        "full_per_sign": 5601978,
+        "lazy_per_sign": 597051
+      },
+      {
+        "n": 100,
+        "touch": 90.921,
+        "hit_fraction": 0.090793,
+        "expected_bytes": 4020064,
+        "seed_per_sign": 885978,
+        "top_per_sign": 619360,
+        "full_per_sign": 2839846,
+        "lazy_per_sign": 570427
+      },
+      {
+        "n": 250,
+        "touch": 197.946,
+        "hit_fraction": 0.208217,
+        "expected_bytes": 8726916,
+        "seed_per_sign": 885978,
+        "top_per_sign": 617744,
+        "full_per_sign": 1182566,
+        "lazy_per_sign": 505524
+      },
+      {
+        "n": 500,
+        "touch": 319.363,
+        "hit_fraction": 0.361274,
+        "expected_bytes": 14066731,
+        "seed_per_sign": 885978,
+        "top_per_sign": 617205,
+        "full_per_sign": 630140,
+        "lazy_per_sign": 422495
+      },
+      {
+        "n": 512,
+        "touch": 323.83,
+        "hit_fraction": 0.36752,
+        "expected_bytes": 14263173,
+        "seed_per_sign": 885978,
+        "top_per_sign": 617193,
+        "full_per_sign": 617193,
+        "lazy_per_sign": 419117
+      },
+      {
+        "n": 1000,
+        "touch": 439.522,
+        "hit_fraction": 0.560478,
+        "expected_bytes": 19351179,
+        "seed_per_sign": 885978,
+        "top_per_sign": 616936,
+        "full_per_sign": 353927,
+        "lazy_per_sign": 314864
+      },
+      {
+        "n": 2000,
+        "touch": 501.74,
+        "hit_fraction": 0.74913,
+        "expected_bytes": 22087485,
+        "seed_per_sign": 885978,
+        "top_per_sign": 616801,
+        "full_per_sign": 215820,
+        "lazy_per_sign": 213055
+      },
+      {
+        "n": 10000,
+        "touch": 512.0,
+        "hit_fraction": 0.9488,
+        "expected_bytes": 22538710,
+        "seed_per_sign": 885978,
+        "top_per_sign": 616693,
+        "full_per_sign": 105335,
+        "lazy_per_sign": 105335
+      },
+      {
+        "n": 130687,
+        "touch": 512.0,
+        "hit_fraction": 0.996082,
+        "expected_bytes": 22538710,
+        "seed_per_sign": 885978,
+        "top_per_sign": 616669,
+        "full_per_sign": 79827,
+        "lazy_per_sign": 79827
+      },
+      {
+        "n": 33981680,
+        "touch": 512.0,
+        "hit_fraction": 0.999985,
+        "expected_bytes": 22538710,
+        "seed_per_sign": 885978,
+        "top_per_sign": 616667,
+        "full_per_sign": 77722,
+        "lazy_per_sign": 77722
+      }
+    ]
+  },
+  {
+    "id": 231,
+    "branches": 1024,
+    "middle_leaves": 1024,
+    "top_bytes": 42966,
+    "branch_bytes": 43979,
+    "all_bytes": 45077462,
+    "leaf_bytes": 22291712,
+    "leaf_extra": 2044,
+    "device_packet": 5325,
+    "helper_proof": 1418,
+    "crossover_seed": 513,
+    "crossover_top": 1024,
+    "mean_touched": [
+      {
+        "n": 1,
+        "touch": 1.0,
+        "hit_fraction": 0.0,
+        "expected_bytes": 86945,
+        "seed_per_sign": 1257219,
+        "top_per_sign": 1257220,
+        "full_per_sign": 612385144,
+        "lazy_per_sign": 1257220
+      },
+      {
+        "n": 2,
+        "touch": 1.999,
+        "hit_fraction": 0.000488,
+        "expected_bytes": 130881,
+        "seed_per_sign": 1257219,
+        "top_per_sign": 958724,
+        "full_per_sign": 306223992,
+        "lazy_per_sign": 958432
+      },
+      {
+        "n": 10,
+        "touch": 9.956,
+        "hit_fraction": 0.004383,
+        "expected_bytes": 480828,
+        "seed_per_sign": 1257219,
+        "top_per_sign": 719927,
+        "full_per_sign": 61295070,
+        "lazy_per_sign": 717308
+      },
+      {
+        "n": 50,
+        "touch": 48.822,
+        "hit_fraction": 0.023556,
+        "expected_bytes": 2190117,
+        "seed_per_sign": 1257219,
+        "top_per_sign": 672167,
+        "full_per_sign": 12309286,
+        "lazy_per_sign": 658095
+      },
+      {
+        "n": 100,
+        "touch": 95.317,
+        "hit_fraction": 0.046834,
+        "expected_bytes": 4234897,
+        "seed_per_sign": 1257219,
+        "top_per_sign": 666197,
+        "full_per_sign": 6186063,
+        "lazy_per_sign": 638220
+      },
+      {
+        "n": 250,
+        "touch": 221.917,
+        "hit_fraction": 0.112331,
+        "expected_bytes": 9802661,
+        "seed_per_sign": 1257219,
+        "top_per_sign": 662615,
+        "full_per_sign": 2512129,
+        "lazy_per_sign": 595510
+      },
+      {
+        "n": 500,
+        "touch": 395.741,
+        "hit_fraction": 0.208517,
+        "expected_bytes": 17447274,
+        "seed_per_sign": 1257219,
+        "top_per_sign": 661421,
+        "full_per_sign": 1287484,
+        "lazy_per_sign": 536856
+      },
+      {
+        "n": 512,
+        "touch": 403.064,
+        "hit_fraction": 0.212765,
+        "expected_bytes": 17769332,
+        "seed_per_sign": 1257219,
+        "top_per_sign": 661394,
+        "full_per_sign": 1258782,
+        "lazy_per_sign": 534290
+      },
+      {
+        "n": 1000,
+        "touch": 638.542,
+        "hit_fraction": 0.361458,
+        "expected_bytes": 28125406,
+        "seed_per_sign": 1257219,
+        "top_per_sign": 660824,
+        "full_per_sign": 675162,
+        "lazy_per_sign": 444894
+      },
+      {
+        "n": 2000,
+        "touch": 878.904,
+        "hit_fraction": 0.560548,
+        "expected_bytes": 38696305,
+        "seed_per_sign": 1257219,
+        "top_per_sign": 660526,
+        "full_per_sign": 369001,
+        "lazy_per_sign": 325661
+      },
+      {
+        "n": 10000,
+        "touch": 1023.942,
+        "hit_fraction": 0.897606,
+        "expected_bytes": 45074890,
+        "seed_per_sign": 1257219,
+        "top_per_sign": 660287,
+        "full_per_sign": 124072,
+        "lazy_per_sign": 124068
+      },
+      {
+        "n": 130687,
+        "touch": 1024.0,
+        "hit_fraction": 0.992164,
+        "expected_bytes": 45077462,
+        "seed_per_sign": 1257219,
+        "top_per_sign": 660232,
+        "full_per_sign": 67525,
+        "lazy_per_sign": 67525
+      },
+      {
+        "n": 33981680,
+        "touch": 1024.0,
+        "hit_fraction": 0.99997,
+        "expected_bytes": 45077462,
+        "seed_per_sign": 1257219,
+        "top_per_sign": 660228,
+        "full_per_sign": 62858,
+        "lazy_per_sign": 62858
+      }
+    ]
+  },
+  {
+    "id": 232,
+    "branches": 1024,
+    "middle_leaves": 1024,
+    "top_bytes": 42966,
+    "branch_bytes": 43979,
+    "all_bytes": 45077462,
+    "leaf_bytes": 22291712,
+    "leaf_extra": 2044,
+    "device_packet": 5183,
+    "helper_proof": 1418,
+    "crossover_seed": 513,
+    "crossover_top": 1024,
+    "mean_touched": [
+      {
+        "n": 1,
+        "touch": 1.0,
+        "hit_fraction": 0.0,
+        "expected_bytes": 86945,
+        "seed_per_sign": 1136884,
+        "top_per_sign": 1136885,
+        "full_per_sign": 544095158,
+        "lazy_per_sign": 1136885
+      },
+      {
+        "n": 2,
+        "touch": 1.999,
+        "hit_fraction": 0.000488,
+        "expected_bytes": 130881,
+        "seed_per_sign": 1136884,
+        "top_per_sign": 871669,
+        "full_per_sign": 272085430,
+        "lazy_per_sign": 871410
+      },
+      {
+        "n": 10,
+        "touch": 9.956,
+        "hit_fraction": 0.004383,
+        "expected_bytes": 480828,
+        "seed_per_sign": 1136884,
+        "top_per_sign": 659496,
+        "full_per_sign": 54477647,
+        "lazy_per_sign": 657169
+      },
+      {
+        "n": 50,
+        "touch": 48.822,
+        "hit_fraction": 0.023556,
+        "expected_bytes": 2190117,
+        "seed_per_sign": 1136884,
+        "top_per_sign": 617061,
+        "full_per_sign": 10956091,
+        "lazy_per_sign": 604559
+      },
+      {
+        "n": 100,
+        "touch": 95.317,
+        "hit_fraction": 0.046834,
+        "expected_bytes": 4234897,
+        "seed_per_sign": 1136884,
+        "top_per_sign": 611757,
+        "full_per_sign": 5515896,
+        "lazy_per_sign": 586900
+      },
+      {
+        "n": 250,
+        "touch": 221.917,
+        "hit_fraction": 0.112331,
+        "expected_bytes": 9802661,
+        "seed_per_sign": 1136884,
+        "top_per_sign": 608574,
+        "full_per_sign": 2251779,
+        "lazy_per_sign": 548954
+      },
+      {
+        "n": 500,
+        "touch": 395.741,
+        "hit_fraction": 0.208517,
+        "expected_bytes": 17447274,
+        "seed_per_sign": 1136884,
+        "top_per_sign": 607513,
+        "full_per_sign": 1163740,
+        "lazy_per_sign": 496843
+      },
+      {
+        "n": 512,
+        "touch": 403.064,
+        "hit_fraction": 0.212765,
+        "expected_bytes": 17769332,
+        "seed_per_sign": 1136884,
+        "top_per_sign": 607489,
+        "full_per_sign": 1138240,
+        "lazy_per_sign": 494563
+      },
+      {
+        "n": 1000,
+        "touch": 638.542,
+        "hit_fraction": 0.361458,
+        "expected_bytes": 28125406,
+        "seed_per_sign": 1136884,
+        "top_per_sign": 606983,
+        "full_per_sign": 619721,
+        "lazy_per_sign": 415139
+      },
+      {
+        "n": 2000,
+        "touch": 878.904,
+        "hit_fraction": 0.560548,
+        "expected_bytes": 38696305,
+        "seed_per_sign": 1136884,
+        "top_per_sign": 606718,
+        "full_per_sign": 347711,
+        "lazy_per_sign": 309206
+      },
+      {
+        "n": 10000,
+        "touch": 1023.942,
+        "hit_fraction": 0.897606,
+        "expected_bytes": 45074890,
+        "seed_per_sign": 1136884,
+        "top_per_sign": 606506,
+        "full_per_sign": 130103,
+        "lazy_per_sign": 130100
+      },
+      {
+        "n": 130687,
+        "touch": 1024.0,
+        "hit_fraction": 0.992164,
+        "expected_bytes": 45077462,
+        "seed_per_sign": 1136884,
+        "top_per_sign": 606457,
+        "full_per_sign": 79864,
+        "lazy_per_sign": 79864
+      },
+      {
+        "n": 33981680,
+        "touch": 1024.0,
+        "hit_fraction": 0.99997,
+        "expected_bytes": 45077462,
+        "seed_per_sign": 1136884,
+        "top_per_sign": 606453,
+        "full_per_sign": 75718,
+        "lazy_per_sign": 75718
+      }
+    ]
+  },
+  {
+    "id": 233,
+    "branches": 2048,
+    "middle_leaves": 1024,
+    "top_bytes": 85974,
+    "branch_bytes": 44019,
+    "all_bytes": 90236886,
+    "leaf_bytes": 44665344,
+    "leaf_extra": 3068,
+    "device_packet": 5244,
+    "helper_proof": 1479,
+    "crossover_seed": 684,
+    "crossover_top": 2048,
+    "mean_touched": [
+      {
+        "n": 1,
+        "touch": 1.0,
+        "hit_fraction": 0.0,
+        "expected_bytes": 129993,
+        "seed_per_sign": 1843449,
+        "top_per_sign": 1843450,
+        "full_per_sign": 1218428772,
+        "lazy_per_sign": 1843450
+      },
+      {
+        "n": 2,
+        "touch": 2.0,
+        "hit_fraction": 0.000244,
+        "expected_bytes": 173991,
+        "seed_per_sign": 1843449,
+        "top_per_sign": 1249530,
+        "full_per_sign": 609245028,
+        "lazy_per_sign": 1249385
+      },
+      {
+        "n": 10,
+        "touch": 9.978,
+        "hit_fraction": 0.002194,
+        "expected_bytes": 525198,
+        "seed_per_sign": 1843449,
+        "top_per_sign": 774394,
+        "full_per_sign": 121898032,
+        "lazy_per_sign": 773089
+      },
+      {
+        "n": 50,
+        "touch": 49.407,
+        "hit_fraction": 0.01187,
+        "expected_bytes": 2260799,
+        "seed_per_sign": 1843449,
+        "top_per_sign": 679366,
+        "full_per_sign": 24428633,
+        "lazy_per_sign": 672312
+      },
+      {
+        "n": 100,
+        "touch": 97.621,
+        "hit_fraction": 0.023789,
+        "expected_bytes": 4383158,
+        "seed_per_sign": 1843449,
+        "top_per_sign": 667488,
+        "full_per_sign": 12244958,
+        "lazy_per_sign": 653350
+      },
+      {
+        "n": 250,
+        "touch": 235.398,
+        "hit_fraction": 0.058409,
+        "expected_bytes": 10447943,
+        "seed_per_sign": 1843449,
+        "top_per_sign": 660361,
+        "full_per_sign": 4934753,
+        "lazy_per_sign": 625647
+      },
+      {
+        "n": 500,
+        "touch": 443.739,
+        "hit_fraction": 0.112523,
+        "expected_bytes": 19618904,
+        "seed_per_sign": 1843449,
+        "top_per_sign": 657985,
+        "full_per_sign": 2498018,
+        "lazy_per_sign": 591110
+      },
+      {
+        "n": 512,
+        "touch": 453.113,
+        "hit_fraction": 0.115013,
+        "expected_bytes": 20031572,
+        "seed_per_sign": 1843449,
+        "top_per_sign": 657930,
+        "full_per_sign": 2440908,
+        "lazy_per_sign": 589574
+      },
+      {
+        "n": 1000,
+        "touch": 791.333,
+        "hit_fraction": 0.208667,
+        "expected_bytes": 34919649,
+        "seed_per_sign": 1843449,
+        "top_per_sign": 656797,
+        "full_per_sign": 1279651,
+        "lazy_per_sign": 532781
+      },
+      {
+        "n": 2000,
+        "touch": 1276.9,
+        "hit_fraction": 0.36155,
+        "expected_bytes": 56293838,
+        "seed_per_sign": 1843449,
+        "top_per_sign": 656203,
+        "full_per_sign": 670467,
+        "lazy_per_sign": 441325
+      },
+      {
+        "n": 10000,
+        "touch": 2032.504,
+        "hit_fraction": 0.79675,
+        "expected_bytes": 89554746,
+        "seed_per_sign": 1843449,
+        "top_per_sign": 655728,
+        "full_per_sign": 183120,
+        "lazy_per_sign": 182199
+      },
+      {
+        "n": 130687,
+        "touch": 2048.0,
+        "hit_fraction": 0.984329,
+        "expected_bytes": 90236886,
+        "seed_per_sign": 1843449,
+        "top_per_sign": 655619,
+        "full_per_sign": 70606,
+        "lazy_per_sign": 70606
+      },
+      {
+        "n": 33981680,
+        "touch": 2048.0,
+        "hit_fraction": 0.99994,
+        "expected_bytes": 90236886,
+        "seed_per_sign": 1843449,
+        "top_per_sign": 655610,
+        "full_per_sign": 61319,
+        "lazy_per_sign": 61319
+      }
+    ]
+  },
+  {
+    "id": 234,
+    "branches": 512,
+    "middle_leaves": 512,
+    "top_bytes": 21462,
+    "branch_bytes": 22434,
+    "all_bytes": 11507670,
+    "leaf_bytes": 5816448,
+    "leaf_extra": 1020,
+    "device_packet": 5426,
+    "helper_proof": 1337,
+    "crossover_seed": 257,
+    "crossover_top": 512,
+    "mean_touched": [
+      {
+        "n": 1,
+        "touch": 1.0,
+        "hit_fraction": 0.0,
+        "expected_bytes": 43896,
+        "seed_per_sign": 746185,
+        "top_per_sign": 746186,
+        "full_per_sign": 164483872,
+        "lazy_per_sign": 746186
+      },
+      {
+        "n": 2,
+        "touch": 1.998,
+        "hit_fraction": 0.000977,
+        "expected_bytes": 66286,
+        "seed_per_sign": 746185,
+        "top_per_sign": 586186,
+        "full_per_sign": 82294816,
+        "lazy_per_sign": 585873
+      },
+      {
+        "n": 10,
+        "touch": 9.913,
+        "hit_fraction": 0.008743,
+        "expected_bytes": 243840,
+        "seed_per_sign": 746185,
+        "top_per_sign": 458186,
+        "full_per_sign": 16543571,
+        "lazy_per_sign": 455384
+      },
+      {
+        "n": 50,
+        "touch": 47.681,
+        "hit_fraction": 0.04639,
+        "expected_bytes": 1091126,
+        "seed_per_sign": 746185,
+        "top_per_sign": 432586,
+        "full_per_sign": 3393322,
+        "lazy_per_sign": 417721
+      },
+      {
+        "n": 100,
+        "touch": 90.921,
+        "hit_fraction": 0.090793,
+        "expected_bytes": 2061177,
+        "seed_per_sign": 746185,
+        "top_per_sign": 429386,
+        "full_per_sign": 1749541,
+        "lazy_per_sign": 400293
+      },
+      {
+        "n": 250,
+        "touch": 197.946,
+        "hit_fraction": 0.208217,
+        "expected_bytes": 4462176,
+        "seed_per_sign": 746185,
+        "top_per_sign": 427466,
+        "full_per_sign": 763272,
+        "lazy_per_sign": 360747
+      },
+      {
+        "n": 500,
+        "touch": 319.363,
+        "hit_fraction": 0.361274,
+        "expected_bytes": 7186053,
+        "seed_per_sign": 746185,
+        "top_per_sign": 426826,
+        "full_per_sign": 434516,
+        "lazy_per_sign": 311064
+      },
+      {
+        "n": 512,
+        "touch": 323.83,
+        "hit_fraction": 0.36752,
+        "expected_bytes": 7286260,
+        "seed_per_sign": 746185,
+        "top_per_sign": 426811,
+        "full_per_sign": 426811,
+        "lazy_per_sign": 309048
+      },
+      {
+        "n": 1000,
+        "touch": 439.522,
+        "hit_fraction": 0.560478,
+        "expected_bytes": 9881688,
+        "seed_per_sign": 746185,
+        "top_per_sign": 426506,
+        "full_per_sign": 270138,
+        "lazy_per_sign": 246914
+      },
+      {
+        "n": 2000,
+        "touch": 501.74,
+        "hit_fraction": 0.74913,
+        "expected_bytes": 11277497,
+        "seed_per_sign": 746185,
+        "top_per_sign": 426346,
+        "full_per_sign": 187949,
+        "lazy_per_sign": 186305
+      },
+      {
+        "n": 10000,
+        "touch": 512.0,
+        "hit_fraction": 0.9488,
+        "expected_bytes": 11507670,
+        "seed_per_sign": 746185,
+        "top_per_sign": 426218,
+        "full_per_sign": 122197,
+        "lazy_per_sign": 122197
+      },
+      {
+        "n": 130687,
+        "touch": 512.0,
+        "hit_fraction": 0.996082,
+        "expected_bytes": 11507670,
+        "seed_per_sign": 746185,
+        "top_per_sign": 426188,
+        "full_per_sign": 107017,
+        "lazy_per_sign": 107017
+      },
+      {
+        "n": 33981680,
+        "touch": 512.0,
+        "hit_fraction": 0.999985,
+        "expected_bytes": 11507670,
+        "seed_per_sign": 746185,
+        "top_per_sign": 426186,
+        "full_per_sign": 105764,
+        "lazy_per_sign": 105764
+      }
+    ]
+  },
+  {
+    "id": 235,
+    "branches": 1024,
+    "middle_leaves": 1024,
+    "top_bytes": 42966,
+    "branch_bytes": 44019,
+    "all_bytes": 45118422,
+    "leaf_bytes": 22332672,
+    "leaf_extra": 2044,
+    "device_packet": 5304,
+    "helper_proof": 1458,
+    "crossover_seed": 513,
+    "crossover_top": 1024,
+    "mean_touched": [
+      {
+        "n": 1,
+        "touch": 1.0,
+        "hit_fraction": 0.0,
+        "expected_bytes": 86985,
+        "seed_per_sign": 1133237,
+        "top_per_sign": 1133238,
+        "full_per_sign": 544108902,
+        "lazy_per_sign": 1133238
+      },
+      {
+        "n": 2,
+        "touch": 1.999,
+        "hit_fraction": 0.000488,
+        "expected_bytes": 130961,
+        "seed_per_sign": 1133237,
+        "top_per_sign": 868022,
+        "full_per_sign": 272090470,
+        "lazy_per_sign": 867763
+      },
+      {
+        "n": 10,
+        "touch": 9.956,
+        "hit_fraction": 0.004383,
+        "expected_bytes": 481227,
+        "seed_per_sign": 1133237,
+        "top_per_sign": 655849,
+        "full_per_sign": 54475724,
+        "lazy_per_sign": 653522
+      },
+      {
+        "n": 50,
+        "touch": 48.822,
+        "hit_fraction": 0.023556,
+        "expected_bytes": 2192070,
+        "seed_per_sign": 1133237,
+        "top_per_sign": 613414,
+        "full_per_sign": 10952775,
+        "lazy_per_sign": 600911
+      },
+      {
+        "n": 100,
+        "touch": 95.317,
+        "hit_fraction": 0.046834,
+        "expected_bytes": 4238709,
+        "seed_per_sign": 1133237,
+        "top_per_sign": 608110,
+        "full_per_sign": 5512406,
+        "lazy_per_sign": 583252
+      },
+      {
+        "n": 250,
+        "touch": 221.917,
+        "hit_fraction": 0.112331,
+        "expected_bytes": 9811537,
+        "seed_per_sign": 1133237,
+        "top_per_sign": 604927,
+        "full_per_sign": 2248185,
+        "lazy_per_sign": 545305
+      },
+      {
+        "n": 500,
+        "touch": 395.741,
+        "hit_fraction": 0.208517,
+        "expected_bytes": 17463103,
+        "seed_per_sign": 1133237,
+        "top_per_sign": 603866,
+        "full_per_sign": 1160111,
+        "lazy_per_sign": 493192
+      },
+      {
+        "n": 512,
+        "touch": 403.064,
+        "hit_fraction": 0.212765,
+        "expected_bytes": 17785454,
+        "seed_per_sign": 1133237,
+        "top_per_sign": 603842,
+        "full_per_sign": 1134610,
+        "lazy_per_sign": 490913
+      },
+      {
+        "n": 1000,
+        "touch": 638.542,
+        "hit_fraction": 0.361458,
+        "expected_bytes": 28150948,
+        "seed_per_sign": 1133237,
+        "top_per_sign": 603336,
+        "full_per_sign": 616074,
+        "lazy_per_sign": 411486
+      },
+      {
+        "n": 2000,
+        "touch": 878.904,
+        "hit_fraction": 0.560548,
+        "expected_bytes": 38731461,
+        "seed_per_sign": 1133237,
+        "top_per_sign": 603071,
+        "full_per_sign": 344056,
+        "lazy_per_sign": 305550
+      },
+      {
+        "n": 10000,
+        "touch": 1023.942,
+        "hit_fraction": 0.897606,
+        "expected_bytes": 45115847,
+        "seed_per_sign": 1133237,
+        "top_per_sign": 602859,
+        "full_per_sign": 126441,
+        "lazy_per_sign": 126438
+      },
+      {
+        "n": 130687,
+        "touch": 1024.0,
+        "hit_fraction": 0.992164,
+        "expected_bytes": 45118422,
+        "seed_per_sign": 1133237,
+        "top_per_sign": 602810,
+        "full_per_sign": 76200,
+        "lazy_per_sign": 76200
+      },
+      {
+        "n": 33981680,
+        "touch": 1024.0,
+        "hit_fraction": 0.99997,
+        "expected_bytes": 45118422,
+        "seed_per_sign": 1133237,
+        "top_per_sign": 602806,
+        "full_per_sign": 72054,
+        "lazy_per_sign": 72054
+      }
+    ]
+  }
+]

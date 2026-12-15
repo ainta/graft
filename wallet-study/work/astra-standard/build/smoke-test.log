@@ -1,0 +1,16 @@
+225 coarse bits 159.323316 budget 0.799231 independent coverage 162.12185 absolute cap 1683790 2617982
+230 coarse bits 159.316125 budget 0.803224 independent coverage 161.56235 absolute cap 77713 885978
+225 device 5316 index 15995810 block 488 public-bytes 21462 22459 device-work 75190
+230 device 5345 index 20198047 block 308 public-bytes 21462 43979 device-work 77713
+225 4 verified resigned 485493bc7a5bd5e902f43e67d3a6902366279e52dfc1d09798a42e41a136af55
+225 index 15995810 group 488 device_bytes 5316 full_bytes 6677 negative_tests 13
+225 leaf_rows 10368 11365 all 5829248 proof 1361 work 1020 same_bytes 6677 negative 7
+230 4 verified resigned 5b30420dd1106308babac706bcb4f1682b7d5c66d86be5de8c5e39bf80ccbc5f
+230 index 20198047 group 308 device_bytes 5345 full_bytes 6742 negative_tests 13
+230 leaf_rows 10368 21749 all 11145856 proof 1398 work 1532 same_bytes 6742 negative 7
+fixture 225 0 ordinal 172 graph 15840124 middle 247501
+fixture 225 1 ordinal 439 graph 15840048 middle 247500
+fixture 230 0 ordinal 337 graph 3975842 middle 62122
+fixture 230 1 ordinal 1441 graph 3975909 middle 62123
+225 same or adjacent 4 negative 8 proof_bytes 1361 expected_hits 0.00760039 0.6310398 0.99951406
+230 same or adjacent 4 negative 8 proof_bytes 1398 expected_hits 0.00380744 0.39257848 0.97795577

@@ -1,0 +1,18 @@
+fixture 212 0 ordinal 21 graph 9344311 middle 146004
+fixture 212 1 ordinal 645 graph 9344360 middle 146005
+fixture 220 0 ordinal 141 graph 6238940 middle 97483
+fixture 220 1 ordinal 1044 graph 6238901 middle 97482
+fixture 222 0 ordinal 211 graph 19170978 middle 599093
+fixture 222 1 ordinal 591 graph 19170964 middle 599092
+fixture 225 0 ordinal 172 graph 15840124 middle 247501
+fixture 225 1 ordinal 439 graph 15840048 middle 247500
+fixture 228 0 ordinal 852 graph 13149625 middle 205462
+fixture 228 1 ordinal 1158 graph 13149641 middle 205463
+fixture 230 0 ordinal 337 graph 3975842 middle 62122
+fixture 230 1 ordinal 1441 graph 3975909 middle 62123
+212 same or adjacent 4 negative 8 proof_bytes 1381 expected_hits 0.00760039 0.6310398 0.99951406
+220 same or adjacent 4 negative 8 proof_bytes 1341 expected_hits 0.00760039 0.6310398 0.99951406
+222 same or adjacent 4 negative 8 proof_bytes 1422 expected_hits 0.00190553 0.2206273 0.85152675
+225 same or adjacent 4 negative 8 proof_bytes 1361 expected_hits 0.00760039 0.6310398 0.99951406
+228 same or adjacent 4 negative 8 proof_bytes 1317 expected_hits 0.00760039 0.6310398 0.99951406
+230 same or adjacent 4 negative 8 proof_bytes 1398 expected_hits 0.00380744 0.39257848 0.97795577

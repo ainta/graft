@@ -1,0 +1,8 @@
+196 device 4565 index 10825534 block 330 public-bytes 21462 22357 device-work 89983
+197 device 4990 index 11687070 block 356 public-bytes 21462 43942 device-work 86039
+198 device 3998 index 15968817 block 487 public-bytes 21462 22175 device-work 108608
+202 device 5071 index 14447418 block 440 public-bytes 21462 43983 device-work 80637
+196 index 10825534 group 330 device_bytes 4565 full_bytes 5825 negative_tests 13
+197 index 11687070 group 356 device_bytes 4990 full_bytes 6351 negative_tests 13
+198 index 15968817 group 487 device_bytes 3998 full_bytes 5075 negative_tests 13
+202 index 14447418 group 440 device_bytes 5071 full_bytes 6473 negative_tests 13

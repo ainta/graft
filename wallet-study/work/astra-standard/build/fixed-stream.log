@@ -1,0 +1,8 @@
+228 equal 24 xof_original 83328 xof_slice 672 tree_original 1023 tree_stack 9 median_ms 46.7204
+229 equal 24 xof_original 83328 xof_slice 672 tree_original 1023 tree_stack 9 median_ms 43.3828
+230 equal 24 xof_original 77952 xof_slice 672 tree_original 2047 tree_stack 10 median_ms 61.5049
+231 equal 24 xof_original 77952 xof_slice 672 tree_original 2047 tree_stack 10 median_ms 90.8587
+232 equal 24 xof_original 75264 xof_slice 672 tree_original 2047 tree_stack 10 median_ms 88.7797
+233 equal 24 xof_original 75264 xof_slice 672 tree_original 4095 tree_stack 11 median_ms 144.579
+234 equal 24 xof_original 139776 xof_slice 1344 tree_original 1023 tree_stack 9 median_ms 59.4036
+235 equal 24 xof_original 80640 xof_slice 672 tree_original 2047 tree_stack 10 median_ms 92.7516

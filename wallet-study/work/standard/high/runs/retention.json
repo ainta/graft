@@ -1,0 +1,246 @@
+{
+  "204": {
+    "device_packet": 5134,
+    "public_entry": 1608,
+    "top": 21462,
+    "total": 844758,
+    "full": 11489238,
+    "saved": 0.9264739750364646,
+    "logical_increase": 8029,
+    "mean_sign_calls_ceil": 94302,
+    "middle_levels_recomputed": 4,
+    "prep_samples": 3,
+    "prep_s": 1.498705916,
+    "optional_growth": {
+      "1": {
+        "entries": 1.0,
+        "expected_retained": 23070.0,
+        "next_miss": 0.998046875
+      },
+      "10": {
+        "entries": 9.912565577711064,
+        "expected_retained": 37401.40544895939,
+        "next_miss": 0.9806395203560331
+      },
+      "100": {
+        "entries": 90.92071496121048,
+        "expected_retained": 167662.50965762645,
+        "next_miss": 0.8224204785913858
+      },
+      "500": {
+        "entries": 319.36307354333337,
+        "expected_retained": 534997.8222576801,
+        "next_miss": 0.37624399698567695
+      },
+      "1000": {
+        "entries": 439.5215128229079,
+        "expected_retained": 728212.5926192359,
+        "next_miss": 0.14155954526775807
+      },
+      "2000": {
+        "entries": 501.7399783135158,
+        "expected_retained": 828259.8851281333,
+        "next_miss": 0.020039104856414452
+      },
+      "5000": {
+        "entries": 511.9708951238624,
+        "expected_retained": 844711.1993591707,
+        "next_miss": 5.68454612061869e-05
+      }
+    }
+  },
+  "205": {
+    "device_packet": 5134,
+    "public_entry": 1608,
+    "top": 21462,
+    "total": 844758,
+    "full": 22499286,
+    "saved": 0.9624540085405376,
+    "logical_increase": 16029,
+    "mean_sign_calls_ceil": 86302,
+    "middle_levels_recomputed": 5,
+    "optional_growth": {
+      "1": {
+        "entries": 1.0,
+        "expected_retained": 23070.0,
+        "next_miss": 0.998046875
+      },
+      "10": {
+        "entries": 9.912565577711064,
+        "expected_retained": 37401.40544895939,
+        "next_miss": 0.9806395203560331
+      },
+      "100": {
+        "entries": 90.92071496121048,
+        "expected_retained": 167662.50965762645,
+        "next_miss": 0.8224204785913858
+      },
+      "500": {
+        "entries": 319.36307354333337,
+        "expected_retained": 534997.8222576801,
+        "next_miss": 0.37624399698567695
+      },
+      "1000": {
+        "entries": 439.5215128229079,
+        "expected_retained": 728212.5926192359,
+        "next_miss": 0.14155954526775807
+      },
+      "2000": {
+        "entries": 501.7399783135158,
+        "expected_retained": 828259.8851281333,
+        "next_miss": 0.020039104856414452
+      },
+      "5000": {
+        "entries": 511.9708951238624,
+        "expected_retained": 844711.1993591707,
+        "next_miss": 5.68454612061869e-05
+      }
+    }
+  },
+  "206": {
+    "device_packet": 4668,
+    "public_entry": 1567,
+    "top": 42966,
+    "total": 1647574,
+    "full": 44956630,
+    "saved": 0.963351923843046,
+    "logical_increase": 17213,
+    "mean_sign_calls_ceil": 114768,
+    "middle_levels_recomputed": 5,
+    "optional_growth": {
+      "1": {
+        "entries": 1.0,
+        "expected_retained": 44533.0,
+        "next_miss": 0.9990234375
+      },
+      "10": {
+        "entries": 9.956168933069193,
+        "expected_retained": 58567.31671811943,
+        "next_miss": 0.9902771787762996
+      },
+      "100": {
+        "entries": 95.31664026517387,
+        "expected_retained": 192327.17529552747,
+        "next_miss": 0.9069173434910411
+      },
+      "500": {
+        "entries": 395.741326784001,
+        "expected_retained": 663092.6590705295,
+        "next_miss": 0.613533860562499
+      },
+      "1000": {
+        "entries": 638.5420307899146,
+        "expected_retained": 1043561.3622477963,
+        "next_miss": 0.37642379805672405
+      },
+      "2000": {
+        "entries": 878.9044472387079,
+        "expected_retained": 1420209.2688230553,
+        "next_miss": 0.14169487574344936
+      },
+      "5000": {
+        "entries": 1016.2609915940634,
+        "expected_retained": 1635446.9738278973,
+        "next_miss": 0.007557625396422487
+      }
+    }
+  },
+  "208": {
+    "device_packet": 4304,
+    "public_entry": 1385,
+    "top": 21462,
+    "total": 730582,
+    "full": 22385110,
+    "saved": 0.9673630373047084,
+    "logical_increase": 27037,
+    "mean_sign_calls_ceil": 141566,
+    "middle_levels_recomputed": 5,
+    "prep_samples": 3,
+    "prep_s": 4.695025083,
+    "optional_growth": {
+      "1": {
+        "entries": 1.0,
+        "expected_retained": 22847.0,
+        "next_miss": 0.998046875
+      },
+      "10": {
+        "entries": 9.912565577711064,
+        "expected_retained": 35190.903325129824,
+        "next_miss": 0.9806395203560331
+      },
+      "100": {
+        "entries": 90.92071496121048,
+        "expected_retained": 147387.1902212765,
+        "next_miss": 0.8224204785913858
+      },
+      "500": {
+        "entries": 319.36307354333337,
+        "expected_retained": 463779.85685751674,
+        "next_miss": 0.37624399698567695
+      },
+      "1000": {
+        "entries": 439.5215128229079,
+        "expected_retained": 630199.2952597274,
+        "next_miss": 0.14155954526775807
+      },
+      "2000": {
+        "entries": 501.7399783135158,
+        "expected_retained": 716371.8699642194,
+        "next_miss": 0.020039104856414452
+      },
+      "5000": {
+        "entries": 511.9708951238624,
+        "expected_retained": 730541.6897465495,
+        "next_miss": 5.68454612061869e-05
+      }
+    }
+  },
+  "209": {
+    "device_packet": 4911,
+    "public_entry": 1588,
+    "top": 21462,
+    "total": 834518,
+    "full": 22489046,
+    "saved": 0.9628922454069416,
+    "logical_increase": 16573,
+    "mean_sign_calls_ceil": 102182,
+    "middle_levels_recomputed": 5,
+    "optional_growth": {
+      "1": {
+        "entries": 1.0,
+        "expected_retained": 23050.0,
+        "next_miss": 0.998046875
+      },
+      "10": {
+        "entries": 9.912565577711064,
+        "expected_retained": 37203.15413740517,
+        "next_miss": 0.9806395203560331
+      },
+      "100": {
+        "entries": 90.92071496121048,
+        "expected_retained": 165844.09535840224,
+        "next_miss": 0.8224204785913858
+      },
+      "500": {
+        "entries": 319.36307354333337,
+        "expected_retained": 528610.5607868134,
+        "next_miss": 0.37624399698567695
+      },
+      "1000": {
+        "entries": 439.5215128229079,
+        "expected_retained": 719422.1623627777,
+        "next_miss": 0.14155954526775807
+      },
+      "2000": {
+        "entries": 501.7399783135158,
+        "expected_retained": 818225.085561863,
+        "next_miss": 0.020039104856414452
+      },
+      "5000": {
+        "entries": 511.9708951238624,
+        "expected_retained": 834471.7814566935,
+        "next_miss": 5.68454612061869e-05
+      }
+    }
+  }
+}

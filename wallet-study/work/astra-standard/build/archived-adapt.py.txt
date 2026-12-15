@@ -1,0 +1,46 @@
+from pathlib import Path
+p=Path('wallet.cpp')
+s=p.read_text()
+s=s.replace('namespace trial {','namespace trial {\nusing Marker=hf::Bytes<13>;')
+s=s.replace('Salt salt; u32 cm','Salt salt; Marker marker{}; u32 cm')
+s=s.replace('    // Leaves and parents', '''    Marker marker{};
+    bool detached()const{return c.p.id>=196;}
+    void derive(Hash& g,const B32& s){
+        if(!detached()){setup(g,s);return;}
+        seed=s;auto full=g.h(address(p,{},PREFIX),s);
+        P=hf::read<19>(full.data());marker=hf::read<13>(full.data()+19);
+    }
+    Route using_marker(Hash& g,const Message& m,const Salt& salt,Stats& stats)const{
+        if(!detached())return challenge(g,m,salt,stats);
+        const auto head=join(join(join(A(MESSAGE),marker),m),salt);
+        for(u64 k=0;k<cap;k+=2){
+            auto y=g.pair<1,32>(join(bothof(head),Two<4>{be32(u32(k)),be32(u32(k+1))}));
+            for(int j=0;j<2;j++)if(y[j]<p.limit){
+                stats.msg=u32(k+j);stats.extra+=1-j;return decode(y[j]);
+            }
+        }
+        throw std::runtime_error("route exhaustion");
+    }
+    // Leaves and parents''')
+s=s.replace('auto base=g.p;setup(g,s);','auto base=g.p;derive(g,s);')
+s=s.replace('root=tree.back()[0];','root=tree.back()[0];\n        if(detached())root=norm(g.h<21>(A(25),marker,root));')
+s=s.replace('        Part z; Stats stats;','        Part z;z.marker=marker; Stats stats;')
+s=s.replace('auto r=challenge(g,m,z.salt,stats);','auto r=using_marker(g,m,z.salt,stats);')
+s=s.replace('g.p-base==p.sign_fixed+3','g.p-base+unsigned(detached())==p.sign_fixed+3')
+s=s.replace('    Block make_block', '''    // No cache or public key enters this call. The caller passes the seed
+    // and 40-byte message to a new object with an empty root field.
+    static Part seed_part(const Config& c,Hash& g,const B32& key,const Message& m){
+        Wallet device(c);check(device.detached(),"expects detached profile");
+        device.derive(g,key);check(device.root==Point{},"root dependence");
+        return device.sign_inner(g,m);
+    }
+    Block make_block''')
+s=s.replace('auto req=decode(g.h(A(MESSAGE),root,msg,salt,cm));','''if(detached())marker=rd.take<13>();
+            auto req=decode(detached()?g.h(A(MESSAGE),marker,msg,salt,cm):g.h(A(MESSAGE),root,msg,salt,cm));''')
+s=s.replace('Span(sig.data()+40,sig.size()-40)','Span(sig.data()+rd.offset,sig.size()-rd.offset)')
+s=s.replace('            check(g.p-before==p.verify','            if(detached())x=norm(g.h<21>(A(25),marker,x));\n            check(g.p-before==p.verify')
+s=s.replace('    append(sig,pack(out));','    if(c.p.id>=196)append(sig,z.marker);\n    append(sig,pack(out));')
+s=s.replace('39u,40u,80u','39u,40u,52u,53u,80u')
+s=s.replace('Part in=s.sign_inner(h,m);','Part in=s.detached()?Wallet::seed_part(c,h,seed,m):s.sign_inner(h,m);')
+s=s.replace('    std::cout<<"complete "', '    std::cout<<"complete "')
+p.write_text(s)
