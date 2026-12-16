@@ -9,7 +9,7 @@
 \usetikzlibrary{arrows.meta,calc}
 \usepackage{titlesec}
 \usepackage[unicode,bookmarksnumbered,hidelinks]{hyperref}
-\hypersetup{pdftitle={GRAFT: Short and Efficient Stateless Hash-Based Signatures via Guarded Sharing},pdfauthor={Anonymous}}
+\hypersetup{pdftitle={GRAFT: Short and Efficient Stateless Hash-Based Signatures via Guarded Sharing},pdfauthor={Sunghyeon Jo}}
 \urlstyle{same}
 \titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
 \titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
@@ -56,7 +56,8 @@
 {\Large\bfseries GRAFT: Short and Efficient Stateless\\[2pt]
 Hash-Based Signatures via Guarded Sharing\par}
 \medskip
-Anonymous\\[2pt]
+Sunghyeon Jo\\[2pt]
+{\small QED}\\[2pt]
 {\small 14 December 2026}
 \end{center}
 

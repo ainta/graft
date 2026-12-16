@@ -1,5 +1,7 @@
 # GRAFT
 
+Sunghyeon Jo · QED
+
 GRAFT is a stateless hash-based signature scheme. Multiple paths through a graph share hash values, reducing the information needed to authenticate a message.
 
 [Paper (PDF)](v3/output/pdf/GRAFT-160.pdf) · [LaTeX](v3/paper/GRAFT-160.tex) · [Homepage](site/) · [GRAFT-160](v3/) · [Lean proofs](v3/lean/) · [Wallet study](wallet-study/)
