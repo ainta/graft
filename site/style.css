@@ -18,8 +18,8 @@ a:hover{color:var(--ink)}
 
 header{text-align:center;padding:36px 0 44px}
 h1{margin:0;font:400 clamp(56px,13vw,84px)/1 var(--serif);letter-spacing:.02em}
-.graph{margin:22px auto 30px;max-width:520px}
-.graph svg{display:block;width:100%;height:auto}
+.specimen{margin:20px auto 26px;max-width:460px}
+.specimen img{display:block;width:100%;height:auto}
 nav{display:flex;justify-content:center;gap:clamp(20px,9vw,72px);flex-wrap:wrap}
 nav a{font:600 14px/1 var(--mono);color:var(--ink);text-decoration:none;padding:9px 16px;border:1px solid var(--ink);border-radius:4px;background:var(--wash)}
 nav a:hover{background:var(--ink);color:var(--paper)}
