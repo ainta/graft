@@ -14,4 +14,4 @@ The homepage links directly to the PDF and to the corresponding source, proofs a
 
 The [Pages workflow](../.github/workflows/pages.yml) publishes the homepage and downloads to [graftsig.org](https://graftsig.org/) when changes to `site/` or the workflow reach `main`. Include new top-level assets in the staging step. To republish manually, run **Publish GRAFT homepage** from the Actions tab on `main`.
 
-The custom domain is set in the repository’s Pages settings. Porkbun points the apex domain to `ainta.github.io` with an ALIAS record.
+Manage the custom domain in [Pages settings](https://github.com/ainta/graft/settings/pages) and the DNS records at Porkbun. Use [GitHub’s current DNS targets](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) when updating the records.
