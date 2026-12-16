@@ -259,6 +259,7 @@ body{font-size:10pt;background:white}.shell{width:100%}.mast{height:38px}nav,.se
 <div class="sectionid">03 &nbsp; Execution layer</div>
 <div class="split"><div><h2>One frame transaction</h2>
 <p id="txcopy"></p>
+<p>These original frames declare 117,000 gas before payment approval. See the <a href="https://github.com/ainta/graft/tree/main/experiments/ethereum160#direct-verification-in-revm">new revm measurements</a> for signed examples within the 100,000-gas prefix limit.</p>
 <p>The <a href="https://github.com/ethereum/EIPs/blob/b65a019600003b4dd7e8a4b39bc7961f7edecd95/EIPS/eip-8141.md">EIP-8141 draft</a> names an earlier 5,646-byte leanSPHINCS verifier. We priced both 40-byte formats in the same hypothetical three-frame transaction. Neither format has a native gas price here.</p></div>
 <div id="tx" class="scroll"></div></div>
 <div class="detail"><details><summary>How to read the gas figures</summary>
@@ -268,6 +269,7 @@ body{font-size:10pt;background:white}.shell{width:100%}.mast{height:38px}nav,.se
 <section class="block" id="proofs">
 <div class="sectionid">04 &nbsp; Aggregation</div>
 <div class="split"><div><h2>Sixteen signatures, one proof</h2>
+<p><strong>Historical comparison.</strong> The <a href="https://github.com/ainta/graft/tree/main/experiments/ethereum160#aggregation-in-leanvm">official 20-byte guest</a> now aggregates leanSPHINCS faster than the GRAFT guest.</p>
 <p id="vmcopy"></p>
 <p>The two experimental 40-byte guests run on the same <a href="https://github.com/leanEthereum/leanVM/tree/bbb3612a0fa14ecc0a0f7e829a2ad78e20eb7138">leanVM revision</a>. Its built-in 18-byte path for the earlier 143-bit scheme took <strong>0.186 s</strong> using the upstream fixture. It has dedicated packing support.</p></div>
 <div id="vm" class="scroll"></div></div>
@@ -288,7 +290,7 @@ body{font-size:10pt;background:white}.shell{width:100%}.mast{height:38px}nav,.se
 <div class="actions"><button id="getdata">Save data · JSON</button><button id="csv">Save table · CSV</button></div>
 <div class="refs">
 <a href="pdf/GRAFT-160.pdf">Read the paper · PDF</a>
-<a href="GRAFT-160-TeX.zip" download>Download the paper source · TeX</a>
+<a href="https://github.com/ainta/graft/blob/main/v3/paper/GRAFT-160.tex">Read the paper source · TeX</a>
 <a href="https://github.com/ethereum/lean-sphincs/pull/90">leanSPHINCS parameter change</a>
 <a href="https://github.com/ethereum/lean-sphincs/blob/27c690a43fef4df2077002ab50bbbd0fd5c79f49/formal/Statements/Costs.lean">Costs at 27c690a</a>
 <a href="https://github.com/ethereum/EIPs/blob/b65a019600003b4dd7e8a4b39bc7961f7edecd95/EIPS/eip-8141.md">Frame transaction draft</a>

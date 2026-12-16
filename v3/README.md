@@ -39,9 +39,9 @@ The proof covers the sparse-cache mathematical algorithm on canonical byte strin
 
 ## Transaction and aggregation evidence
 
-The [three-frame scenario](result/evm.json) has floor gas of 278,432 for Relay and 457,056 for the reference, a 39.1% saving. The floor depends on serialized frames and on the rest of the transaction. The [pinned frame draft](https://github.com/ethereum/EIPs/blob/b65a019600003b4dd7e8a4b39bc7961f7edecd95/EIPS/eip-8141.md) assigns 21,200 gas to the earlier 5,646-byte signature. Prices for the two 40-byte experiments are illustrations.
+The [follow-up experiments](https://github.com/ainta/graft/tree/main/experiments/ethereum160) use the official 20-byte leanSPHINCS guest. At 16 keys it takes 5,415 cycles per signature, compared with 87,511 for Relay. This reverses the ranking of the two [experimental guests](result/distinct/summary.json) measured in this snapshot.
 
-[Sixteen distinct keys](result/distinct/summary.json) gave 0.526 s for Relay and 2.858 s for leanSPHINCS Automated, with 348,032 and 370,304 proof bytes. These are two experimental guests at the same [leanVM revision](https://github.com/leanEthereum/leanVM/tree/bbb3612a0fa14ecc0a0f7e829a2ad78e20eb7138). The official 18-byte path measured 0.186 s with its bundled fixture. Its lower security target and dedicated packing support make it a useful engineering control. The experiment does not establish a protocol-level speed advantage over an optimized future 20-byte guest.
+The [original frame examples](result/evm.json) have a calldata floor of 278,432 gas for Relay and 457,056 for leanSPHINCS. Their proof and wallet limits sum to 117,000, above the draft's public-mempool cap. The [new signed examples](https://github.com/ainta/graft/tree/main/experiments/ethereum160#direct-verification-in-revm) fit the 100,000 execution budget with an assumed 8,000-gas approval. Both comparisons use contract verifiers. The [draft's 21,200 gas native price](https://github.com/ethereum/EIPs/blob/b65a019600003b4dd7e8a4b39bc7961f7edecd95/EIPS/eip-8141.md) applies to 5,646-byte signatures.
 
 The [provenance notes](PROVENANCE.md) describe the original inputs, the pinned sources and the differences between this work and the earlier 143-bit experiments.
 

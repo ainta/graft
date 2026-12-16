@@ -57,7 +57,8 @@ def test(browser,url,width):
  assert page.locator('#routes button').last.get_attribute('aria-pressed')=='true'
  if width==1200:
     download(page,'#parameters a[download]','parameters.csv')
-    download(page,'.resources a[download]','graft-reference.zip')
+    assert page.locator('a[href*=".zip"]').count()==0
+    assert page.locator('.resources a[href*="github.com/ainta/graft/tree/main/"]').count()==2
  page.locator('.actions .button').click()
  page.locator('main:visible h1',has_text='specification').wait_for()
  check(page,width)

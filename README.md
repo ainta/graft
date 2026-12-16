@@ -4,11 +4,28 @@ Sunghyeon Jo · QED
 
 GRAFT is a stateless hash-based signature scheme. Multiple paths through a graph share hash values, reducing the information needed to authenticate a message.
 
-[Paper (PDF)](v3/output/pdf/GRAFT-160.pdf) · [LaTeX](v3/paper/GRAFT-160.tex) · [Homepage](site/) · [GRAFT-160](v3/) · [Lean proofs](v3/lean/) · [Wallet study](wallet-study/)
+[Paper (PDF)](v3/output/pdf/GRAFT-160.pdf) · [LaTeX](v3/paper/GRAFT-160.tex) · [Homepage](https://graftsig.org/) · [Ethereum benchmarks](experiments/ethereum160/) · [GRAFT-160](v3/) · [Lean proofs](v3/lean/) · [Wallet study](wallet-study/)
+
+## Ethereum measurements
+
+The [40-byte comparison](experiments/ethereum160/) covers wallet recovery, signing beyond the quota, contract verification in revm and aggregation on the upstream leanSPHINCS guest. Both schemes use 40-byte public keys and messages.
+
+| Profile | Requests per key | Signature | Verify permutations | Median verifier gas |
+|---|---:|---:|---:|---:|
+| leanSPHINCS Standard | 130,687 | 6,772 B | 920 | 88,367.5 |
+| GRAFT Wallet | 130,687 | 3,799 B | 567 | 71,672 |
+| GRAFT Wallet-Core | 130,687 | 3,819 B | 391 | 58,584 |
+| leanSPHINCS Automated | 33,981,680 | 6,772 B | 920 | 88,381 |
+| GRAFT Relay | 33,981,680 | 3,981 B | 399 | 59,961 |
+
+* **Wallets.** [Wallet and Standard](experiments/ethereum160/#wallets) both signed in about 6 ms with a cached tree. The first signature from a seed took 1,062 ms for Wallet and 47 ms for Standard.
+* **Direct verification.** [Relay](experiments/ethereum160/#direct-verification-in-revm) saved 41% in signature bytes and 32% in verifier execution gas. These are measurements of local contracts. EIP-8141's native tariff applies to an earlier 36-byte key.
+* **Aggregation.** At 16 keys the [upstream 20-byte leanSPHINCS guest](experiments/ethereum160/#aggregation-in-leanvm) used 5,415 cycles per signature. Relay used 87,511 despite requiring fewer Keccak rows.
+* **Lifetime.** The [coverage bound](experiments/ethereum160/#signing-beyond-the-quota) deteriorates faster for both GRAFT profiles tested beyond their quotas. The [Lean results](v3/lean/AUDIT-SCOPE.md) apply at the stated limits.
 
 ## GRAFT-160
 
-The [14 December 2026 snapshot](v3/README.md) compares ten GRAFT profiles with leanSPHINCS using 40-byte public keys and messages. Relay signatures are 3,981 bytes and require 399 Keccak-f permutations to verify. The leanSPHINCS Automated comparison uses 6,772 bytes and 920 permutations.
+The [14 December 2026 snapshot](v3/README.md) includes ten fixed GRAFT profiles. Their [security statements](v3/lean/Graft/FastTargets.lean) give a 159-bit single-user bound in the classical ideal-permutation model. For up to 2⁴⁰ users, the Standard and Automated profiles give 140-bit and 144-bit bounds respectively.
 
 | Material | Source | Download |
 |---|---|---|

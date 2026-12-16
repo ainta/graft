@@ -21,7 +21,7 @@ s=s.replace('<footer>',body('specification')+body('benchmarks')+'<footer>')
 for path in ['assets/citrus.png','assets/sprig.svg']:s=s.replace('"'+path+'"','"'+uri(path)+'"')
 s=re.sub(r'href="(specification|benchmarks).html(?:#([a-z0-9-]+))?"',lambda x:'href="#'+(x.group(2) or x.group(1))+'"',s)
 s=re.sub(r'<script defer src="assets/.*?"></script>','',s)
-files={f.name:uri('downloads/'+f.name) for f in (web/'downloads').iterdir() if f.is_file() and not f.name.startswith('.')}
+files={f.name:uri('downloads/'+f.name) for f in sorted((web/'downloads').iterdir()) if f.is_file() and f.suffix.lower() != '.zip' and not f.name.startswith('.')}
 script=read("assets/data.js")+"\n"+read('assets/main.js').replace('specification.html#','#')+"\nconst embedded="+json.dumps(files)+'\n'+'''
 function activatePage(){
  const id=location.hash.slice(1)||'top'
