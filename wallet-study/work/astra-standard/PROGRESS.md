@@ -1,50 +1,56 @@
-# GRAFT-160 Standard / Automated 단일 검증기 실험
+# GRAFT-160 research log for a shared Standard and Automated verifier
 
-## 첫 설계 (수치 검증 진행 중)
+## Initial design, pending numerical checks
 
-* 메시지 해시 한 번에서 두 개의 서로소 정수 구간을 예약한다. 각 구간의 크기는 해당 모드의 전체 도전 수에 정수 복제 수를 곱한 값이다. 검증기는 외부 모드 인자나 키의 프로필 비트 없이 해시에서 경로를 계산한다. 서명기는 자기 구간만 수락한다.
-* 상단 트리의 서로 다른 두 부분에 Standard와 Automated 경로를 놓고, 키 생성 시 자기 쪽의 실제 루트만 만든다. 나머지는 시드에서 파생한 대체 노드다. 다른 쪽 경로로 유효한 서명을 만들려면 대체 노드의 해시 역상을 맞혀야 한다. 이 주장은 원고의 ROM 사건 분석을 확장해야 하며 아직 Lean 정리가 아니다.
-* 이렇게 하면 서명기 쪽에서 가지치기 비율 1/256과 메시지 필터를 곱할 필요가 없다. 예를 들어 각 구간이 다이제스트의 1/8192라면 두 구간은 쉽게 들어가며 어느 모드나 평균 8192회이다.
-* 키 생성에는 두 단계 WOTS 인증을 검토한다. 상단 키만 미리 만들고 선택된 하단 WOTS 소트리만 서명 시 재생성한다. 모드별 활성 경로 수와 상관없이 같은 길이와 같은 검증기를 유지한다.
+* Reserve two disjoint integer intervals in a single message hash. Each interval contains an integer number of copies of all challenges for its mode. The verifier derives the path from the hash without a separate mode parameter or a profile bit in the key. The signer accepts only its own interval.
+* Place Standard and Automated paths in separate parts of the top tree. At key generation build a real root for the selected side and derive a surrogate node from the seed for the other side. A signature on the other side would require a preimage matching the surrogate node. This argument needs an extension of the manuscript’s random-oracle analysis and remains unproved in Lean.
+* The signer can avoid multiplying the 1/256 pruning probability by the message filter probability. For example, if each interval covers 1/8192 of the digest space, both intervals fit easily and either mode takes 8192 trials on average.
+* For key generation we are considering two-layer WOTS authentication. Prepare only the top keys in advance and regenerate the selected bottom WOTS subtree when signing. This keeps the signature length and verifier independent of the number of active paths per mode.
 
-현재 구상 단계. 정확한 후보, 검증식 및 재실행 방법은 아래에 추가한다.
+This is an initial proposal. The entries below develop candidate parameters, numerical checks and reproduction steps.
 
-## 방향 전환 · 한 주소로 소액 지갑에서 자동 서명까지
+## One address for occasional and automated signing
 
-고정 형식을 전제로 하지 않는다. 공개키는 19바이트 접두어와 162비트 루트로 구성한다. 루트는 **두 개의 상단 WOTS 트리 루트**를 한 번 해시한다. 한쪽은 일반 사용, 다른 쪽은 자동화 전용이다. 각 상단 잎이 서명하는 값은 하위 WOTS 트리의 루트 하나로 영구 고정된다. 두 트리의 하단은 각각 2^15개와 2^23개의 Swift형 GRAFT 그래프를 인증한다. 중요한 점은 수백만 개의 자동화 잎을 최초 주소 생성 때 계산할 필요가 없다는 것이다. 각 하위 트리는 실제 선택됐을 때 처음 만들 수 있다. 공개 캐시는 선택 사항이다. 두 모드에서 같은 시드, 같은 주소를 유지하며 모드 전환에 키 회전이나 온체인 등록이 필요 없다. 별도 주소와 도메인으로 두 경로를 분리한다.
+We relaxed the requirement of a fixed format. The public key contains a 19-byte prefix and a 162-bit root, obtained by hashing **two top-level WOTS tree roots** together. One side serves ordinary wallets and the other automated signing. Each top leaf always signs the same lower WOTS tree root. At the bottom, the two trees authenticate 2^15 and 2^23 Swift-style GRAFT graphs, respectively.
 
-### 첫 산술 결과
+Address creation can defer the millions of automated leaves. The wallet can generate each subtree on first use and optionally cache the public data. Both modes keep the seed and account address unchanged. Switching modes requires no key rotation or on-chain registration. Separate hash addresses and domains distinguish the paths.
 
-`python3 -B bank.py` 는 저장된 Swift의 정수 모멘트 벡터를 두 쿼터에서 다시 가중하고 비용을 계산한다. 상단 높이를 각각 9로 놓은 초기 후보는 다음과 같다.
+### Initial calculations
 
-| 항목 | 일반 지갑 | 자동 서명 |
+`python3 -B bank.py` reweights the saved integer moment vectors for Swift under the two quotas and computes the costs. This first candidate sets both top tree heights to 9.
+
+| Metric | Ordinary wallet | Automated signing |
 |---|---:|---:|
-| 서명 크기 | 4,512 B | 4,674 B |
-| 검증 순열 | 884 | 892 |
-| 주소 생성 (두 모드 합계) | 653,312 | 동일 |
-| 시드만으로 서명 (주소 생성 포함) | 771,112 | 11,186,273 |
-| 상단 전체 42,966 B 보관 시 | 117,800 | 10,532,961 |
-| 하단까지 전체 보관 시 | 76,969 | 79,970 |
+| Signature size | 4,512 B | 4,674 B |
+| Verification permutations | 884 | 892 |
+| Address creation, both modes combined | 653,312 | Same |
+| Signing from the seed including address creation | 771,112 | 11,186,273 |
+| Signing with the entire 42,966 B top tree cached | 117,800 | 10,532,961 |
+| Signing with all levels cached | 76,969 | 79,970 |
 
-서명은 필터 평균을 합쳐 올림한 순열 수다. 하단까지 모두 저장하면 자동화 캐시가 커지므로 희소 저장을 후속 검토한다. 이전의 구간 분리 방식과 별개의 설계다. 이 표는 새 구조에 대한 보안 증명 또는 실제 시간 측정이 아니다. 현재 사용한 필터는 8000과 11000이다. 원고의 보수적인 두 모멘트 식에서 2^40명일 때 필터를 거친 노출 비율의 상한은 각각 2^-140.738, 2^-144.769 수준이다. 두 모드를 같이 쓸 때 목표 사용자 쿼터를 어떻게 정의하는지가 별도 문제다.
+Signing counts are expected permutations including filter trials, rounded up. Caching every lower level would require a large automated cache, so we will examine sparse storage. This design is separate from the disjoint-interval proposal. The table gives calculated work counts. Timings and a security proof for the new design remain open.
 
-## 더 간단한 후보 · 모든 키에 자동화 수명을 주고 캐시만 선택하기
+The filters use 8000 and 11000. At 2^40 users, the manuscript’s conservative two-moment formula bounds the filtered covered fractions by about 2^-140.738 and 2^-144.769, respectively. Using both modes together requires a definition of the target user’s quota.
 
-지금은 이 방향을 우선한다. 사용자에게 키를 만들 때 사용량을 물을 필요가 없고, 두 쿼터나 경로 전환을 따로 관리하지 않아도 된다.
+## One signing limit for every key, with a choice of cache size
 
-* 한 키, 한 그래프 집합, 한 서명 경로만 쓴다. 그래프 2^24개를 6 + 9 + 9비트의 WOTS/Merkle 계층으로 인증한다. 평소에는 선택된 64개짜리 맨 아래 WOTS 트리만 만들고 중간 WOTS로 그 루트를 한 번 서명한다. 이 입력은 그 위치의 시드에서 항상 고정된다.
-* 512개 상단 잎 각각에 해당하는 **공개 보조 데이터**는 중간 트리와 고정된 상단 WOTS 서명이다. 첫 사용 때 해당 부분만 만들거나 전부 미리 만든다. 장치가 시드, 자기 공개키, 메시지로만 하단을 서명하면 보조 프로그램이 상단 경로와 상단 서명을 덧붙일 수 있다. 외부에서 제공된 루트를 장치가 WOTS 서명할 필요가 없다.
-* 그래프는 높이 4, 25층, 초기 소유자 16개, 체인 (0,1,2,1|2), 합 2, 단어가 정확히 8개다. 도전 수가 2^203이고 필터가 2^12라서 라우팅에는 비트 추출만 필요하다. WOTS는 44자리, 7개의 길이 11과 37개의 길이 12, 합 193이다.
+We now favor this design. Users can choose a signing volume after setting up their key. The wallet manages a single signing limit and a single path selection rule.
 
-첫 재계산은 `python3 -B recompute.py --cross s9` 후 `python3 -B -c "from universal import *; q=code(44,12,37,193); show(makeg('s9',4096),[(d,q) for d in (6,9,9)])"` 로 한다. 상단 키 생성 274,944회, 시드만으로 평균 638,252회, 공개 데이터가 있으면 평균 85,266회, 검증 910회, 서명 5,812 B이다. 전체 공개 보조 데이터를 한 번에 만들면 약 1.43억 회, 저장량 11,468,246 B이다. 하단을 5비트로 줄인 5+10+9는 평균 68,082회이고 저장량은 약 22.5 MB다. 검증과 서명 크기는 같다.
+* Each key uses one set of graphs and one signing path. A 6 + 9 + 9 bit WOTS/Merkle hierarchy authenticates 2^24 graphs. The signer normally constructs only the selected 64-leaf bottom WOTS tree and signs its root with a middle WOTS key. The seed fixes the input at each position.
+* Each of the 512 top leaves has **public auxiliary data** consisting of a middle tree and a fixed top WOTS signature. The wallet can generate a region on first use or prepare them all in advance. The device signs the lower part with the seed, its public key and the message. A helper can append the top path and signature. The device never needs to sign an externally supplied root with WOTS.
+* The graph has height 4, 25 layers, 16 initial owners, chain lengths `(0,1,2,1|2)` and target sum 2. Exactly 8 words qualify. With 2^203 challenges and a filter of 2^12, bit extraction suffices for routing. WOTS uses 44 digits, with 7 chains of length 11, 37 of length 12 and a target sum of 193.
 
-수치 확인은 33,981,680 요청, 1명 및 2^40명에 대해 각각 159.681 / 144.454비트 상당의 **충분식**을 얻었다. 새 구조의 적응적 ROM 감축과 공개 보조 데이터 노출에 대한 Lean 증명이 없으므로 이는 기존 프로필의 정리와 구별해야 한다. 실제 구현 검증을 이어간다.
+Run `python3 -B recompute.py --cross s9` and then `python3 -B -c "from universal import *; q=code(44,12,37,193); show(makeg('s9',4096),[(d,q) for d in (6,9,9)])"`. Top-level key generation takes 274,944 permutations. Signing takes an average of 638,252 from the seed or 85,266 with public data. Verification takes 910. The signature is 5,812 B. Preparing all public auxiliary data takes about 143 million permutations and 11,468,246 B. With a 5-bit bottom tree and heights 5+10+9, the mean falls to 68,082, storage grows to about 22.5 MB, and verification cost and signature size stay the same.
 
-### 첫 구현 측정
+At 33,981,680 requests the **numerical conditions** give 159.681 bits for one user and 144.454 bits for 2^40 users. Extending the existing Lean results requires an adaptive random-oracle reduction for the new structure that covers disclosure of public auxiliary data. Implementation checks are next.
 
-`sh build.sh` 후 예를 들어 `build/wallet 181 64 8 1 15 build/181 0 > build/181.log` 를 실행한다. C++은 원고의 코어, 스펀지, SIMD 큐를 재사용한다. `../../.venv/bin/python3 -B independent.py 181 182 183 184 185` 로 각 64개, 합계 320개 서명을 별도 Python/pycryptodome 코드에서 모두 확인하고 각 파라미터의 첫 서명을 시드에서 다시 계산해 일치시켰다. 원시 기록은 build/ 아래에 있다. 계획한 공개 조립 방식과 시드 복구 방식은 바이트 단위로 같았다. 바뀐 메시지, 키, 서명, 중간 경로, 상단 서명 또는 상단 경로는 거부되었다.
+### First implementation measurements
 
-| ID | 바이트 | 검증 횟수 | 초기 키 생성 | 캐시 추가 준비 | 캐시 조립 포함 중앙값 | SIMD 검증 중앙값 |
+Run `sh build.sh` followed, for example, by `build/wallet 181 64 8 1 15 build/181 0 > build/181.log`. The C++ code reuses the core, sponge and SIMD queue from the manuscript. The independent Python and PyCryptodome implementation verified 64 signatures for each of five profiles, 320 in total, with `../../.venv/bin/python3 -B independent.py 181 182 183 184 185`. It also regenerated the first signature for each profile from the seed.
+
+The raw records are in `build/`. Assembly from public data matched seed recovery byte for byte. The verifier rejected changes to the message, key, signature, middle path, top signature and top path.
+
+| ID | Bytes | Verification permutations | Initial key generation | Extra cache setup | Median signing with assembly | Median SIMD verification |
 |---|---:|---:|---:|---:|---:|---:|
 | 181 | 5,812 | 910 | 3.72 ms | 1.68 s | 5.86 ms | 93.2 µs |
 | 182 | 5,812 | 910 | 3.26 ms | 3.51 s | 4.93 ms | 93.2 µs |
@@ -52,65 +58,69 @@
 | 184 | 5,062 | 1,327 | 4.89 ms | 2.48 s | 7.42 ms | 121.3 µs |
 | 185 | 5,812 | 910 | 3.38 ms | 3.45 s | 5.22 ms | 93.3 µs |
 
-초기 관측은 Apple M4, 준비 8스레드, 서명 및 검증 각 1스레드다. 키 생성 및 캐시 준비는 각 한 번의 관측이다. 원고의 leanSPHINCS 74µs보다 위 후보들의 SIMD 검증 시간이 길다. 서명 중 데이터베이스 지연과 네트워크 전송은 포함하지 않았다.
+These initial observations used an Apple M4 with 8 threads for preparation and 1 thread each for signing and verification. Key generation and cache preparation each have one observation. These profiles took longer to verify with SIMD than the 74 µs for leanSPHINCS in the manuscript. Signing times exclude database latency and network transfers.
 
-## 독립적인 개선 · 공개키를 모르는 서명기
+## Signing without the public key
 
-기기가 공개키를 복구하는 데 시간을 쓰거나 외부에서 받은 루트를 신뢰하지 않게 만들 수 있다. 시드 해시의 32바이트를 접두어 P 19바이트와 식별자 I 13바이트로 나눈다. 기존의 긴 상단 트리 계산 결과 Y를 그대로 공개하는 대신 X = H(role25(P) || I || Y)로 한 번 더 묶는다. 메시지 해시는 주소 속 P와 추가 입력 I, 40바이트 메시지, 24바이트 소금, 카운터를 사용한다. 공개키는 여전히 P || X이고 I를 서명에 넣으므로 13바이트 늘어난다. 검증기는 마지막에 I까지 묶인 루트 X를 확인한다. 해시 입력을 먼저 정하려고 X를 계산할 필요가 없어진다.
+To avoid making the device recover its public key or trust an external root, split the 32-byte seed hash into a 19-byte prefix P and a 13-byte identifier I. Bind the top tree root Y with an additional hash, `X = H(role25(P) || I || Y)`. The message hash uses P in its address and takes I, a 40-byte message, a 24-byte salt and a counter. The public key remains `P || X`. The signature grows by 13 bytes to carry I. The verifier checks the final root X bound to I. The signer can compute the message hash before it knows X.
 
-이제 시드와 메시지만 있는 장치는 상단 캐시나 키 생성 결과를 전혀 받지 않고 하단 부분을 완성할 수 있다. 보조 프로그램은 인증 데이터만 덧붙인다. 누락된 데이터를 시드에서 다시 만들 수 있다. 정직한 캐시가 없는 완전 오프라인 서명은 여전히 상단 트리 재생성 비용을 낸다. 시드만으로 만드는 **부분 결과**와 독립적으로 검증되는 **완전한 서명**을 구별한다. 이 아이디어는 기존의 1층 GRAFT에도 적용 가능하다. ROM에서 서로 다른 사용자가 같은 256비트 (P,I)를 얻는 사건에 추가로 U(U−1) / 2^256을 배정해야 한다. 실제 구현 검증 중이다.
+A device with the seed and message can now finish the lower part without receiving cached top data or key-generation output. A helper appends authentication data. The device can regenerate missing data from the seed. Fully offline signing without a usable cache still requires rebuilding the top tree. A seed-only **partial response** needs the remaining data to form an independently verifiable **complete signature**.
 
-### 식별자 변형 C++ 측정 (2026-12-15 03:01 UTC)
+The idea also applies to single-layer GRAFT. In the random-oracle model, the analysis must allocate an additional U(U−1) / 2^256 to coincidences of the 256-bit pair (P,I) between users. Implementation checks are in progress.
 
-세 개의 공개 시험 시드에 각각 80개 메시지를 넣었다. 8스레드 키 생성과 전체 공개 캐시 준비는 각 3개 관측의 중앙값이고 1스레드 캐시 서명 및 검증은 각 240개 관측의 중앙값이다. 장치 함수에는 시드와 메시지만 넘기며 내부 공개 루트 필드는 비어 있다. 조립은 메모리에서 수행했다.
+### C++ measurements for the identifier variant (2026-12-15 03:01 UTC)
 
-| ID | 서명 B | 검증 횟수 | 키 생성 | 시드만으로 완전 서명 평균 횟수 | 공개 캐시 서명 평균 횟수 | 키 생성 ms | 준비 s | 서명 ms | SIMD µs |
+We used 80 messages for each of three public test seeds. The table reports medians of 3 observations for key generation and full public cache setup with 8 threads, and 240 observations for cached signing and verification with 1 thread. The device function receives only the seed and message. Its internal public root field is empty. Assembly runs in memory.
+
+| ID | Signature (B) | Verification permutations | Keygen permutations | Mean from seed | Mean with public cache | Keygen (ms) | Setup (s) | Sign (ms) | SIMD (µs) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 196 | 5,825 | 911 | 274,945 | 638,253 | 85,267 | 3.29 | 1.75 | 6.05 | 93.55 |
 | 197 | 6,351 | 743 | 239,617 | 805,171 | 83,862 | 3.16 | 3.09 | 5.87 | 71.43 |
 | 198 | 5,075 | 1,328 | 432,129 | 980,115 | 114,354 | 5.03 | 2.65 | 7.55 | 121.57 |
 | 202 | 6,473 | 713 | 225,793 | 762,733 | 82,930 | 2.80 | 2.91 | 5.87 | 69.61 |
 
-공개 캐시가 있어도 시드를 갖지 않은 호스트는 장치의 승인 없이 새로운 메시지에 서명할 수 없도록 설계했다. 197은 자동화 쿼터를 일반 지갑에도 적용하는 후보 중 실제 검증 성능이 좋은 대안이다. 196은 시드 복구 및 저장 비용이 더 낮다. `sh bench.sh`, `python3 -B report.py`, `../../.venv/bin/python3 -B verify_batch.py`로 재실행한다. `summary.json`은 정수·유리수와 기대 캐시 크기를 담는다. 197은 1인 159.6665, 2^40명 144.4635 수준의 수치 충분식을 통과했다. 이 수치는 수학적 증명을 조건으로 한 값이며 배포용 보안 보장이 아니다.
+The design requires device approval for a new message even when the host holds the public cache. Among profiles that offer the automated quota to ordinary wallets, 197 has attractive measured verification times. Profile 196 costs less to recover from the seed and uses less storage.
 
-### 같은 실행 파일에서 교차 비교한 결과
+Run `sh bench.sh`, `python3 -B report.py` and `../../.venv/bin/python3 -B verify_batch.py`. The file `summary.json` contains integers, fractions and expected cache sizes. Profile 197 met numerical conditions corresponding to 159.6665 bits for one user and 144.4635 bits for 2^40 users. These numbers assume a mathematical proof that is still pending.
 
-`sh compare.sh`를 실행해 기존 leanSPHINCS와 후보 네 개를 메시지마다 순서를 섞어 측정했다. `compare.json`에 240개씩의 캐시 서명, 16회 반복한 검증 240개씩, 각 스레드 설정당 36개의 시드 복구 관측이 있다. 8스레드 수치는 상단 및 중간 트리 생성에만 병렬 처리를 사용한다.
+### Interleaved comparison in one executable
 
-| 대상 | 키 생성 ms | 전체 보조 데이터 준비 s (추가) | 복구 포함 1 / 8스레드 ms | 준비 후 서명 ms | 검증 µs |
+We ran `sh compare.sh` to measure leanSPHINCS and four candidates in a different order for each message. For each profile, `compare.json` contains 240 cached signing observations, 240 verification observations averaging 16 repetitions each, and 36 seed recoveries per thread setting. Only the top and middle trees use parallel processing in the 8-thread configuration.
+
+| Profile | Keygen (ms) | Extra full cache setup (s) | Recovery and signing, 1 / 8 threads (ms) | Cached signing (ms) | Verification (µs) |
 |---|---:|---:|---:|---:|---:|
 | leanSPHINCS Standard | 8.38 | 0 | 46.96 / 14.40 | 5.99 | 69.63 |
-| leanSPHINCS Automated | 8,568.85 | 0 | 미측정 | 5.84 | 69.46 |
+| leanSPHINCS Automated | 8,568.85 | 0 | Not measured | 5.84 | 69.46 |
 | 196 | 3.32 | 1.90 | 42.65 / 13.23 | 6.07 | 93.89 |
 | 197 | 3.03 | 3.22 | 53.81 / 15.00 | 6.00 | 71.88 |
 | 198 | 5.46 | 2.83 | 62.87 / 17.62 | 7.61 | 122.18 |
 | 202 | 4.42 | 3.41 | 50.98 / 14.25 | 5.86 | 69.87 |
 
-표의 중앙값은 해당 기기에서의 관측이다. 202의 검증 횟수가 작아도 실측에서는 leanSPHINCS와 비슷하다. 196의 시드 복구는 Standard보다 저렴했고 준비된 서명 시간은 비슷했다. 198은 기기에서 3,998바이트를 내보내고 전체 서명은 5,075바이트다.
+The medians describe this device. Profile 202 uses fewer verification permutations but its measured verification time is close to leanSPHINCS. Profile 196 recovers from the seed faster than Standard and has similar cached signing times. For profile 198 the device emits 3,998 bytes and the full signature occupies 5,075 bytes.
 
-`sh demo.sh`에서는 공개키를 만들기 전에 기기가 부분 서명을 파일에 쓴다. 독립적인 `helper.py`는 공개키, 메시지, 부분 서명과 공개 캐시 두 파일만 받아 완전한 서명을 조립한다. 네 후보 모두 시드 복구에서 나온 원본과 바이트가 같았고 총 52개의 변경·절단 시험을 통과했다. `build/batch-verified.log`는 960개의 Python 검증과 12개의 재서명을 기록한다.
+In `sh demo.sh` the device writes a partial signature before generating the public key. The independent `helper.py` assembles the full signature from the public key, message, partial signature and two public cache files. All four profiles matched the original seed-recovery signatures byte for byte and passed 52 modification and truncation checks. The file `build/batch-verified.log` records 960 Python verifications and 12 regenerated signatures.
 
-### 쿼터에 따른 단일 키의 수치
+### Estimates at different signing limits
 
-`python3 -B lifetime.py`는 메시지 요청 한도를 바꿔 가며 같은 모멘트 벡터를 다시 가중한다. 196의 2^40명 다중 사용자 수치는 원고의 소금 추측 항을 그대로 적용하면 130,687회에서 151.993, 33,981,680회에서 144.454다. (P,I) 중복을 따로 배제한 뒤 비공개 소금을 맞히는 한 쿼리가 사용자 하나만 지목한다는 더 예리한 논증을 적용하면 각각 159.685와 144.462가 된다. 이 논증을 생략하는 안전한 수치 대안으로 소금을 2바이트 더 길게 하면 원고 방식으로도 159.680과 144.462가 나온다.
+`python3 -B lifetime.py` reweights the same moment vectors for different request limits. For profile 196 and 2^40 users, the original salt-guessing term gives 151.993 bits at 130,687 requests and 144.454 bits at 33,981,680. A tighter argument first accounts for duplicate (P,I) pairs and then charges a hidden-salt guess to just one user per query. This gives 159.685 and 144.462 bits. Extending the salt by 2 bytes gives 159.680 and 144.462 bits under the original argument.
 
-## 새로 찾은 결과 · 2^40명에서도 159비트가 되는 충분식
+## A numerical condition for 159 bits at 2^40 users
 
-`python3 -B high.py` 는 소금 26바이트, (P,I) 식별자, 33,981,680회 쿼터를 적용해 원고의 보수적 항들을 다시 계산한다. 세 WOTS의 eta도 모두 더한다. 여기서는 사용자 지정 소금 추측항을 날카롭게 바꿀 필요가 없다. 첫 후보는 다음과 같다.
+`python3 -B high.py` recomputes the manuscript’s conservative terms with a 26-byte salt, the (P,I) identifier and a quota of 33,981,680. It adds the eta terms of all three WOTS layers. This calculation needs no improvement to the per-user salt-guessing term. The following table gives the initial candidates.
 
-| 그래프 | 높이 | 필터 G | 서명 B | 검증 | 시드 복구 포함 | 캐시 서명 | 2^40명 충분식 |
+| Graph | Height | Filter G | Signature (B) | Verification | With seed recovery | Cached signing | Estimate for 2^40 users |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | s9 | 26 | 16,384 | 5,867 | 913 | 1,200,429 | 97,555 | 159.154 |
 | s9x2 | 25 | 1,024 | 6,049 | 934 | 913,372 | 85,442 | 159.118 |
 | s5x2 | 25 | 2,048 | 5,847 | 962 | 923,949 | 96,019 | 159.219 |
 
-세 행 모두 상단 9~10비트, 중간 10비트, 하단 6비트이며 WOTS 44자리, 합 193이다. 예를 들어 s9는 196의 그래프 선택에 두 비트만 추가한다. 소금 2바이트를 더하면 사용자 수 × 소금 추측 항이 2^-152에서 2^-168로 내려간다. 선택할 그래프가 4배가 되어 노출률이 크게 내려가고, 상단·중간의 깊이를 1비트씩 올리면 시드 복구 비용은 두 배 미만이다. 이 결과는 수치식에 한정되며 확장 계층의 Lean 정리는 없다. 구현 교차 확인을 진행 중이다.
+All three profiles have 9–10 bits at the top, 10 in the middle and 6 at the bottom. WOTS uses 44 digits with a target sum of 193. For example, s9 adds just two bits to the graph selection of 196. Adding 2 bytes to the salt reduces the aggregate guessing term from 2^-152 to 2^-168. Increasing the number of graphs by a factor of 4 sharply reduces coverage. Raising the top and middle tree heights by 1 bit each less than doubles the seed-recovery cost. These are numerical checks. The extended hierarchy still lacks a Lean theorem. Implementation checks are under way.
 
-### 159비트 다중 사용자 후보 정수 검증 및 실행 결과
+### Integer checks and benchmarks for the 159-bit multi-user candidates
 
-가장 유용한 후보는 **204**다. 26바이트 소금, 13바이트 식별자 I, 높이 6+9+9, 그래프 수 2^24, 29층, 소유자 16개, 체인 0121|2, 합 2, 8개 단어, G=1024, WOTS 46자리(길이 10과 11 각각 23개), 합 179를 사용한다. 204는 256,001회로 공개키를 만든다. 처음부터 자동화 쿼터를 적용한다. 캐시를 선택해도 검증 경로나 쿼터가 달라지지 않는다.
+**Profile 204** is the most useful candidate in this group. It uses a 26-byte salt, a 13-byte identifier I, heights 6+9+9, 2^24 graphs, 29 layers, 16 owners, chain lengths `0121|2`, target sum 2, 8 words and G=1024. WOTS uses 46 digits with 23 chains of length 10 and 23 of length 11, with target sum 179. Public key generation takes 256,001 permutations. The automated quota applies from the outset. Cache choice preserves the verification path and the quota.
 
-| 대상 | 서명 B | 검증 횟수 | 시드만으로 평균 횟수 | 준비 시 평균 횟수 | 전체 캐시 MB | 2^40명 충분식 |
+| Profile | Signature (B) | Verification permutations | Mean from seed | Mean with cache | Full cache (MB) | Estimate for 2^40 users |
 |---|---:|---:|---:|---:|---:|---:|
 | 204 | 6,353 | 913 | 601,347 | 86,273 | 11.49 | 159.302 |
 | 205 | 6,353 | 913 | 841,347 | 70,273 | 22.50 | 159.302 |
@@ -118,27 +128,29 @@
 | 208 | 5,300 | 1,355 | 1,412,418 | 114,529 | 22.39 | 159.428 |
 | 209 | 6,110 | 910 | 883,030 | 85,609 | 22.49 | 159.374 |
 
-`../../.venv/bin/python3 -B proofcheck.py`에서 새로 계산한 정수 벡터를 다른 표현의 `src/exact.py`로도 검사했다. 모멘트 벡터를 다시 만들고 2^-200 단위로 올림했을 때 204의 159비트 예산 사용률 81.12%다. `rates.json`에 분자·분모·실패 비용을 기록했다. 신규 ROM 논증과 계층 확장은 미형식화 상태다.
+We checked the integer vectors from `../../.venv/bin/python3 -B proofcheck.py` using the alternative representation in `src/exact.py`. After recomputing the moment vectors and rounding up to multiples of 2^-200, profile 204 used 81.12% of the 159-bit budget. The file `rates.json` records numerators, denominators and failure costs. Formalization of the new random-oracle argument and the extended hierarchy remains open.
 
-`sh highbench.sh`는 같은 바이너리 내에서 프로필 순서를 섞어 측정한다. `high.json`에서 204의 키 생성은 3.74ms, 시드만으로 완전한 서명은 40.14ms(1스레드) 또는 12.91ms(트리만 8스레드), 준비 후 서명은 6.10ms였다. leanSPHINCS Standard에서 각각 10.05ms, 46.86ms, 14.43ms, 5.98ms였다. 204의 SIMD 검증은 97.90µs로 비교군 72.16µs보다 느렸다. 전체 보조 데이터 준비에는 1.79초가 추가됐다. 205의 준비 후 서명은 5.06ms였다.
+The script `sh highbench.sh` interleaves profiles in one executable. In `high.json`, profile 204 took 3.74 ms to generate a key, 40.14 ms for a complete signature from the seed with 1 thread or 12.91 ms with 8 threads for trees only, and 6.10 ms for cached signing. The corresponding times for leanSPHINCS Standard were 10.05 ms, 46.86 ms, 14.43 ms and 5.98 ms. SIMD verification for 204 took 97.90 µs compared with 72.16 µs for Standard. Preparing all auxiliary data added 1.79 seconds. Profile 205 signed in 5.06 ms with a prepared cache.
 
-### 장치 메모리와 검증 병렬화
+### Device memory and parallel verification
 
-204의 시드 단독 재생성에서 전체 155,904바이트의 가드 입력을 저장하던 부분을 연속 SHAKE 출력 672바이트씩 읽도록 교체했다. 머클 소트리 1,023개 노드 보관을 높이 9짜리 스택으로 교체했다. 형제 노드는 출력 영역에 바로 둔다. 이 수치는 프로그램 총 RAM 사용량을 의미하지 않는다. 240회 모두 준비된 캐시로 만든 서명과 완전히 같았다. 다섯 후보 전체의 C++ 서명 1,200개를 별도 Python으로 검증한 결과는 `build/high-verified.log`에 있다.
+When regenerating profile 204 from the seed, the signer now reads successive 672-byte chunks of SHAKE output instead of storing all 155,904 bytes of guard inputs. A stack of height 9 replaces storage for all 1,023 Merkle subtree nodes. The signer writes siblings directly to the output. These buffer sizes exclude the rest of the program’s RAM. All 240 signatures matched those produced with the prepared cache. See `build/high-verified.log` for independent Python verification of 1,200 C++ signatures across all five profiles.
 
-검증이 느린 원인은 그래프 경로에 순차 의존성이 있는 점이다. 한 인덱스에 서로 독립적인 작은 그래프 두 개를 두고 각 경로를 병렬로 재구성하는 방안을 시험 중이다. 한 인덱스에 떨어진 서명 횟수 s를 고정해야 각 그래프의 공개 비율이 독립이므로, 1차와 2차 모멘트를 각각 s별로 제곱한 다음 s의 분포에 대해 가중한다. 전체 평균의 제곱은 사용하지 않는다. 이 수치 실험을 위한 코드는 `parallel.py`다.
+Sequential dependencies on the graph path slow down verification. We are testing two smaller independent graphs per index and reconstructing their paths in parallel. The two fractions are independent conditional on the number s of signatures at the index. Square each branch’s first and second moments for each s before averaging over the distribution of s. Squaring a global average would lose this dependence. The code for the experiment is in `parallel.py`.
 
-### 병렬 경로 첫 결과
+### First parallel-path results
 
-독립적인 두 경로를 매번 열고 두 루트를 역할 15의 해시 한 번으로 하단 WOTS에 넘기는 C++ 경로와 별도의 Python 구현을 추가했다. 단일 경로 204와 같은 WOTS를 채택한 **216**은 14층 두 개로 바꿔 서명 크기 6,333바이트, 검증 907회, 시드 단독 서명 평균 606,908회, 캐시 서명 91,834회다. 같은 24개 메시지로 측정한 SIMD 검증 중앙값은 204의 97.45µs에서 216의 68.43µs로 줄었다. **212**는 WOTS를 50자리로 바꿔 6,576바이트, 검증 841회, 초기 키 생성 225,793회, 시드 단독 서명 평균 543,017회, 캐시 서명 88,259회, 같은 초기 검증 중앙값 63.85µs다. 3개 시드에서 240개씩 비교하는 교차 측정을 실행 중이다.
+We added C++ and independent Python implementations that always open two independent paths, hash their roots together once under role 15 and pass the result to the bottom WOTS key. **Profile 216** uses the same WOTS parameters as the single-path profile 204. Two paths of 14 layers give 6,333-byte signatures, 907 verification permutations, 606,908 mean permutations from the seed and 91,834 with a cache. On the same 24 messages, median SIMD verification fell from 97.45 µs for 204 to 68.43 µs for 216.
 
-`../../.venv/bin/python3 -B proofcheck.py --dual`에서 212~219번 모두 조건부 159비트 식을 통과했다. 지수 159.13~159.50, 수치 원본은 `dual-rates.json`이다. 계산은 각 분기별 공개 비율이 해당 인덱스 사용량을 고정했을 때 서로 독립이라는 논증과 3단 WOTS로 확장된 원고 감축을 조건으로 한다. 전체 분포를 먼저 평균한 뒤 제곱하는 계산과 구분한다.
+**Profile 212** uses 50 WOTS digits. Its signatures occupy 6,576 bytes. Verification takes 841 permutations and initial key generation takes 225,793. Signing averages 543,017 from the seed or 88,259 with a cache. Its median verification time in the same preliminary run was 63.85 µs. An interleaved comparison with 240 messages per profile across 3 seeds is under way.
 
-### 실제 병렬 경로 교차 측정
+In `../../.venv/bin/python3 -B proofcheck.py --dual` all profiles from 212 through 219 met the conditional 159-bit inequality. The exponents range from 159.13 to 159.50. The exact inputs are in `dual-rates.json`. This calculation assumes independent branch coverage given the index’s visit count and an extension of the manuscript’s reduction to three WOTS layers. It takes products before averaging over visit counts.
 
-`sh dualbench.sh`와 `../../.venv/bin/python3 -B verify_batch.py --dual`을 실행했다. 212~219번의 1,920개 서명을 별도 Python 코드에서 모두 검증하고 첫 서명 24개를 다시 생성했다. 240개씩 교차 측정한 실제 중앙값은 아래와 같다. 단위는 검증만 µs이고 나머지 시간은 ms다.
+### Interleaved parallel-path measurements
 
-| 후보 | 키 생성 | 전체 캐시 추가 준비 | 시드 단독 | 준비 후 | 준비 후 p95 | 검증 |
+We ran `sh dualbench.sh` and `../../.venv/bin/python3 -B verify_batch.py --dual`. A separate Python implementation verified all 1,920 signatures for profiles 212–219 and regenerated 24 first signatures. The table reports medians from 240 interleaved observations per profile. Times are in ms except verification, which is in µs.
+
+| Profile | Key generation | Extra full cache setup | From seed | Cached signing | Cached p95 | Verification |
 |---|---:|---:|---:|---:|---:|---:|
 | leanSPHINCS Standard | 8.71 | 0 | 47.08 | 5.94 | 6.61 | 69.94 |
 | 204 | 3.20 | 1,673 | 40.22 | 6.05 | 7.31 | 97.34 |
@@ -147,36 +159,42 @@
 | 215 | 5.90 | 6,139 | 65.52 | 4.81 | 6.23 | 64.51 |
 | 216 | 3.33 | 1,668 | 40.48 | 6.33 | 7.75 | 68.78 |
 
-`search_dual.py`에서는 10,578가지 국소 모형과 293,261가지 그래프 조합의 대략적 상한을 계산했고, 유망한 220~227 후보에 정수 검사를 다시 했다. `low-rates.json`에 조건부 수치가 있다. 측정과 별도로 고정 횟수 서명도 비교 중이다.
+`search_dual.py` computed approximate upper bounds for 10,578 local models and 293,261 graph combinations. We ran integer checks on promising profiles 220–227. The conditional estimates are in `low-rates.json`. We are also comparing signing with a fixed permutation count.
 
-### 지갑 기본 후보 225
+### Profile 225 as a wallet default
 
-**225**는 같은 실행에서 측정한 leanSPHINCS Standard보다 시드 복구, 준비 서명, 검증 중앙값과 서명 크기, 네 항목이 모두 작았다. 각 서명이 상단 캐시 없이도 같은 주소에서 작동하고 쿼터도 33,981,680회로 놓았다. 상단과 중간 노드 전체를 미리 생성하면 11,520,470바이트를 더 저장한다. 비교군 Standard는 키 생성 때 41,140바이트의 캐시를 만들므로 추가 비용 차이가 크다. 225는 부가 자료를 하나도 저장하지 않아도 완전 서명을 만들 수 있다.
+**Profile 225** improved on leanSPHINCS Standard in this run in all four measures, with a shorter signature and lower medians for seed recovery, cached signing and verification. It uses the same address with or without the top cache and targets 33,981,680 requests. Caching every top and middle node costs an additional 11,520,470 bytes. Standard builds a 41,140-byte cache during key generation, so the storage difference is substantial. Profile 225 can still produce a full signature without retaining any auxiliary data.
 
-| 후보 | 크기 | 키 생성 ms | 추가 준비 s | 시드 단독 1 / 8 스레드 ms | 캐시 서명 ms | p95 ms | 검증 µs |
+| Profile | Size (B) | Keygen (ms) | Extra setup (s) | From seed, 1 / 8 threads (ms) | Cached signing (ms) | p95 (ms) | Verification (µs) |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | leanSPHINCS Standard | 6,772 | 10.94 | 0 | 48.62 / 15.73 | 6.65 | 8.44 | 75.56 |
-| leanSPHINCS Automated | 6,772 | 8,782 | 0 | 미측정 | 6.49 | 8.23 | 76.03 |
+| leanSPHINCS Automated | 6,772 | 8,782 | 0 | Not measured | 6.49 | 8.23 | 76.03 |
 | 220 | 6,616 | 3.76 | 1.71 | 39.06 / 12.55 | 6.01 | 7.62 | 72.38 |
 | 222 | 6,596 | 6.61 | 6.45 | 67.76 / 16.19 | 4.04 | 5.24 | 71.22 |
 | 224 | 6,677 | 3.38 | 3.28 | 52.04 / 14.05 | 4.87 | 6.35 | 70.70 |
 | 225 | 6,677 | 3.82 | 1.73 | 37.36 / 11.89 | 5.95 | 7.55 | 71.13 |
 | 226 | 6,758 | 3.77 | 1.70 | 38.16 / 11.78 | 5.65 | 6.99 | 71.58 |
 
-225는 u=3, L=4, c=(0,1,1,1|2), e=2, N=7, r=15의 독립적인 두 그래프를 항상 함께 연다. 인덱스 h=6+9+9. G=1,024. WOTS는 49자리, 길이 8이 5개와 9가 44개, 합 167. 초기 키 생성 231,937회, 준비 서명 평균 76,634회, 시드만으로 완전 서명 평균 542,119회, 검증 861회다. 2^40명 조건부 수치 상한은 159.323비트에 해당한다. 이 결과는 구현과 모멘트 계산이며 암호학적 정리는 새로 검증해야 한다.
+Profile 225 always opens two independent graphs together using `u=3, L=4, c=(0,1,1,1|2), e=2, N=7, r=15`. The index uses h=6+9+9 and G=1,024. WOTS uses 49 digits, with 5 chains of length 8 and 44 of length 9, and a target sum of 167. Initial key generation takes 231,937 permutations. Signing averages 76,634 with a cache and 542,119 from the seed. Verification takes 861. The conditional estimate for 2^40 users is 159.323 bits. These implementation results and moment calculations still require a security proof.
 
-### 공개 캐시 압축과 사용자별 비용
+### Public cache compression and cost per user
 
-225번에서 상단의 공개 잎 512개와 각 블록의 중간 트리 공개 잎 512개만 162비트씩 저장하고, 각 상단 고정 WOTS 서명을 붙이면 총 **5,829,248바이트**다. 10,368바이트 상단과 11,365바이트 블록 한 개로 두 경로를 재구성하는 비용은 공개 해시 1,020회다. `compact.py 225`로 1,361바이트의 보조 증명을 만들고 5,316바이트 장치 응답과 합쳐 기존 6,677바이트 서명과 바이트 일치를 확인했다. 7개 변경 시험도 통과했다.
+For profile 225, store just the 512 public leaves of the top tree and the 512 public middle-tree leaves of each block at 162 bits each, plus the fixed top WOTS signatures. This takes **5,829,248 bytes**. Reconstructing both paths from the 10,368-byte top data and one 11,365-byte block takes 1,020 public hashes. With `compact.py 225` we generated a 1,361-byte auxiliary proof and combined it with a 5,316-byte device response. The result matched the original 6,677-byte signature byte for byte. It also passed 7 modification tests.
 
-`cacheplans.py 225`에 따르면 100개 서로 다른 무작위 경로의 예상 사용 블록 수는 약 90.9개다. 상단 21,462바이트를 저장하고 사용한 블록만 추가하면 평균 2.06MB, 키 생성부터 누적 비용을 나눠 한 건당 약 291,298회다. 1,000회면 9.89MB, 약 179,516회다. 고정 공개 캐시 전량을 미리 준비하는 방식은 매번 시드에서 완전 복구하는 것과 비교해 약 258번째부터 누적 순열 수가 적다. 블록을 한 번씩 필요할 때만 생성해 보관하는 방식은 전체를 선생성하는 방식 이하의 누적 연산으로 동작한다. 선생성의 장점은 첫 요청과 이후 요청의 지연을 작게 유지하는 것이다.
+According to `cacheplans.py 225`, 100 distinct messages with independent random paths use an expected 90.9 blocks. Retaining the 21,462-byte top tree and adding blocks on first use requires 2.06 MB on average and about 291,298 permutations per signature including key generation. At 1,000 signatures this becomes 9.89 MB and about 179,516 permutations per signature.
 
-### 카운터를 없애는 후보
+After about 258 signatures a fully prepared public cache costs fewer cumulative permutations than regenerating everything from the seed each time. Building and keeping each block on demand takes at most the cumulative work of preparing every block in advance. Advance preparation keeps latency low for the first request and subsequent requests.
 
-메시지마다 SHAKE256 80바이트를 경로 혼합기수에 바로 넣고 WOTS는 Keccak-256 출력의 나머지를 합이 고정된 단어의 사전 순위로 쓴다. 순위 해제는 해시 입력이 없어도 만들 수 있는 공개 표를 쓴다. 이때 26바이트 소금과 13바이트 식별자만 둬 헤더가 39바이트다. `proofcheck.py --fixed`에서 두 그래프의 모멘트 곱을 2^672 분모로 유지하고, 경로 나머지 편향의 결합 비용도 추가했다. 230은 서명 6,742바이트, 검증 925회, 캐시 서명 **항상** 77,713회, 시드 단독 885,978회다. 231은 같은 크기, 검증 895회, 캐시 서명 62,839회다. 순열 횟수만 고정이고 실행 시간이나 부채널 특성을 보장하지 않는다.
+### Profiles without counters
 
-### 손실된 캐시를 이미 공개된 서명으로 재구성하기
+For each message, feed 80 bytes of SHAKE256 output directly into mixed-radix path selection. For WOTS, reduce the Keccak-256 output modulo the number of fixed-sum words and use the remainder as a lexicographic rank. Decoding uses a public table that can be built without the hash input. The header then contains just a 26-byte salt and a 13-byte identifier, totaling 39 bytes.
 
-225에서 중간 머클 트리의 각 잎은 그 형제 잎과 한 쌍을 이룬다. 예전 서명을 검증하면 사용된 중간 WOTS 공개 잎을 얻고, 형제 잎은 그 서명에 이미 들어 있다. 새 서명이 같은 쌍에 속하면 둘 중 필요한 한 잎을 고르고 나머지 중간 인증 경로, 상단 WOTS 고정 서명, 상단 경로를 그대로 쓰면 된다. 시드, 새 메시지, 새 장치 출력을 과거 서명 보관자에게 건넬 필요가 없다. 새 인덱스의 상위 18비트와 공개키로 1,361바이트 보조 증명을 조회한다. 이 인덱스와 계정의 조회 사실은 노출될 수 있다.
+`proofcheck.py --fixed` keeps a denominator of 2^672 for the product of the two graph moments and adds the coupling cost for path reduction bias. Profile 230 uses 6,742-byte signatures, 925 verification permutations, **exactly** 77,713 permutations for cached signing and 885,978 from the seed. Profile 231 has the same size with 895 verification permutations and 62,839 for cached signing. Fixed permutation counts give no guarantee about running time or side channels.
 
-`sh history.sh 212 220 222 225 228 230`로 같은 잎 및 형제 잎 양방향을 확인했다. 225의 공개 시험 메시지 번호 172와 439는 중간 잎 247501과 247500을 쓴다. 양방향 모두 기존 서명 기록에서 보조 증명을 뽑아 새 장치 응답과 결합하면 원래 서명과 완전히 같았다. 균등·독립인 과거 서명 n개가 전부 공개돼 있을 때 이 방식의 다음 서명 적용 비율은 1−(1−2^-17)^n이다. 1천 건에서 0.760%, 130,687건에서 63.104%, 100만 건에서 99.951%다. 서명 수가 적은 개인 지갑에서는 효과가 작고 자동화 계정의 복구나 기기 교체에 더 적합하다.
+### Rebuilding a lost cache from public signatures
+
+In profile 225 each middle-tree leaf forms a pair with its sibling. Verifying a previous signature recovers the middle WOTS public leaf it used. The signature already contains the sibling. If a new signature selects the same pair, use the required leaf and reuse the rest of the middle authentication path, the fixed top WOTS signature and the top path.
+
+The archive needs only the high 18 bits of the new index and the public key to return a 1,361-byte auxiliary proof. The seed, new message and device response stay with the user. The query may reveal the index and the account to the archive.
+
+We checked reuse of the same leaf and of the sibling in both directions with `sh history.sh 212 220 222 225 228 230`. For profile 225, public test messages 172 and 439 select middle leaves 247501 and 247500. In both directions the historical auxiliary proof and new device response reproduced the original signature exactly. With all n past signatures available and independent uniform paths, the probability of reuse is 1−(1−2^-17)^n. It is 0.760% at 1,000 signatures, 63.104% at 130,687 and 99.951% at 1,000,000. Reuse helps most when automated accounts recover a cache or replace a device. It rarely helps personal wallets that sign infrequently.

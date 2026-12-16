@@ -1,10 +1,10 @@
-# 측정과 재현
+# Methods and reproduction instructions
 
-기준 코드는 [ethereum/lean-sphincs 27c690a](https://github.com/ethereum/lean-sphincs/tree/27c690a43fef4df2077002ab50bbbd0fd5c79f49)이다. [공식 알고리즘](https://github.com/ethereum/lean-sphincs/blob/27c690a43fef4df2077002ab50bbbd0fd5c79f49/formal/Scheme/Spec.lean)과 같은 입력 길이를 사용했다. 공개키와 메시지는 각 40바이트이고 시험 시드는 32바이트다. 공개 해시는 Keccak-256, 비밀값 확장은 SHAKE256을 사용한다. 서명 크기에는 공개키와 메시지를 더하지 않았다.
+We use [ethereum/lean-sphincs at 27c690a](https://github.com/ethereum/lean-sphincs/tree/27c690a43fef4df2077002ab50bbbd0fd5c79f49) as the baseline. Input lengths match the [reference specification](https://github.com/ethereum/lean-sphincs/blob/27c690a43fef4df2077002ab50bbbd0fd5c79f49/formal/Scheme/Spec.lean). Public keys and messages are 40 bytes each. Test seeds are 32 bytes. We use Keccak-256 for public hashing and SHAKE256 for secret expansion. Signature sizes exclude the public key and message.
 
-## 빠른 재현
+## Quick start
 
-압축을 푼 폴더에서 Python 3.11 이상으로 다음을 실행한다. 원본 파일은 유지하며, 임시 복사본에서 체크섬과 표, 공개 시험 예시, 225번의 수치 부등식을 확인한다.
+Run these commands from the extracted directory with Python 3.11 or later. The checker uses a temporary copy to verify checksums, tables, public examples and the numerical inequalities for GRAFT 225. It leaves the original files intact.
 
 ```sh
 python3 -m venv .venv
@@ -14,31 +14,41 @@ export PYTHON="$(command -v python3)"
 python3 -B verify_study.py
 ```
 
-C++17 컴파일러가 있으면 마지막 명령에 `--native`를 붙여 서명, 검증 및 경로 조립도 재현할 수 있다. 아래의 세부 측정 명령들은 원본 로그를 바꿀 수 있으므로 별도 복사본에서 실행한다. Astra 세션의 29개 후보 중 각 후보의 240개 서명, 총 6,960개를 별도 Python 코드로 검증했다. 후보와 시드별 첫 메시지에 해당하는 87개는 Python으로 시드부터 다시 생성했다. 모든 후보의 정수 계산을 확인하려면 `work/astra-standard`에서 `python3 -B replay.py`를 실행한다.
+With a C++17 compiler, add `--native` to the last command to reproduce signing, verification and path assembly. Run the detailed benchmarks below in a separate copy because they can overwrite the original logs.
 
-## 계산기
+A separate Python implementation verified all 6,960 signatures from the 29 Astra candidates, 240 per candidate. It regenerated 87 signatures from the seed, one for the first message of each candidate and seed pair. To check the integer calculations for all candidates, run `python3 -B replay.py` in `work/astra-standard`.
 
-압축본 최상위의 `COMPARE.html` 파일을 브라우저로 열면 인터넷 연결 없이 사용할 수 있다. 예상 작업량은 순열 수, 기기에서 잰 시간은 ms 또는 µs로 표시했다. 225번에서 구간별 32개 노드를 남길 때 늘어나는 7,277회는 같은 메시지를 각 저장 방식으로 서명해 얻은 순열 수 차이다. 사용한 구간만 저장할 때는 구간에 처음 도달한 서명을 만들면서 공개 자료를 추출한다고 가정한다. 표는 설정된 횟수까지 든 연산량의 기댓값을 횟수로 나눈 값이다. 현재 보관 중인 구간을 읽고 쓰는 시간은 포함하지 않는다.
+## Cost calculator
 
-## 서명 빈도가 달라지는 지갑
+Open `COMPARE.html` at the root of the extracted archive in a browser. It works offline. The calculator reports expected work in permutations and measured times in ms or µs. For GRAFT 225, retaining 32 nodes per region adds 7,277 permutations. We measured that difference by signing the same messages with each cache layout.
 
-요약의 첫 표에는 `work/astra-standard/usage.json`의 동일 실행 기록을 사용했다. 기존 71, 72, 77번은 차례로 Wallet-Short, Wallet, Wallet-Core다. 상단 트리를 만드는 비용이 커서 첫 서명은 공개 시험 시드 3개에서 각각 두 개 메시지를 사용했다. 반복 서명과 검증은 후보당 240건이며 서명당 검증 16회의 평균을 사용한다. 캐시 형식 전환 시험은 서로 다른 메시지 96개에서 전체 캐시와 결과가 같은지 확인했다. 225번에서 상단 트리만 저장하면 중간 트리를 만들면서 서명하는 데 1개 스레드 21.12ms, 최대 8개 스레드 8.59ms가 걸렸다. 상단 및 중간 트리의 잎을 모두 보관한 5,829,248바이트 캐시는 5.59ms였다. 이 결과는 `work/astra-standard`에서 `python3 -B usage.py`로 확인하고 `sh usage.sh`로 다시 측정할 수 있다.
+When the wallet caches only the regions it uses, we assume it extracts the public data while signing the first message in each region. The table divides expected cumulative work by the selected number of signatures. It excludes the time to read and write cached regions.
 
-요약의 두 번째 표와 세 번째 표의 캐시 사용 시간은 `work/standard/interleave/timings.csv`의 3,120개 레코드로 계산했다. 공개 시험 시드 3개와 시드당 메시지 80개에 대해 13가지 구성을 매번 무작위 순서로 실행했다. 한 개는 leanSPHINCS Standard이고 나머지는 216, 220, 225 각각에 캐시를 네 크기로 둔 구성이다. 모든 서명과 검증은 한 스레드를 사용했다. 한 건을 조립하는 데 걸린 시간을 한 번 재고 검증은 4회 평균을 냈다. 95백분위는 240개를 오름차순으로 정렬한 228번째 값이다. 모든 GRAFT 서명 2,880개를 독립 세션이 생성한 720개 레코드와 대조했다. 이는 같은 메시지라도 매번 새로 서명한 실행 횟수이며, 2,880개의 서로 다른 메시지를 사용한 것은 아니다.
+## Wallets with varying signing frequency
 
-동일 시드·메시지의 225번 서명 시간을 Standard의 시간으로 나눈 비율은 32개 노드를 보관할 때 각 시드에서 중앙값이 0.973, 0.972, 0.974였다. 작은 차이는 다른 기기나 컴파일러에서 바뀔 수 있다. 같은 기기에서 다른 작업이 겹치고 실행 순서를 섞지 않은 별도의 128개 메시지 측정에서는 각각 7.58ms와 7.59ms로 비슷했다. 그 결과도 `work/standard/low/runs`에 보존했다. 실제 하드웨어 지갑의 통신, 전력이나 타이밍 누출은 이 실험에서 다루지 않았다.
+The first table in the [overview](README.md) uses measurements from a single run in `work/astra-standard/usage.json`. Profiles 71, 72 and 77 correspond to Wallet-Short, Wallet and Wallet-Core. Building their top trees is expensive, so the first-signature benchmark used two messages for each of 3 public test seeds. We measured 240 repeated signatures and verifications per profile, averaging 16 verifications per signature. We also checked that switching cache layouts produced the same signatures as the full cache for 96 distinct messages.
 
-첫 서명을 더 많이 측정한 실험은 `work/astra-standard/low.json`에 담았다. 이때 단일 스레드 첫 서명 중앙값은 225번이 37.36ms, Standard가 48.62ms였다. 같은 공개 시험 시드 3개와 시드당 메시지 12개를 사용해 최초 키 생성부터 서명 조립까지 측정했다. 각 측정에 새 서명기를 사용하고 기존 캐시에 접근하지 않았다. 이 실험에서 8개 스레드로 키만 만드는 데 걸린 시간은 225번이 3.82ms이고 Standard가 10.94ms였다. 시드부터 첫 서명까지는 각각 11.89ms와 15.73ms였다. 반복 서명과 검증은 여전히 한 스레드다.
+With only the top tree cached, GRAFT 225 built the middle tree and signed in 21.12 ms on 1 thread or 8.59 ms on up to 8 threads. Retaining the leaves of the top and middle trees took 5,829,248 bytes and brought signing time to 5.59 ms. In `work/astra-standard`, run `python3 -B usage.py` to inspect the results or `sh usage.sh` to repeat the measurements.
 
-225번은 인증 트리 높이가 하단부터 6, 9, 9이다. 15단계 경로 두 개가 각각 78개 레이블을 사용한다. 솔트와 카운터, 식별자의 합은 55바이트다. 경로 두 개, 49자리 WOTS 세 개, 머클 경로 24개에 162비트 레이블을 써서 55 + ⌈(156 + 147 + 24) × 162 / 8⌉ = 6,677바이트가 된다. 중간 트리마다 w개 노드를 보관할 때의 앱 보관량은 21,462 + 512 × (4 + ⌈49 × 162 / 8⌉ + 21w)바이트다. 부분 캐시에서는 앱이 중간 트리의 공개 노드를 합치고 마지막 인증 경로를 붙인다. 보관량은 선택한 구성 하나를 직렬화한 크기다. 실험 프로그램은 비교를 위해 여러 구성을 동시에 메모리에 올렸다.
+The second and third tables use 3,120 records from `work/standard/interleave/timings.csv`. For each of 3 public test seeds and 80 messages per seed, we ran 13 configurations in random order. One was leanSPHINCS Standard. The other twelve combined profiles 216, 220 and 225 with four cache sizes each. All signing and verification ran on one thread. We timed assembly once per signature and averaged 4 verifications. The 95th percentile is the 228th value among 240 observations sorted in ascending order.
 
-처음부터 모든 경로를 저장할 필요는 없다. 225번의 상단 트리 21,462바이트에 실제로 쓴 구간마다 1,669바이트를 더할 수 있다. 서로 다른 새 메시지의 경로가 독립이고 균등하다면 n번 서명한 뒤 캐시에 들어 있는 구간 수의 기댓값은 512 × (1 − (511/512)ⁿ)이다. 100건 뒤에 약 173KB, 1,000건 뒤에는 약 755KB가 된다. 다음 구간이 이미 캐시에 들어 있을 확률은 각각 17.8%, 85.8%다. 이는 점진적으로 저장하는 경우의 계산이며, 본문의 5.77ms는 512개 구간이 모두 준비된 경우다.
+We compared all 2,880 GRAFT signatures with 720 records from an independent run. The 2,880 operations include fresh signing runs on the same messages with different cache sizes.
 
-다른 선택으로 앱에 중간 트리의 모든 잎과 상단 트리의 잎을 162비트씩 포장해 둘 수 있다. Astra의 `compact.py`가 적용한 방식이다. 이때는 225번에서 5,829,248바이트로 5,316바이트의 기기 응답을 지원한다. 앱은 1,020회 순열을 추가로 계산해 공개 경로를 재구성한다. 기기에서 중간 트리 일부를 직접 다시 계산하는 875,990바이트 방식과 최종 서명은 같다. `cacheplans.py`에는 중간 트리를 전부 저장하는 방법의 경우도 있다.
+With 32 nodes per middle tree, the median ratios of signing time for GRAFT 225 to Standard on matching seeds and messages were 0.973, 0.972 and 0.974 across the three seeds. Small differences may change with the hardware or compiler. In a separate run on the same machine with background activity and a fixed execution order, the times across 128 messages were 7.58 ms and 7.59 ms. We retained those results in `work/standard/low/runs`. The experiment excludes hardware wallet communication, power consumption and timing leakage.
 
-225번의 기대 순열 수는 시드부터 서명하면 약 542,119회, 전체 캐시에서 서명하면 약 76,634회다. 해당 후보의 전체 검증은 861회다. 조건부 다중 사용자 수치 159.323은 `work/astra-standard/low-rates.json`에서 가져왔다. 최초 탐색의 부동소수점 추정값은 이 표에 쓰지 않았다. 단일 사용자와 최대 2⁴⁰명에 대한 계산은 제안된 보안식의 정수 부등식 검산이다.
+The larger first-signature experiment in `work/astra-standard/low.json` gave single-threaded medians of 37.36 ms for GRAFT 225 and 48.62 ms for Standard. We used the same 3 public test seeds with 12 messages each. Each measurement started with a fresh signer and no cache and ran from key generation through signature assembly. With 8 threads, key generation alone took 3.82 ms for GRAFT 225 and 10.94 ms for Standard. The first signature from the seed took 11.89 ms and 15.73 ms, respectively. Repeated signing and verification still used one thread.
 
-위의 Python 환경 설정을 마친 뒤 압축을 푼 최상위 디렉터리에서 실행한다.
+GRAFT 225 has authentication trees of heights 6, 9 and 9 from bottom to top. Each of the two 15-step paths uses 78 labels. The salt, counter and identifier occupy 55 bytes. The two paths, three 49-digit WOTS signatures and 24 Merkle authentication nodes use 162-bit labels, giving 55 + ⌈(156 + 147 + 24) × 162 / 8⌉ = 6,677 bytes.
+
+If the app retains w nodes per middle tree, it stores 21,462 + 512 × (4 + ⌈49 × 162 / 8⌉ + 21w) bytes. With a partial cache, the app combines the public nodes of the middle tree and appends the final authentication path. The storage figure is the serialized size of one configuration. The benchmark kept several configurations in memory for comparison.
+
+A wallet can start with the 21,462-byte top tree and add 1,669 bytes for each region it uses. If distinct messages select paths independently and uniformly, the expected number of cached regions after n signatures is 512 × (1 − (511/512)ⁿ). Expected storage reaches about 173 KB after 100 signatures and 755 KB after 1,000. The corresponding probabilities of a cache hit on the next signature are 17.8% and 85.8%. These estimates describe a cache that grows with use. The 5.77 ms measurement in the overview assumes all 512 regions are ready.
+
+Another option is to pack all leaves of the middle and top trees at 162 bits each, as in Astra’s `compact.py`. For GRAFT 225, this requires 5,829,248 bytes of storage and a 5,316-byte device response. The app performs 1,020 additional permutations to reconstruct the public paths. The final signature is identical to the one obtained with the 875,990-byte cache, where the device recomputes part of the middle tree. `cacheplans.py` also covers storing entire middle trees.
+
+The expected cost for GRAFT 225 is about 542,119 permutations from the seed or 76,634 with the full cache. Verification takes 861 permutations. The conditional multi-user estimate of 159.323 bits comes from `work/astra-standard/low-rates.json`. We checked integer inequalities for the proposed single-user and multi-user formulas with up to 2⁴⁰ users. The table excludes the preliminary floating-point search estimates.
+
+After setting up Python as above, run these commands from the root of the extracted archive.
 
 ```sh
 cd work/standard
@@ -51,27 +61,31 @@ python3 -B proofcheck.py --low
 python3 -B verify_batch.py --low
 ```
 
-직접 측정하려면 `work/standard/interleave`에서 `sh build.sh`, `./sample > timings.csv`, `python3 -B report.py`를 차례로 실행한다. 첫 서명 실험은 `work/astra-standard`에서 `sh lowbench.sh`로 실행한다. 작은 캐시를 처음부터 구성한 시간은 `work/standard/low`에서 `sh build.sh`, `./compare 25 128 220 222 225 > runs/records.csv`, `./stream 10 3 220 225 > runs/provision.csv`로 재현할 수 있다.
+To repeat the interleaved measurements, run `sh build.sh`, `./sample > timings.csv` and `python3 -B report.py` in that order in `work/standard/interleave`. For the first-signature benchmark, run `sh lowbench.sh` in `work/astra-standard`. To time construction of the small cache from scratch, run `sh build.sh`, `./compare 25 128 220 222 225 > runs/records.csv` and `./stream 10 3 220 225 > runs/provision.csv` in `work/standard/low`.
 
-## 다른 이용량과 경로 선택 방식
+## Other signing limits and path selection rules
 
-`work/astra-standard/overrun.py`는 공개 경로의 1차·2차 모멘트와 이항분포 꼬리의 상한을 바꾸어 요청 수에 따른 계수를 계산한다. 225번의 33,981,680회에서 단일 사용자 159.687, 다중 사용자 159.323이다. 사용자 수를 유지하고 서명 횟수만 67,963,360회로 늘리면 각각 159.687, 148.749가 된다. 상한의 변화가 실제 위조 비용의 변화를 그대로 측정한 것은 아니다.
+`work/astra-standard/overrun.py` recalculates the first and second moments of path disclosure and the binomial tail bound as the request count changes. At 33,981,680 requests, the single-user and multi-user estimates for GRAFT 225 are 159.687 and 159.323 bits. With the same number of users and 67,963,360 requests, they are 159.687 and 148.749 bits. A change in the bound does not directly measure a change in the cost of forgery.
 
-메시지와 WOTS에서 재시도를 없앤 228–235번도 실험했다. 230번은 서명 길이가 6,742바이트, 검증 순열 수가 925회다. 전체 캐시를 쓸 때 서명당 77,713회, 시드부터 생성할 때 885,978회로 정해져 있다. 실행 시간은 기기의 영향을 받는다. 이 실험에서 230번의 첫 서명과 전체 캐시 서명은 각각 58.02ms와 5.19ms였고, 같은 실행에서 225번은 36.02ms와 5.29ms였다. 공개 경로를 선택하는 규칙과 WOTS 단어의 번호를 계산하는 표가 달라진다. `work/astra-standard`에서 `python3 -B compare.py --fixed`, `python3 -B proofcheck.py --fixed`와 `python3 -B verify_batch.py --fixed`로 확인할 수 있다.
+We also tested profiles 228–235, which remove retries from message processing and WOTS encoding. GRAFT 230 has a 6,742-byte signature and takes 925 permutations to verify. Signing costs exactly 77,713 permutations with the full cache and 885,978 from the seed. Elapsed time depends on the device. In this run, the first signature and a fully cached signature took 58.02 ms and 5.19 ms for GRAFT 230, compared with 36.02 ms and 5.29 ms for GRAFT 225. These profiles change the rule for selecting public paths and the lookup table for indexing WOTS words. To check them, run `python3 -B compare.py --fixed`, `python3 -B proofcheck.py --fixed` and `python3 -B verify_batch.py --fixed` in `work/astra-standard`.
 
-서명 기록의 공개 경로를 다시 쓰는 경우도 확인했다. 225번에서 이미 검증한 서명이 새 메시지와 같은 중간 트리 잎 또는 그 형제 잎을 가리키면 앱은 기존 서명에서 보조 자료 1,361바이트를 복구할 수 있다. 새 메시지에 대한 기기의 서명 응답은 여전히 필요하다. 경로가 독립이고 균등하며 서명 기록을 모두 보유할 때 이 방법을 쓸 수 있는 다음 요청의 비율은 1 − (1 − 2⁻¹⁷)ⁿ이다. 서명 기록 1,000개에서는 0.76%, 130,687개에서는 63.1%다. 이때 필요한 기록 저장과 검색 비용은 캐시 표에 포함하지 않았다. `work/astra-standard`에서 `python3 -B history.py 225`로 공개 예시를 재생할 수 있다.
+We tested reusing public paths from earlier signatures. For GRAFT 225, if a verified signature points to the same middle-tree leaf as the new message or to its sibling, the app can recover 1,361 bytes of auxiliary data from it. The device still has to sign the new message. Given independent, uniform path selection and a complete history of n signatures, the probability that the next request can reuse a path is 1 − (1 − 2⁻¹⁷)ⁿ. This is 0.76% after 1,000 signatures and 63.1% after 130,687. The cache tables exclude the cost of storing and searching this history. Run `python3 -B history.py 225` in `work/astra-standard` to replay the public example.
 
-## 첫 병렬 경로 실험
+## First parallel-path experiment
 
-[첫 병렬 경로 실험](DUAL.md)의 첫 표는 `work/astra-standard/dual.json`과 `build/dual-{0,37,93}.csv`에서 얻었다. 0은 Automated, 1은 Standard다. 동일한 실행 파일에서 3개 공개 시험 시드에 대해 각각 80개 메시지를 서명했다. 매번 후보 실행 순서를 무작위로 섞었다. 검증은 서명별 16회 평균을 구하고, 이 값 240개의 중앙값을 사용했다. 시드 복구와 첫 서명에는 시드당 메시지 12개를 썼다. 기본 측정은 한 스레드다. 캐시를 미리 채운 준비 시간과 별도로 측정한 병렬 키 생성은 최대 8개 스레드다. 8개 후보에서 각각 240개 서명을 별도 Python 코드로 검증하고, 각 후보와 시드별 첫 메시지에 대한 서명 24개를 시드에서 다시 생성했다. 원시 서명은 `build/*.raw`에 있다.
+The first table in the [parallel-path report](DUAL.md) comes from `work/astra-standard/dual.json` and `build/dual-{0,37,93}.csv`. Profile 0 is Automated and 1 is Standard. The same executable signed 80 messages for each of 3 public test seeds, randomizing the profile order for every message. The verification figure is the median of 240 per-signature means, each based on 16 verifications. Seed recovery and first signing used 12 messages per seed.
 
-216번은 그래프 인덱스 하나에 두 개의 독립 경로를 배정한다. 두 경로의 루트를 해시 한 번으로 결합해 하위 WOTS 키의 서명 대상을 만든다. 인증 트리 높이는 아래부터 6, 9, 9이다. 서명은 헤더 55바이트와 162비트 레이블 310개로 구성된다. 그래프가 148개, 각 WOTS가 46개씩 세 벌, 머클 경로가 24개다. 55 + ⌈310 × 162 / 8⌉ = 6,333이다. 측정된 검증 비용은 Keccak-f 907회다.
+The main measurements used one thread. Cache preparation and the separate parallel key-generation benchmark used up to 8 threads. An independent Python program verified 240 signatures for each of 8 profiles and regenerated 24 signatures from their seeds, one for the first message of each profile and seed pair. The raw signatures are in `build/*.raw`.
 
-공유 인덱스에서 이미 발행한 서명 수를 s라고 하자. s를 고정한 조건에서 두 경로의 공개 범위가 서로 독립이라는 가정 아래, 한 경로의 1차·2차 모멘트를 각각 제곱하고 s의 분포로 가중한다. 먼저 평균을 구하면 두 경로가 같은 인덱스의 사용량을 공유하는 효과가 사라진다. `parallel.py`와 `proofcheck.py --dual`에서 별개 산술 경로로 검산했다. `dual-rates.json`에서 216번의 다중 사용자 계수에 음의 이진 로그를 취한 값은 약 159.130이다. 적응적 서명 질의와 보조 데이터 공개까지 포함하는 보안 게임의 감축은 별도로 증명해야 한다.
+GRAFT 216 assigns two independent paths to a single graph index. One hash combines their roots to form the input to the bottom WOTS key. The authentication trees have heights 6, 9 and 9 from bottom to top. The signature contains a 55-byte header and 310 labels of 162 bits each. The graphs contribute 148 labels, the three WOTS signatures contribute 46 each, and the Merkle paths contribute 24. The size is 55 + ⌈310 × 162 / 8⌉ = 6,333 bytes. We measured 907 Keccak-f permutations for verification.
 
-두 번째 표는 `work/standard/dual`의 25개 시드 및 128개 메시지 실험이다. 중간 트리의 32개 노드와 상단 WOTS 인증 하나에는 32 × 21 + ⌈46 × 162 / 8⌉ + 4 = 1,608바이트가 든다. 보관량은 21,462 + 512 × 1,608 = 844,758바이트다. 크기에는 공개키 자체의 40바이트를 넣지 않았다. 중간 트리 512개를 모두 준비한 뒤 한 건을 조립하는 시간과 처음부터 준비하는 시간을 따로 쟀다. 준비 시간은 10개 스레드 3회 중앙값이며, 백그라운드 작업이 일부 겹쳤다. 아래의 일반 캐시 측정 절차에서 196번 대신 212, 216, 217번을 사용했다. 세 후보의 서명 48개가 서로 다른 캐시 구현에서 바이트 단위로 일치했다. 시드만 있는 기기의 동적 할당은 가장 아래에 설명한 `heap.cpp` 측정을 세 후보에 반복했다.
+Let s be the number of previous signatures at the shared index. Assuming independent path coverage conditional on s, we square each of the first and second moments for one path and then average over the distribution of s. Averaging first would lose the dependence introduced by the shared index. We checked the arithmetic independently in `parallel.py` and `proofcheck.py --dual`. In `dual-rates.json`, the negative base-two logarithm of the multi-user coefficient for GRAFT 216 is about 159.130. The reduction still needs to account for adaptive signing queries and disclosure of auxiliary data.
 
-압축을 푼 최상위 디렉터리에서 위의 환경 설정을 마친 뒤 실행한다. 압축본의 무결성을 먼저 확인하고, 새 측정은 복사본에서 실행한다.
+The second table comes from the experiment in `work/standard/dual` with 25 seeds and 128 messages. Storing 32 nodes from one middle tree and one top-level WOTS signature takes 32 × 21 + ⌈46 × 162 / 8⌉ + 4 = 1,608 bytes. The total is 21,462 + 512 × 1,608 = 844,758 bytes, excluding the 40-byte public key.
+
+We timed assembly after preparing all 512 middle trees separately from preparation from scratch. The preparation time is the median of 3 runs with 10 threads and some background activity. We followed the general cache procedure below with profiles 212, 216 and 217 in place of 196. Across the three profiles, 48 signatures matched byte for byte across cache implementations. For each profile we repeated the `heap.cpp` measurement described below on a device holding only the seed.
+
+After setting up Python, verify the archive’s integrity and run these commands from its root. Use a separate copy for new measurements.
 
 ```sh
 cd work/astra-standard
@@ -82,7 +96,7 @@ cd ../standard/dual
 python3 -B assess.py
 ```
 
-측정을 다시 수행하려면 `work/astra-standard`에서 `sh dualbench.sh`를 실행한다. 작은 캐시는 `work/standard/dual`에서 다음과 같이 재현한다.
+Run `sh dualbench.sh` in `work/astra-standard` to repeat the benchmark. To reproduce the small-cache experiment, start in `work/standard/dual`.
 
 ```sh
 sh build.sh
@@ -93,34 +107,34 @@ cd ..
 sh heap.sh 4 --dual
 ```
 
-## 단일 그래프 후보와 일반 캐시 측정 절차
+## Single-graph profiles and the general cache benchmark
 
-[단일 그래프 실험](EARLIER.md)의 첫 번째 표는 `work/standard/portable`에서 측정했다. Apple M4, Apple Clang 17, C++17, `-O3 -mcpu=native -DNDEBUG`로 같은 해시 구현을 쓴다. 두 검증기 모두 한 서명 안의 독립적인 해시 체인을 두 개씩 처리한다. 비교 대상은 로컬 C++ 이식본이고, Ethereum의 Python 참조 검증기로 그 출력을 다시 확인했다.
+We measured the first table in the [single-graph report](EARLIER.md) in `work/standard/portable` on an Apple M4 with Apple Clang 17, C++17 and `-O3 -mcpu=native -DNDEBUG`. Both verifiers used the same hash implementation and processed independent hash chains within each signature in pairs. We checked the output of the local C++ port of leanSPHINCS with Ethereum’s Python reference verifier.
 
-- 시드부터 시작하는 실험은 서로 다른 공개 시험 시드 25개에 대해 키 생성과 첫 서명 전체를 한 번에 측정한다. 메모리 내에서 일하며 생성한 캐시를 다음 시드에 재사용하지 않는다. `seed` 행의 `first_us`가 이 시간이다. 1개 또는 최대 10개 스레드로 트리를 만들고 나머지 서명 연산은 1개 스레드로 수행했다. 본문은 1개 스레드 결과를 사용한다.
-- 반복 서명은 동일한 시험 키에 서로 다른 40바이트 메시지 128개를 쓴다. GRAFT는 메시지별로 작은 캐시와 전체 캐시의 실행 순서를 교대한다. 모든 서명이 두 경우에 바이트 단위로 같아야 한다. 검증 시간은 서명별 8회 평균의 중앙값이다. 캐시를 만드는 비용, 최종 검증, 통신과 파일 입출력은 서명 시간에 더하지 않았다. `full`은 전체 캐시, `slice`는 중간 트리에서 한 층만 보관하는 방식이다.
-- 작은 캐시만 만드는 코드는 작업자마다 중간 트리를 하나씩 처리한다. 별도 실험에서 후보 순서를 바꿔 10개 스레드로 3회씩 준비했다. 총 준비 시간은 `provision.csv`에 담았다. `records.csv`의 `setup_us`는 한 번에 두 캐시를 준비하는 비교 프로그램의 시간이다. 캐시 크기는 직렬화한 보조 데이터 크기다. 임시 메모리와 저장소 메타데이터는 포함하지 않는다.
-- Astra 세션에서도 독립적으로 8개 스레드로 준비하고 한 스레드로 서명과 검증을 수행했다. 3개 시드와 시드당 메시지 80개를 사용하고 순서를 섞었다. 전체 캐시 사용 시 196번의 서명과 검증은 6.07ms와 93.89µs, 1개 스레드로 시드부터 첫 서명은 42.65ms였다. 본문 표에는 별도 실험의 시간을 섞지 않았다.
+- **From the seed.** We timed key generation through the first signature in memory for 25 distinct public test seeds, starting with an empty cache each time. The `first_us` field of each `seed` row records this time. We built trees with 1 or up to 10 threads and ran the remaining signing steps with 1 thread. The report uses the single-threaded results.
+- **Repeated signing.** We signed 128 distinct 40-byte messages under the same test key. For GRAFT, we alternated which cache ran first on each message and required identical signature bytes with both layouts. Verification time is the median of the per-signature means over 8 runs. Signing time excludes cache preparation, final verification, communication and file I/O. The `full` layout stores the entire cache. The `slice` layout keeps one level per middle tree.
+- **Cache preparation.** Each worker builds the small cache one middle tree at a time. In a separate experiment we rotated profile order and ran preparation 3 times with 10 threads. `provision.csv` records total preparation time. The `setup_us` field in `records.csv` measures the comparison program building both caches together. Storage counts serialized auxiliary data only, excluding temporary memory and storage metadata.
+- **Independent Astra run.** We used 8 threads for preparation and one for signing and verification, interleaving the profiles across 3 seeds with 80 messages each. With the full cache, GRAFT 196 took 6.07 ms to sign and 93.89 µs to verify. The first signature from the seed took 42.65 ms on 1 thread. The main table keeps results from this run separate.
 
-상단 트리만 저장한 시간은 196번을 한 스레드로 실행한 `seed` 행의 `sign_us` 중앙값이다. 상단 트리를 만든 직후 중간 구간을 새로 계산하는 구간을 쟀다. 196번의 첫 서명 기대 비용은 638,253회, 상단 트리 생성은 274,945회다. 72번은 기존 GRAFT-Wallet의 저장된 파라미터로 계산했다. 새 키를 만드는 고정 비용 15,728,640회에 서명 기대 비용의 올림값 79,845회를 더했다.
+For GRAFT 196 with only the top tree cached, we report the median `sign_us` from the single-threaded `seed` rows. This measures recomputing the middle region immediately after building the top tree. The expected cost of the first signature is 638,253 permutations, including 274,945 for the top tree. For profile 72, we used the original GRAFT-Wallet parameters and added the fixed key-generation cost of 15,728,640 permutations to the expected signing cost rounded up to 79,845.
 
-## 인증 경로와 캐시
+## Authentication paths and caching
 
-196번에는 그래프가 2²⁴개 있다. 하단부터 높이가 6, 9, 9인 WOTS 인증 트리 세 개를 거친다. 상위 WOTS 키가 서명하는 자식 트리 루트는 해당 위치와 시드로 고정된다. 장치는 시드 해시의 앞 19바이트를 공개 접두어로, 뒤 13바이트를 식별자로 쓴다. 검증기는 식별자를 최상단 트리 루트와 함께 해시해 공개키에 결합한다. 따라서 서명 장치가 메시지 경로를 정할 때 공개키나 외부에서 전달받은 루트가 필요하지 않다.
+GRAFT 196 has 2²⁴ graphs. The three WOTS authentication trees have heights 6, 9 and 9 from bottom to top. The seed and position determine the child root signed by each higher-level WOTS key. The device uses the first 19 bytes of the seed hash as a public prefix and the last 13 as an identifier. The verifier hashes the identifier with the top root to bind it to the public key. The device can therefore select the message path without knowing the public key or receiving a root from another device.
 
-196번의 헤더는 솔트 24바이트, 32비트 카운터 4개, 식별자 13바이트로 구성된다. 여기에 그래프의 레이블 129개, WOTS 레이블 132개, 인증 경로 레이블 24개가 붙는다. 크기는 53 + ⌈285 × 162 / 8⌉ = 5,825바이트다. 검증 비용은 메시지 1회, 그래프 279회, WOTS 606회, 인증 경로 24회, 루트 결합 1회로 총 911회다.
+The GRAFT 196 header consists of a 24-byte salt, four 32-bit counters and a 13-byte identifier. It is followed by 129 graph labels, 132 WOTS labels and 24 authentication path labels. The size is 53 + ⌈285 × 162 / 8⌉ = 5,825 bytes. Verification takes 911 permutations in all, with 1 for the message, 279 for the graph, 606 for WOTS, 24 for the authentication paths and 1 for binding the root.
 
-중간 트리의 아래 4개 레벨은 서명할 때 장치가 다시 계산한다. 앱은 중간 트리마다 32개 노드와 상단 WOTS 서명 하나를 저장한다. 상단 트리의 공개 데이터는 21 × (2 × 512 − 2) = 21,462바이트다. 구간마다 32 × 21 + ⌈44 × 162 / 8⌉ + 4 = 1,567바이트를 더한다. 512개 구간을 전부 저장한 결과가 823,766바이트다. 앱에 모든 구간을 미리 준비하는 방식과 시드 복구 방식을 측정했다. 점진적으로 캐시를 채울 때의 크기는 독립·균등한 새 경로 n개가 평균 512 × (1 − (511/512)ⁿ)개 구간에 닿는다는 계산이다.
+During signing the device recomputes the bottom 4 levels of the middle tree. The app keeps 32 nodes and one top-level WOTS signature per middle tree. The top tree’s public data takes 21 × (2 × 512 − 2) = 21,462 bytes. Each region adds 32 × 21 + ⌈44 × 162 / 8⌉ + 4 = 1,567 bytes. All 512 regions together with the top tree take 823,766 bytes. We measured both a fully prepared app and recovery from the seed. For a growing cache, we estimate the mean number of regions reached by n independent uniform paths as 512 × (1 − (511/512)ⁿ).
 
-서명 장치가 보내는 4,646바이트는 앱에 저장된 공개 경로와 결합해야 한다. 이 바이트 수를 완전한 서명으로 세지 않았다. `relay.py`는 C++ 코드와 독립적으로 장치 패킷과 공개 자료만으로 서명을 조립하고 검증한다. 두 호스트 구현에 서로 다른 장치 패킷 형식이 있다. Astra 원본과 이 실험의 **최종 서명 형식**은 각 후보 안에서 같다.
+The app must combine the 4,646-byte device response with stored public paths to produce the full signature. Independently of the C++ implementation, `relay.py` assembles and verifies the signature using just the device packet and public data. The two host implementations use different packet formats. Within each profile, Astra and this experiment produce the same **final signature format**.
 
-## 보안 계산의 범위
+## Scope of the security calculations
 
-가정은 고전적 이상 순열 모델이다. 단일 사용자는 공개 질의와 최종 검증을 세고, 다중 사용자는 전체 서명 요청까지 센다. 196번은 기하 구조가 같은 기존 GRAFT의 한 단계 인증에 관한 정리로 직접 다룰 수 없다. 수치 계산에서는 세 단계의 WOTS 항을 더하고, 접두어와 식별자가 동시에 일치하는 경우를 따로 합산한다. 기존 솔트 추측 항도 모든 사용자에 대해 더한다.
+The analysis uses the classical ideal-permutation model. Single-user work counts public queries and final verification. Multi-user work also counts all signing requests. Even with the same graph geometry, the single-layer GRAFT theorem does not apply directly to GRAFT 196. The calculation sums the WOTS terms for three layers, adds a separate term for simultaneous matches of the prefix and identifier, and sums the original salt-guessing term over all users.
 
-`report.py`는 기존 GRAFT의 정수 모멘트 계산을 재실행한다. `curve.py`는 인증 방식과 솔트를 고정하고 요청 수만 변경한다. 이때 바깥쪽으로 반올림한 이항확률과 사용자 수별 절단점을 사용한다. 기본 계산에서 144.454가 나온 값이 이 재계산에서는 144.461이 된다. 아래 수치는 같은 가정 아래 계산한 계수의 음의 이진 로그다. 실제 보안 강도에 대한 측정값이나 완성된 증명으로 해석할 수 없다.
+`report.py` reruns the GRAFT integer moment calculation. `curve.py` varies only the request count, keeping the authentication scheme and salt parameters fixed. It rounds binomial probabilities outward and chooses a cutoff for each user count. This changes the original estimate of 144.454 to 144.461. The table reports negative base-two logarithms of the coefficients under the same assumptions. They are conditional arithmetic estimates, with a full proof still open.
 
-| 196번의 키당 요청 수 | 한 사용자 | 최대 2⁴⁰명 |
+| Requests per key for GRAFT 196 | One user | Up to 2⁴⁰ users |
 |---:|---:|---:|
 | 130,687 | 159.68 | 151.99 |
 | 16,777,216 | 159.68 | 151.06 |
@@ -129,23 +143,23 @@ sh heap.sh 4 --dual
 | 135,926,720 | 144.33 | 119.49 |
 | 339,816,800 | 120.72 | 90.26 |
 
-따라서 33,981,680회를 넘어도 동일한 목표를 충족한다고 간주해서는 안 된다. 이 실험은 양자 질의나 구현 부채널을 평가하지 않았다.
+The figures give no basis for assuming the same targets beyond 33,981,680 requests. This experiment did not evaluate quantum queries or implementation side channels.
 
-## 26바이트 솔트를 쓰는 후보
+## Profiles with a 26-byte salt
 
-[단일 그래프 실험](EARLIER.md)의 204번 등은 Astra가 전체 캐시로 측정했다. 결과는 `work/astra-standard/high.json`에 있다. 전체 캐시를 미리 준비한 뒤 서명 시간을 측정했다. 같은 40바이트 메시지와 시드 3개로 각 후보의 서명 240개를 생성했다. 시드부터 시작하는 경로는 시드당 메시지 12개를 사용했다. 표에 적힌 첫 서명 시간과 캐시 사용 서명 시간, 검증 시간은 모두 단일 스레드 기준이다. 따로 기록한 병렬 측정은 키 생성과 트리 복구에 최대 8개 스레드를 사용했다. 실제 기기에서 병렬 작업자 수가 그대로 속도 배수가 되는 것은 아니다.
+Astra benchmarked GRAFT 204 and the other [single-graph profiles](EARLIER.md) with fully prepared caches. The results are in `work/astra-standard/high.json`. We generated 240 signatures per profile using the same 40-byte messages and 3 seeds. Runs from the seed used 12 messages per seed. The table reports single-threaded times for the first signature, cached signing and verification. Separate parallel runs used up to 8 threads for key generation and tree recovery. Speedup depends on the hardware and need not scale linearly with the number of workers.
 
-204번의 서명 크기는 55 + ⌈(149 + 24 + 138) × 162 / 8⌉ = 6,353바이트다. 검증 시 913회 순열을 실행한다. 204번과 205번은 그래프의 개수와 레이블 수가 같고 WOTS 트리 높이 배분이 다르다. 하단부터 각각 6 + 9 + 9와 5 + 10 + 9다. 205번은 한 번에 만드는 하단 트리가 절반 크기다. 그 대신 중간 트리와 사전 계산량이 커진다.
+GRAFT 204 signatures occupy 55 + ⌈(149 + 24 + 138) × 162 / 8⌉ = 6,353 bytes. Verification takes 913 permutations. GRAFT 204 and 205 have the same numbers of graphs and labels. Their WOTS tree heights from bottom to top are 6 + 9 + 9 and 5 + 10 + 9, respectively. GRAFT 205 builds a bottom tree half the size at each signing operation, at the cost of a larger middle tree and more precomputation.
 
-별도의 작은 캐시 실험에서 204번은 기기 출력 5,134바이트로 6,353바이트 서명을 복원했다. 844,758바이트만 보관하는 캐시는 작업자 10개로 1.50초에 만들었다. 같은 실행에서 전체 캐시와 작은 캐시의 서명 중앙값은 각각 7.07ms와 7.63ms였다. 이때 leanSPHINCS Standard는 6.91ms였다. 두 프로그램은 겹치는 후보 10개에서 각각 처음 16건씩, 총 160개 공개키·메시지·서명 레코드가 일치했다.
+In a separate small-cache experiment, GRAFT 204 reconstructed a 6,353-byte signature from a 5,134-byte device response. Preparing the 844,758-byte cache took 1.50 seconds with 10 workers. In that run, median signing times were 7.07 ms with the full cache and 7.63 ms with the smaller one. leanSPHINCS Standard took 6.91 ms. The two programs agreed on all 160 public key, message and signature records from the first 16 examples of each of 10 shared profiles.
 
-204번은 2⁴⁰명에서 159비트에 할당한 수치 예산의 81.12%를 사용한다. 세 단계의 WOTS 항을 합산하고 솔트 추측에 2⁴⁰ × 2⁻²⁰⁸을 적용한 결과다. `work/astra-standard/proofcheck.py`는 별도 코드로 모멘트 계산을 다시 하고, 올림한 정수로 부등식을 확인한다. 이 계산에는 확장된 프로토콜의 보안 감축 증명이 전제된다.
+GRAFT 204 uses 81.12% of the numerical budget for 159 bits at 2⁴⁰ users. This figure sums the three WOTS terms and uses 2⁴⁰ × 2⁻²⁰⁸ for salt guessing. `work/astra-standard/proofcheck.py` independently recomputes the moments and checks the inequalities with integers rounded up. The conclusion assumes a security reduction for the extended protocol.
 
-## 캐시를 저장하지 않는 기기의 메모리
+## Memory on a device without a cache
 
-204번의 스트리밍 서명기는 SHAKE256 출력 155,904바이트를 672바이트 단위로 처리한다. 가장 큰 인증 트리는 노드 1,023개를 모두 보관하던 방식에서 노드 9개를 담는 스택과 출력에 직접 기록한 형제 경로로 바꿨다. 기기에서 서명을 끝까지 생성하는 경로다. Astra가 5개 후보에서 240건씩 총 1,200건을 비교했다. 기존 서명과 일치했고, 204번의 시드 복구를 포함한 서명 중앙값은 40.29ms였다.
+The GRAFT 204 streaming signer processes 155,904 bytes of SHAKE256 output in chunks of 672 bytes. For the largest authentication tree, it replaces the full array of 1,023 nodes with a stack of 9 nodes and writes sibling nodes directly to the output. The device produces the entire signature. Astra compared 240 signatures for each of 5 profiles. All 1,200 matched the original signatures. Median signing time for GRAFT 204 including seed recovery was 40.29 ms.
 
-이에 더해 공개 시드 3개에 각각 메시지 4개를 사용해 서명 함수 내에서 동시에 사용한 일반 C++ 동적 할당량을 측정했다. 204번에서 최대값은 188,252바이트에서 20,019바이트로 감소했다. 전역 `operator new`와 `new[]`가 요청한 데이터 영역을 집계했다. 스택, 할당기 헤더, 별도의 정렬 할당과 시스템 라이브러리 등은 제외했다. 전체 RAM 사용량이나 특정 하드웨어 지갑에 탑재할 수 있는지를 이 수치만으로 판단할 수는 없다.
+We also measured peak live memory allocated by ordinary C++ allocation calls inside the signing function, using 3 public seeds and 4 messages per seed. For GRAFT 204, the peak fell from 188,252 to 20,019 bytes. We counted the payload requested through global `operator new` and `new[]`. The measurement excludes the stack, allocator headers, separate aligned allocations and system libraries. It leaves total RAM use and suitability for a specific hardware wallet open.
 
 ```sh
 cd work/standard
@@ -154,9 +168,9 @@ cd ../astra-standard
 sh stream.sh 80
 ```
 
-## 단일 그래프 후보 재현
+## Reproducing the single-graph experiments
 
-위의 환경 설정을 마친 뒤 압축을 푼 최상위 폴더에서 시작한다.
+After setting up Python, start at the root of the extracted archive.
 
 ```sh
 cd work/standard/portable
@@ -166,7 +180,7 @@ python3 -B retention.py
 python3 -B curve.py
 ```
 
-동일한 측정을 다시 실행하려면 압축을 푼 폴더의 복사본에서 아래 명령을 사용한다. 이 명령들은 복사본의 시험 로그를 새로 쓴다.
+To repeat the measurements, run the following commands from `work/standard/portable` in a separate copy of the extracted archive. They overwrite the benchmark logs in that copy.
 
 ```sh
 sh build.sh
@@ -177,9 +191,9 @@ python3 -B relay.py
 python3 -B retention.py
 ```
 
-초기 후보 181과 182는 `work/standard/single`에서 `sh build.sh`, `./compare 25 128 4 181 182 > runs/records.csv`, `python3 -B report.py`로 재현한다. 이때는 장치가 자기 공개키를 이미 알고 있다. Astra의 원본 연구 기록은 `work/astra-standard/RESULT.md`에 보존했다. 거기서 사용한 식별 번호 0과 1은 각각 Automated와 Standard로, 위 비교 프로그램과 순서가 반대다.
+To reproduce the early profiles 181 and 182, run `sh build.sh`, `./compare 25 128 4 181 182 > runs/records.csv` and `python3 -B report.py` in `work/standard/single`. In this experiment the device already knows its public key. The [original Astra report](work/astra-standard/RESULT.md) uses 0 for Automated and 1 for Standard, the reverse of the comparison program above.
 
-26바이트 솔트 실험은 압축을 푼 최상위 디렉터리에서 다음과 같이 확인한다.
+To check the 26-byte salt experiments, run these commands from the root of the extracted archive.
 
 ```sh
 python3 -B work/standard/common_vectors.py
@@ -195,4 +209,4 @@ python3 -B retention.py
 python3 -B curve.py
 ```
 
-8개 스레드 교차 벤치마크를 다시 실행하려면 `work/astra-standard`에서 `sh highbench.sh`를 실행한다. 별도의 작은 캐시 실험은 `work/standard/high`에서 `sh build.sh`, `./compare 25 128 204 205 206 208 209 > runs/records.csv`, `./stream 10 3 204 208 > runs/provision.csv`로 재현한다.
+To repeat the 8-thread interleaved benchmark, run `sh highbench.sh` in `work/astra-standard`. For the separate small-cache experiment, run `sh build.sh`, `./compare 25 128 204 205 206 208 209 > runs/records.csv` and `./stream 10 3 204 208 > runs/provision.csv` in `work/standard/high`.

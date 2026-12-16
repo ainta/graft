@@ -1,71 +1,73 @@
-# GRAFT 지갑 실험 결과
+# GRAFT wallet results
 
-**한 주소로 가끔 서명하다가 자동화까지 갈 수 있게 하자.** 225번 후보는 키를 만들 때 예상 서명 횟수를 선택하지 않는다. 같은 키에서 시드만 보관하거나, 사용한 부분만 저장하거나, 기기 밖에 공개 보조 데이터를 준비할 수 있다. 세 경우 모두 동일한 서명이 나온다.
+**One address can serve both occasional and automated signing.** With profile 225, users can defer the choice of signing volume until after key generation. They can keep only the seed, cache the regions they use or prepare public auxiliary data off the device. All three methods produce identical signatures.
 
-[사용 횟수별 계산기](COMPARE.html) · [구성과 보안 가정](NOTES.md) · [실행별 원자료](usage.json) · [검증 기록](evidence.json) · [초기 탐색 과정](PROGRESS.md)
+[Signing cost calculator](COMPARE.html) · [Construction and assumptions](NOTES.md) · [Run data](usage.json) · [Verification records](evidence.json) · [Search log](PROGRESS.md)
 
-**이 결과는 연구용 시제품이다.** 아래 속도와 크기는 측정하거나 계산했다. 2⁴⁰명, 최종 대상 키에 33,981,680회 요청을 가정한 159비트 수치는 원고의 감축을 확장할 수 있다는 조건에서 성립하는 수치 충분식이다. 새 구성에는 Lean 보안 증명, 독립 감사, 구체적인 양자 보안 주장이 없다. 공개 시험 입력만 사용했다.
+**This is a research prototype.** We measured or calculated the sizes and times below. For 2⁴⁰ users and 33,981,680 requests to the final target key, the numerical check meets the 159-bit target if the paper’s reduction extends to this construction. The new construction has no Lean security proof, independent audit or concrete quantum security claim. We used only public test inputs.
 
-## 지갑에서 달라지는 점
+## How the wallet works
 
-- **최초 주소 생성**에 필요한 상단 WOTS 잎은 512개다. 주소를 만들 때 하위 그래프와 중간 트리 전체를 생성할 필요가 없다. 시드 32바이트, 공개키 40바이트, 메시지 40바이트다.
-- **오프라인 복구** 때는 시드와 메시지만으로 공개키와 완전한 서명을 함께 만든다. 한 스레드에서 중앙값 36.52ms였다. 상단 21,462바이트를 보관하면 중간 블록이 없어도 중앙값 21.12ms였다.
-- **기기와 호스트를 분리**하면 시드와 메시지만 받은 기기가 5,316바이트의 부분 결과를 만든다. 호스트는 공개 자료에서 1,361바이트를 덧붙인다. 최종 서명이 6,677바이트다. 기기는 외부에서 받은 루트를 WOTS로 서명하지 않는다. 공개 자료가 없으면 시드를 가진 신뢰 영역이 생성해야 한다.
-- **자동화 전환** 때는 512개 중간 블록을 미리 만들면 된다. 전체를 추가로 준비하는 데 8스레드로 약 1.52초가 들었다. 기기 교체나 캐시 삭제로 주소가 바뀌지 않는다. 서명마다 영구적으로 증가시킬 상태도 없다. 여러 기기의 요청은 한 키의 사용량으로 합산한다.
+- **Creating an address** takes 512 top-level WOTS leaves. The wallet can defer generating the lower graphs and middle trees. The seed is 32 bytes, the public key 40 bytes and the message 40 bytes.
+- **Offline recovery** produces the public key and a complete signature from the seed and message alone. The single-threaded median was 36.52 ms. Retaining the 21,462-byte top tree brought the median to 21.12 ms even without a cached middle block.
+- **Splitting work between a device and a host** lets the device send a 5,316-byte response derived from the seed and message. The host adds 1,361 bytes of public data to complete the 6,677-byte signature. The device never signs an externally supplied root with WOTS. If public data is missing, the trusted component holding the seed must generate it.
+- **Switching to automated signing** takes one preparation pass over the 512 middle blocks. Preparing all blocks took about 1.52 seconds with 8 threads. Replacing the device or deleting its cache preserves the address. Signing requires no persistent counter update. Requests made on different devices count toward the same per-key limit.
 
-## 실제로 지불하는 비용
+## Measured costs
 
-같은 Apple M4에서 같은 C++ 실행 파일과 Keccak 구현으로 세 공개 시험 시드와 각각 80개 메시지를 측정했다. 한 메시지마다 후보 순서를 섞었다. 검증은 Arm SHA-3 명령으로 두 독립 경로 또는 체인을 함께 처리한다. 단위는 마지막 열만 µs이고 나머지 시간은 ms다.
+We ran the same C++ executable and Keccak implementation on one Apple M4 with three public test seeds and 80 messages per seed. We randomized the profile order for every message. Verification uses Arm SHA-3 instructions to process two independent paths or chains in parallel. All times are in ms except verification, which is in µs.
 
-| 구현 | 서명 B | 초기 키 생성 | 시드 단독 1스레드 | 준비 후 서명 | 준비 후 p95 | 검증 µs |
+| Implementation | Signature (B) | Initial key generation | From seed, 1 thread | Cached signing | Cached p95 | Verification (µs) |
 |---|---:|---:|---:|---:|---:|---:|
 | leanSPHINCS Standard | 6,772 | 9.56 | 47.28 | 6.06 | 6.79 | 70.10 |
-| 기존 GRAFT Wallet-Short | 2,928 | 174.05 | 1,023.41 | 35.01 | 41.78 | 72.22 |
-| 기존 GRAFT Wallet | 3,799 | 199.15 | 1,061.99 | 6.08 | 7.11 | 71.25 |
-| 기존 GRAFT Wallet-Core | 3,819 | 159.82 | 854.12 | 9.60 | 11.07 | 51.57 |
+| Original GRAFT Wallet-Short | 2,928 | 174.05 | 1,023.41 | 35.01 | 41.78 | 72.22 |
+| Original GRAFT Wallet | 3,799 | 199.15 | 1,061.99 | 6.08 | 7.11 | 71.25 |
+| Original GRAFT Wallet-Core | 3,819 | 159.82 | 854.12 | 9.60 | 11.07 | 51.57 |
 | **225** | **6,677** | **3.08** | **36.52** | **5.40** | **6.21** | **66.47** |
 
-키 생성 시간은 8스레드 3회의 중앙값이다. 225의 추가 준비 시간은 초기 키 생성에서 뺐다. 이 표에서 시드 단독은 키 생성 포함 6회, 준비 후 서명과 검증은 각 240회다. 검증 한 관측은 같은 서명을 16번 검증한 평균이다. 같은 기기에서도 부하에 따라 값이 달라졌다. 예를 들어 두 번의 다른 교차 시험에서 225의 준비 후 서명 중앙값은 5.29ms와 5.95ms였다. [각 실행의 비교군](fixed.json)과 [두 번째 실행](low.json)을 함께 보면 된다.
+Key generation is the median of 3 runs with 8 threads and excludes optional preparation for 225. We timed 6 signatures from the seed including key generation, plus 240 cached signatures and 240 verifications per profile. Each verification observation averages 16 checks of the same signature. Load affected timings even on the same machine. The median cached signing time for 225 was 5.29 ms in [one interleaved run](fixed.json) and 5.95 ms in [another](low.json).
 
-**선택 기준**은 사용자가 지불할 비용이다. 225는 leanSPHINCS보다 95바이트 작고, 기존 GRAFT Wallet보다 2,878바이트 크다. 전송량이 비싼 환경이라면 기존 Wallet이나 Wallet-Short가 여전히 유리하다. 빠르게 주소를 만들고 시드로 자주 복구하거나 같은 주소를 자동화에도 오래 쓰려는 경우 225를 더 검토할 가치가 있다. 기존 지갑 세 후보와 leanSPHINCS Standard의 목표 쿼터는 130,687회다.
+**Choosing a profile** depends on which cost matters most. Profile 225 saves 95 bytes relative to leanSPHINCS and adds 2,878 bytes relative to the original GRAFT Wallet. Wallet and Wallet-Short still have an advantage where bandwidth is expensive. Profile 225 merits further study for quick address creation, frequent seed recovery and long-term automation with one address. The three original wallet profiles and leanSPHINCS Standard target 130,687 requests per key.
 
-### 같은 225에서 저장 방법만 바꾸기
+### Changing storage within profile 225
 
-| 보관할 공개 자료 | 저장량 B | 서명 중앙값 | 건당 순열 수 |
+| Public data retained | Storage (B) | Median signing | Mean permutations per signature |
 |---|---:|---:|---:|
-| 없음 | 0 | 36.52ms | 평균 542,119 |
-| 상단만, 새 블록 1스레드 | 21,462 | 21.12ms | 평균 310,183 |
-| 상단만, 새 블록 8스레드 | 21,462 | 8.59ms | 평균 310,183 |
-| 압축된 전체 공개 잎 | 5,829,248 | 5.59ms | 평균 77,654 |
-| 전체 트리 행 | 11,520,470 | 5.44ms | 평균 76,634 |
+| None | 0 | 36.52 ms | 542,119 |
+| Top tree only, new block on 1 thread | 21,462 | 21.12 ms | 310,183 |
+| Top tree only, new block on 8 threads | 21,462 | 8.59 ms | 310,183 |
+| All public leaves, packed | 5,829,248 | 5.59 ms | 77,654 |
+| All tree levels | 11,520,470 | 5.44 ms | 76,634 |
 
-아래 네 행은 별도 96개 메시지에서 비교했다. 저장량은 직렬화한 공개 데이터만 세었다. 디스크·통신 지연, 호스트의 최종 검증, 시드 보관과 프로그램의 메모리는 제외했다. 압축 방식은 잎을 162비트씩 저장하고 서명마다 공개 해시 1,020회를 추가한다. 키별 캐시를 만든 뒤 시드를 모르는 호스트가 작업할 수 있다. 공개 자료가 손상되면 조립이 실패할 수 있어 최종 공개키로 검증한 뒤 사용해야 한다.
+We compared the last four rows on a separate set of 96 messages. Storage counts only serialized public data. The comparison excludes disk and communication delays, final verification by the host, seed storage and program memory. Packing leaves at 162 bits each adds 1,020 public hashes per signature. Once the per-key cache is ready, the host can work without the seed. Damaged public data can prevent assembly, so the host should verify the result against the public key before use.
 
-**일반 지갑은 필요한 블록만 저장**하는 방법이 합리적이다. 새 메시지의 블록이 독립·균등하면 n번 뒤의 사용 블록 기댓값은 `512 × (1 − (511/512)^n)`이다. 블록은 하나에 22,459바이트다. 100회 뒤 약 90.9개, 상단 포함 2.06MB가 된다. 준비 비용을 포함해 건당 약 291,298회다. 캐시 전량을 미리 준비하는 경우는 매번 시드에서 복구하는 경우와 비교해 약 258회부터 누적 순열 수가 적다. 블록을 첫 사용 때 만들고 계속 저장하는 방법이 누적 연산량을 더 줄인다. 미리 만드는 이점은 캐시 누락으로 인한 첫 요청 지연을 없애는 데 있다. [계산식과 원자료](cacheplans.json)
+**A wallet can cache each block on first use.** If new messages select blocks independently and uniformly, the expected number of distinct blocks after n signatures is `512 × (1 − (511/512)^n)`. Each block takes 22,459 bytes. After 100 signatures, the wallet holds about 90.9 blocks and uses 2.06 MB including the top tree. The mean cost including setup is about 291,298 permutations per signature.
 
-**작은 기기**를 위한 스트리밍 서명도 구현했다. 225에서 한 그래프의 가드 입력 배열 77,952바이트를 연속 SHAKE 출력 672바이트씩 읽도록 바꿨다. 1,023노드짜리 머클 트리는 높이 9의 스택과 출력용 형제 노드로 처리했다. 프로그램 총 RAM이나 실제 하드웨어 지갑 시간을 뜻하지 않는다.
+Preparing a full cache in advance takes fewer cumulative permutations than recovering from the seed every time after about 258 signatures. Creating each block on demand and retaining it uses even fewer total permutations. Preparing everything up front avoids delays on cache misses. [Formulas and data](cacheplans.json)
 
-## 공개 서명 기록도 복구 자료가 된다
+**Streaming on small devices** replaces the 77,952-byte guard input array for one graph in profile 225 with successive 672-byte chunks of SHAKE output. A stack of height 9 and the output sibling nodes suffice for a 1,023-node Merkle tree. These figures describe individual buffers. Total RAM use and signing time on a physical hardware wallet remain unmeasured.
 
-이전 서명을 검증하면 그때 사용한 중간 WOTS 공개 잎을 계산할 수 있고, 바로 옆 형제 잎은 인증 경로 첫 칸에 있다. 새 요청이 이 쌍에 속하면 필요한 잎 하나만 선택하고 위쪽 인증 자료를 그대로 가져오면 된다. 보관자는 공개키와 새 중간 인덱스만으로 보조 증명을 돌려줄 수 있다. 계정과 조회한 인덱스는 보관자에게 노출된다.
+## Recovering public data from earlier signatures
 
-225 시험 메시지 172와 439는 중간 잎 247501과 247500을 썼다. 어느 방향으로든 과거 공개 서명에서 추출한 1,361바이트를 새 응답과 합치면 원래 서명과 완전히 같았다. 과거 서로 다른 메시지의 서명 n개를 모두 확보했다면 다음 요청에서 이 방법을 쓸 확률은 `1 − (1 − 2⁻¹⁷)^n`이다. 1천 건에서 0.76%, 130,687건에서 63.10%, 100만 건에서 99.95%다. 자동화 계정이 캐시를 잃었을 때 특히 유용하다. 누락된 경로는 여전히 별도 보조 자료나 시드가 필요하다.
+Verifying an earlier signature recovers the middle WOTS public leaf it used. Its sibling is the first node of the authentication path. If the new request uses either leaf of the pair, the wallet selects the required leaf and reuses the authentication data above it. An archive can supply this auxiliary proof given the public key and the new middle index. The query reveals the account and index to the archive.
 
-## 다른 우선순위
+In profile 225, test messages 172 and 439 used middle leaves 247501 and 247500. In either direction, combining 1,361 bytes from the earlier public signature with the new device response reproduced the original signature byte for byte. Given the complete history of n distinct signed messages, the probability of reuse on the next request is `1 − (1 − 2⁻¹⁷)^n`. It reaches 0.76% after 1,000 signatures, 63.10% after 130,687 and 99.95% after 1,000,000. This can help an automated account recover a lost cache. Missing paths still require auxiliary data or the seed.
 
-아래 번호들은 서로 다른 연구 프로필이다. 각 프로필 안에서 캐시를 자유롭게 바꿀 수 있다. 프로필 사이에 주소를 유지하는 기능은 없다.
+## Other profiles
 
-| 후보 | 용도 | 서명 B | 키 생성 | 시드 단독 | 준비 후 | 검증 | 전체 공개 자료 |
+Each number designates a separate experimental profile. The wallet can change cache layouts within a profile. Switching profiles changes the address.
+
+| Profile | Use case | Signature (B) | Key generation | From seed | Cached | Verification | Full public cache |
 |---|---|---:|---:|---:|---:|---:|---:|
-| **225** | 시드 복구와 자동화 겸용 | 6,677 | 231,937 | 542,119 | 76,634 | 861 | 11.52MB |
-| 222 | 자동 서명에 우선순위 | 6,596 | 451,585 | 957,210 | 53,040 | 872 | 45.08MB |
-| 230 | 재시도 없는 서명 | 6,742 | 269,313 | 885,978 | 77,713 | 925 | 22.54MB |
+| **225** | Seed recovery and automation | 6,677 | 231,937 | 542,119 | 76,634 | 861 | 11.52 MB |
+| 222 | Frequent automated signing | 6,596 | 451,585 | 957,210 | 53,040 | 872 | 45.08 MB |
+| 230 | Signing without retries | 6,742 | 269,313 | 885,978 | 77,713 | 925 | 22.54 MB |
 
-수치는 Keccak-f 순열 횟수다. 225와 222의 서명은 필터 기하분포의 논리적 평균을 올림했고, 230은 고정 횟수다. 222는 같은 실행의 225가 5.95ms일 때 4.04ms였고 전체 준비가 6.45초 더 들었다. 230은 225가 5.29ms였던 실행에서 5.19ms였지만 시드 단독 서명은 58.02ms로 225의 36.02ms보다 오래 걸렸다. 230은 모든 키가 공유하는 공개 단어 표 231,336바이트가 별도로 필요하다. 해시 횟수가 고정돼도 실행 시간은 변한다.
+Operation counts are in Keccak-f permutations. For 225 and 222, signing counts round up the expected work under the geometric distribution of filter trials. Profile 230 has fixed counts. In the run where 225 took 5.95 ms, 222 took 4.04 ms and required an additional 6.45 seconds for full preparation. In the run where 225 took 5.29 ms, 230 took 5.19 ms. Signing from the seed took 58.02 ms for 230 and 36.02 ms for 225. Profile 230 also needs a 231,336-byte public table of words shared across keys. Elapsed time varies even when the hash count is fixed.
 
-## 검증 범위와 재현
+## Verification and reproduction
 
-이 디렉터리에서 먼저 다음을 실행한다. 기존 저장소의 C++17 컴파일러와 PyCryptodome을 포함한 Python을 쓴다. 기본 인터프리터는 `../../.venv/bin/python3`이다.
+Run the following commands from this directory with a C++17 compiler and Python with PyCryptodome installed. The default interpreter is `../../.venv/bin/python3`.
 
 ```sh
 sh smoke.sh
@@ -73,8 +75,8 @@ sh scalar.sh
 python3 -B cacheplans.py 225
 ```
 
-`smoke.sh`는 225와 230의 수치식, 시드 복원, C++ 서명, 별도 Python 검증과 재서명, 압축 보조 자료, 과거 서명 재사용을 함께 확인한다. `scalar.sh`는 SIMD를 끄고 UBSan을 켠 뒤 같은 바이트인지 확인한다. [세부 검증 절차](NOTES.md)에 전체 명령을 적었다.
+`smoke.sh` checks the numerical formulas for 225 and 230, seed recovery, C++ signing, independent Python verification and signing, packed auxiliary data and reuse of earlier signatures. `scalar.sh` disables SIMD, enables UBSan and checks for identical bytes. See the [verification procedure](NOTES.md) for the full commands.
 
-29개 후보에서 C++ 서명 6,960개를 별도 Python으로 검증하고 87개를 시드에서 재생성했다. 스트리밍 2,112개가 원본과 같았다. 보조 자료 및 과거 서명의 변경·절단·잘못된 인덱스 시험 600개, 고정합 단어의 번호 변환 2,144개를 확인했다. [검증 내역과 해시](evidence.json)
+An independent Python implementation verified 6,960 C++ signatures across 29 profiles and regenerated 87 from the seed. All 2,112 streaming signatures matched the originals. We ran 600 tests involving changed or truncated auxiliary data, earlier signatures and incorrect indices, plus 2,144 index conversions for fixed-sum words. [Verification records and hashes](evidence.json)
 
-2⁴⁰명을 가정한 225의 조건부 충분식은 33,981,680회에서 159.32비트, 두 배에서 148.75비트, 네 배에서 131.33비트다. 이는 보수적 확률 상한의 계수이며 실제 공격 비용을 쟀다는 뜻이 아니다. [사용량별 계산](overrun.json)을 첨부했다. 상단 인증 방식과 공개 보조 자료를 포함하는 보안 감축을 검증하기 전에는 실제 자금에 사용할 수 있는 서명 방식으로 해석하면 안 된다.
+For 2⁴⁰ users, the conditional estimate for profile 225 is 159.32 bits at 33,981,680 requests, 148.75 bits at twice that count and 131.33 bits at four times the count. These values describe a coefficient in a conservative probability bound. They do not measure the actual cost of forgery. See the [estimates by signing volume](overrun.json). The security reduction must cover upper-layer authentication and public auxiliary data before this design can be considered for use with real funds.

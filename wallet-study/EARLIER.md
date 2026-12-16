@@ -1,61 +1,61 @@
-# 단일 그래프 후보의 측정 결과
+# Single-graph benchmarks
 
-두 그래프를 병렬로 검증하기 전에 측정한 후보들이다. 캐시 구성과 WOTS 인증 방식은 병렬 검증 후보에도 사용한다.
+These experiments preceded the work on verifying two graphs in parallel. The parallel profiles reuse the same cache layouts and WOTS authentication method.
 
-## 같은 기기에서 측정한 결과
+## Measurements on the same device
 
-| 방식 | 서명 크기 | 시드부터 첫 서명 | 캐시 저장량 | 캐시 사용 서명 | 검증 |
+| Scheme | Signature | First signature from seed | Cache | Cached signing | Verification |
 |---|---:|---:|---:|---:|---:|
 | leanSPHINCS Standard | 6,772 B | 46.59 ms | 41,140 B | 5.87 ms | 69.0 µs |
-| leanSPHINCS Automated | 6,772 B | 미측정 | 41,943,020 B | 5.73 ms | 69.0 µs |
+| leanSPHINCS Automated | 6,772 B | Not measured | 41,943,020 B | 5.73 ms | 69.0 µs |
 | **GRAFT 196** | **5,825 B** | **42.39 ms** | **823,766 B** | **6.54 ms** | **93.4 µs** |
 | GRAFT 198 | 5,075 B | 62.85 ms | 730,582 B | 8.30 ms | 121.2 µs |
 | GRAFT 200 | 5,825 B | 59.06 ms | 823,766 B | 6.04 ms | 93.4 µs |
 | GRAFT 202 | 6,473 B | 50.89 ms | 886,230 B | 6.71 ms | 69.3 µs |
 
-키 생성부터 첫 서명까지는 시드 25개로 측정했다. 캐시 사용 서명과 검증에는 메시지 128개를 사용했다. 각 시간은 한 스레드에서 측정한 중앙값이다. 서명 시간에는 앱에서의 조립이 포함된다. 물리적인 하드웨어 지갑과 앱 사이의 전송 시간은 측정하지 않았다. 비교에는 같은 실행 파일과 같은 Keccak 코드를 사용했다.
+We measured key generation through the first signature with 25 seeds. We used 128 messages for cached signing and verification. All times are single-threaded medians from the same executable and Keccak implementation. Signing times include assembly in the app and exclude communication with a physical hardware wallet.
 
-196번의 서명은 leanSPHINCS보다 947바이트(14.0%) 짧다. 시드에서 시작할 때 약 4.2ms를 아끼지만, 미리 준비된 Standard 지갑은 캐시가 훨씬 작고 검증도 빠르다. **검증 시간을 유지하는 것이 중요하면 202번**이 더 적합하다. **전송량이 우선이면 198번**이 25.1% 짧다. [Vitalik의 비교 글](https://ethereum-magicians.org/t/notes-on-comparison-between-leansphincs-vs-bonsai-vs-shrincs/30776)에서 제시한 저장량과 계산량의 교환 관계를 실제 기기에서 볼 수 있다.
+GRAFT 196 signatures are 947 bytes (14.0%) shorter than leanSPHINCS signatures. Starting from the seed saves about 4.2 ms with GRAFT 196. Once prepared, Standard uses a much smaller cache and verifies faster. **GRAFT 202** comes closest to Standard’s verification time. **GRAFT 198** saves 25.1% in signature size when bandwidth matters most. These measurements illustrate the trade-off between storage and computation in [Vitalik Buterin’s comparison](https://ethereum-magicians.org/t/notes-on-comparison-between-leansphincs-vs-bonsai-vs-shrincs/30776).
 
-기존 GRAFT-Wallet은 서명이 3,799바이트로 더 짧다. 대신 처음부터 키를 만들고 서명하는 데 평균 약 1,581만 회의 Keccak 순열이 필요했다. 196번은 이 비용을 약 63.8만 회로 줄였고, 키당 요청 목표도 130,687회에서 33,981,680회로 높였다. 빠른 복구가 중요한 지갑에서 기존 Wallet과 비교해 첫 서명 비용을 낮춘 효과다.
+The original GRAFT-Wallet produces shorter signatures at 3,799 bytes. Generating a key and signing from scratch took about 15.81 million Keccak permutations on average. GRAFT 196 reduces this to about 638,000, making recovery faster. It also raises the target signing limit per key from 130,687 to 33,981,680.
 
-## 196번의 캐시를 단계적으로 늘리기
+## Growing the GRAFT 196 cache
 
-| 보관하는 공개 데이터 | 추가 저장량 | 서명까지 걸린 시간 |
+| Public data retained | Extra storage | Time to sign |
 |---|---:|---:|
-| 시드만 보유 | 0 B | 42.39 ms |
-| 공개키와 상단 트리 보유 | 21,462 B | 24.48 ms |
-| 중간 트리마다 한 층만 보관 | 823,766 B | 6.54 ms |
-| 전체 보조 데이터 보관 | 11,468,246 B | 6.00 ms |
+| Seed only | 0 B | 42.39 ms |
+| Public key and top tree | 21,462 B | 24.48 ms |
+| One level of each middle tree | 823,766 B | 6.54 ms |
+| All auxiliary data | 11,468,246 B | 6.00 ms |
 
-중간 트리마다 32개 노드만 보관하면 저장량을 92.8% 줄일 수 있다. 서명 한 건에 약 0.55ms가 더 든다. 이 작은 캐시를 처음부터 전부 만드는 데는 10개 스레드로 1.73초가 들었다. 위 표의 42.39ms는 그 준비를 생략한 실제 첫 서명 시간이다.
+Keeping just 32 nodes per middle tree reduces storage by 92.8% and adds about 0.55 ms per signature. Building the small cache from scratch took 1.73 seconds with 10 threads. The first signature took 42.39 ms without this preparation.
 
-상단 트리 크기는 21,462바이트다. 공개키 자체의 40바이트는 캐시 저장량에서 제외했다. 여기에 사용한 구간마다 1,567바이트씩 더하는 방식도 가능하다. 새 메시지가 512개 구간을 균등하게 고르면 100건 뒤 예상 저장량은 약 164KB다. 이 경우에는 다음 서명에 필요한 구간이 이미 있을 확률이 약 18%라서 매번 6.54ms에 서명된다고 기대할 수 없다.
+The top tree occupies 21,462 bytes. Cache sizes exclude the 40-byte public key. A wallet can add 1,567 bytes for each region it uses. If new messages select uniformly among 512 regions, expected storage after 100 signatures is about 164 KB. At that point the next message has only about an 18% chance of selecting a cached region, so the 6.54 ms signing time applies only occasionally.
 
-## 서명 기기와 지갑 앱
+## Signing device and wallet app
 
-196번에서 기기는 시드와 40바이트 메시지로 4,646바이트를 만든다. 앱은 여기에 공개 인증 데이터를 결합해 5,825바이트 서명을 완성한다. 기기는 앱이 제공한 루트에 서명할 필요가 없다. 캐시를 잃으면 시드에서 경로를 다시 만든다. 별도 Python 프로그램으로 공개 데이터와 기기 출력만 사용해 같은 서명을 복원했다.
+In GRAFT 196, the device derives 4,646 bytes from the seed and a 40-byte message. The app adds public authentication data to complete the 5,825-byte signature. The device never needs to sign a root supplied by the app. If the wallet loses its cache, it can regenerate the paths from the seed. A separate Python program recovered the same signature using only the public data and the device output.
 
-## 다중 사용자도 159비트로 높인다면
+## Raising the multi-user target to 159 bits
 
-Astra에서 찾은 204번은 같은 키당 요청 한도에서 26바이트 솔트와 29층 그래프를 사용한다. 이 후보를 포함해 별도로 수행한 교차 측정에서는 전체 캐시를 사용했다. 같은 실행 파일에서 순서를 섞어 후보별로 서명 240건과 시드 복구 36건을 측정했다.
+GRAFT 204, found in the Astra search, uses a 26-byte salt and a 29-layer graph at the same signing limit per key. We included it in a separate interleaved comparison using full caches. One executable ran 240 signing operations and 36 seed recoveries per profile in randomized order.
 
-| 방식 | 서명 크기 | 시드부터 첫 서명 | 전체 캐시 서명 | 검증 |
+| Scheme | Signature | First signature from seed | Signing with full cache | Verification |
 |---|---:|---:|---:|---:|
 | leanSPHINCS Standard | 6,772 B | 46.86 ms | 5.98 ms | 72.2 µs |
-| leanSPHINCS Automated | 6,772 B | 미측정 | 5.84 ms | 72.2 µs |
+| leanSPHINCS Automated | 6,772 B | Not measured | 5.84 ms | 72.2 µs |
 | **GRAFT 204** | **6,353 B** | **40.14 ms** | **6.10 ms** | **97.9 µs** |
 | GRAFT 205 | 6,353 B | 56.12 ms | 5.06 ms | 97.8 µs |
 | GRAFT 206 | 5,867 B | 79.55 ms | 6.78 ms | 94.0 µs |
 | GRAFT 208 | 5,300 B | 90.83 ms | 7.65 ms | 126.4 µs |
 | GRAFT 209 | 6,110 B | 59.08 ms | 6.07 ms | 95.8 µs |
 
-204번은 8개 스레드로 키를 생성하는 데 3.74ms, 전체 캐시 11.49MB를 추가로 준비하는 데 1.79초가 들었다. 208번은 서명 크기를 leanSPHINCS보다 21.7% 줄이는 대신 검증 시간이 약 75% 길어졌다. 실행 시점에 따라 같은 코드의 시간도 달라지므로 각 표 안에서 비교하는 편이 정확하다.
+With 8 threads, GRAFT 204 took 3.74 ms to generate a key and another 1.79 seconds to prepare the full 11.49 MB cache. GRAFT 208 reduced signature size by 21.7% relative to leanSPHINCS at the cost of about 75% longer verification. Timings vary across runs even with identical code, so comparisons are most reliable within a table.
 
-## 보안 수치의 의미
+## Interpreting the security estimates
 
-목표는 키당 33,981,680회, 단일 사용자 159비트와 최대 2⁴⁰명에서 144비트다. 기존 GRAFT의 수식을 세 단계 인증으로 확장하면 196번은 각각 159.681, 144.454가 나온다. 204번의 다중 사용자 계산값은 159.302, 208번은 159.428이다. 이는 고전적 이상 순열 모델에서 위조 확률의 계수에 음의 이진 로그를 취한 값이다.
+The targets are 33,981,680 signing requests per key, 159 bits for a single user and 144 bits for up to 2⁴⁰ users. Extending the GRAFT formula to three layers of authentication gives 159.681 and 144.454 bits for GRAFT 196. The multi-user estimates are 159.302 bits for GRAFT 204 and 159.428 bits for GRAFT 208. Each value is the negative base-two logarithm of the forgery probability coefficient in the classical ideal-permutation model.
 
-**새 구조의 전체 보안 증명은 남아 있다.** 기존 한 단계 GRAFT의 Lean 정리는 세 단계 WOTS 인증, 13바이트 식별자, 공개 보조 데이터까지 포함하지 않는다. 수치 계산과 구현 일치 시험만으로 이 세 가지의 안전성이 증명되지는 않는다.
+**The new construction still needs a full security proof.** The Lean theorem for single-layer GRAFT does not cover three layers of WOTS authentication, 13-byte identifiers or public auxiliary data. Numerical calculations and implementation checks alone cannot establish security for these changes.
 
-측정과 계산을 재현하는 방법은 [실험 방법](METHODS.md)에 정리했다.
+See [Methods](METHODS.md) for instructions to reproduce the measurements and calculations.

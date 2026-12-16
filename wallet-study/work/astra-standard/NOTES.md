@@ -1,40 +1,40 @@
-# 기술 메모와 재현 절차
+# Technical notes and reproduction instructions
 
-[주요 결과](RESULT.md) · 기존 저장소의 `paper/GRAFT-160.tex` · 기존 저장소의 `lean/AUDIT-SCOPE.md` · [사용량과 저장 비용을 다룬 비교 논의](https://ethereum-magicians.org/t/notes-on-comparison-between-leansphincs-vs-bonsai-vs-shrincs/30776)
+[Results](RESULT.md) · [GRAFT-160 manuscript](https://github.com/ainta/graft/blob/main/v3/paper/GRAFT-160.tex) · [Lean proof scope](https://github.com/ainta/graft/blob/main/v3/lean/AUDIT-SCOPE.md) · [Discussion of signing limits and storage](https://ethereum-magicians.org/t/notes-on-comparison-between-leansphincs-vs-bonsai-vs-shrincs/30776)
 
-## 225의 규칙
+## Profile 225
 
-원고의 32바이트 주소 형식과 162비트 라벨, Keccak-256과 SHAKE256, 32바이트 시드 S를 따른다. 주소의 프로필 번호는 실험 전용이다. 함수 H는 Keccak-256, XOF는 SHAKE256, 자른 라벨은 162비트 아래 6비트를 0으로 채운 21바이트다. 각 정수는 빅엔디언이다. 사용되지 않는 필드는 0이다.
+We use the manuscript’s 32-byte addresses, 162-bit labels, Keccak-256, SHAKE256 and 32-byte seed S. The profile number in each address is experimental. H denotes Keccak-256 and XOF denotes SHAKE256. A truncated label occupies 21 bytes, with the low 6 bits set to zero. Integers are big-endian. Unused fields are zero.
 
-1. `H(A1(0) || S)`의 첫 19바이트가 P, 나머지 13바이트가 I다. 각 키가 생성하는 모든 주소에 P가 들어간다. 상단 머클 루트 Y를 생성해 `X = cut(H(A25(P) || I || Y))`로 묶는다. 공개키는 `P || X`다.
-2. `ρ = XOF(A2(P) || S || m, 26)`을 만든다. 메시지는 정확히 40바이트다. 카운터 k를 0부터 증가시키며 `H(A3(P) || I || m || ρ || k)`가 `D × floor(2^256/(1024D))`보다 작은 첫 값을 택한다. 32비트 카운터가 다 떨어지면 실패한다. 경로 선택에 상단 루트 Y가 필요하지 않다.
-3. 225는 `h=24, L=4, u=3, r=15, c=(0,1,1,1 | 2), e=2`를 사용한다. 가능한 고정합 단어 수는 7이다. 전체 경로 수는 `D = 2^24 × (8 × 112^15)^2`다. 받아들인 정수를 작은 자리부터 혼합기수로 분해한다. 먼저 24비트 인덱스 i를 뽑고, 두 분기 각각에서 초기 소유자 8개 중 하나와 15번의 슬롯 16개 및 단어 7개 중 하나를 뽑는다. 단어 순서는 사전식이다.
-4. 분기 0과 1은 원고 그래프를 사용한다. 각 분기의 역할 10~14에서 인덱스는 2i와 2i+1로 분리한다. 두 경로를 전부 열고 `cut(H(A15(P,i) || R0 || R1))`로 두 루트를 합친다. 하단 WOTS는 이 고정값 하나만 인증한다. 검증 중 의존성이 있는 두 경로를 SIMD 두 레인으로 병렬 처리할 수 있다.
-5. WOTS와 머클 인증을 아래부터 각각 6, 9, 9단으로 배치한다. 레벨 t와 해당 전역 잎 인덱스 j에 대해 역할 20~23의 주소 인덱스는 `(t << 28) + j`다. 역할 24는 전역 부모 인덱스, 트리 종류 `3+t`, 잎 위 높이를 사용한다. 레벨을 지날 때마다 j를 해당 트리 높이만큼 오른쪽으로 민다. 각 WOTS 입력은 최초부터 그 위치에 배정된 자식 루트다. 같은 키로 다른 루트를 인증하는 인터페이스가 없다.
-6. 49개 체인 중 5개의 길이는 8, 44개의 길이는 9다. 합은 167이다. 원고의 혼합기수·고정합 필터를 각 WOTS에 적용한다. 서명자는 처음 성공한 32비트 카운터를 사용하고 검증자는 전달된 값 하나만 검사한다.
-7. `ρ || kM || k0 || k1 || k2 || I || pack(nodes)` 가 전송 형식이다. 각 카운터는 4바이트다. 노드는 분기 0과 1의 원고식 그래프 증명에 이어 하단 WOTS와 6개 형제, 중간 WOTS와 9개 형제, 상단 WOTS와 9개 형제 순이다. 라벨을 연속으로 162비트씩 쓰고 맨 끝만 0으로 채운다. 비표준 패딩과 길이는 거부한다.
+1. Split `H(A1(0) || S)` into a 19-byte prefix P and a 13-byte identifier I. All subsequent addresses for this key include P. Compute the top Merkle root Y and set `X = cut(H(A25(P) || I || Y))`. The public key is `P || X`.
+2. Compute `ρ = XOF(A2(P) || S || m, 26)` for a message of exactly 40 bytes. Starting at zero, choose the first counter k for which `H(A3(P) || I || m || ρ || k)` is less than `D × floor(2^256/(1024D))`. Fail if the 32-bit counter space is exhausted. Path selection requires no knowledge of the top root Y.
+3. Profile 225 uses `h=24, L=4, u=3, r=15, c=(0,1,1,1 | 2), e=2`. There are 7 fixed-sum words and `D = 2^24 × (8 × 112^15)^2` paths. Decode the accepted integer in mixed radix starting with the least significant digit. First extract a 24-bit index i. For each branch, select one of 8 initial owners and then, at each of 15 steps, one of 16 slots and one of 7 words. Order the words lexicographically.
+4. Branches 0 and 1 use the graph from the manuscript. For roles 10–14, use indices 2i and 2i+1 for the two branches. Open both paths in full and combine the roots as `cut(H(A15(P,i) || R0 || R1))`. The bottom WOTS key authenticates this single fixed value. During verification the two paths can run in separate SIMD lanes while preserving the dependencies within each path.
+5. Use three layers of WOTS and Merkle authentication, with tree heights 6, 9 and 9 from bottom to top. For layer t and global leaf index j, the address index for roles 20–23 is `(t << 28) + j`. Role 24 uses the global parent index, tree type `3+t` and height above the leaves. At each layer shift j right by the tree height. The child root assigned to each WOTS key is fixed. The signer provides no interface for authenticating another root with that key.
+6. Of the 49 chains, 5 have length 8 and 44 have length 9. The target digit sum is 167. Apply the manuscript’s mixed-radix fixed-sum filter to each WOTS signature. The signer uses the first successful 32-bit counter. The verifier checks only the supplied counter.
+7. The wire format is `ρ || kM || k0 || k1 || k2 || I || pack(nodes)`. Each counter occupies 4 bytes. The node sequence starts with the graph proofs for branches 0 and 1 in the manuscript’s format. Next come the bottom WOTS signature and 6 siblings, the middle WOTS signature and 9 siblings, and the top WOTS signature and 9 siblings. Pack labels consecutively at 162 bits each, padding only the end with zeros. Reject noncanonical padding and lengths.
 
-라벨 수는 `2 × (3 + 15 × 5) + 24 + 3 × 49 = 327`이다. 전송 크기는 `55 + ceil(327 × 162 / 8) = 6,677`바이트다. 검증은 메시지 해시 1회, 두 그래프와 결합 307회, 머클 24회, WOTS 세 번에 각각 176회, 마지막 결합 1회로 총 861회다. WOTS 잎 452회, 상단 키 생성 `512 × 453 + 1 = 231,937`회다.
+The signature has `2 × (3 + 15 × 5) + 24 + 3 × 49 = 327` labels and occupies `55 + ceil(327 × 162 / 8) = 6,677` bytes. Verification takes 861 permutations in total. The message hash takes 1, the two graphs and their combination 307, the Merkle paths 24, each of the three WOTS signatures 176 and the final binding 1. A WOTS leaf takes 452 permutations. Top-level key generation takes `512 × 453 + 1 = 231,937`.
 
-## 공개 보조 데이터와 신뢰 경계
+## Public auxiliary data and the trust boundary
 
-장치는 시드와 메시지로 하단의 고정 그래프 쌍 및 하단 트리 전체를 만들고 중간 WOTS까지 계산한다. 상단 키나 공개키를 알 필요가 없다. 장치 응답은 `I || ρ || kM || k0 || k1 || pack(260 labels)`다. 호스트 측 보조 증명은 `k2 || pack(67 labels)`다. 별도 포장의 패딩을 없애고 최종 형식으로 포장한다.
+From the seed and message, the device computes the fixed pair of bottom graphs, the entire bottom tree and the middle WOTS signature. It needs neither the top key nor the public key. The device returns `I || ρ || kM || k0 || k1 || pack(260 labels)`. The host supplies `k2 || pack(67 labels)`. Remove the padding from each part before packing the final signature.
 
-공개 보조 데이터는 상단 공개 WOTS 잎과 머클 노드, 중간 트리의 공개 WOTS 잎과 머클 노드, 각 중간 루트의 고정 상단 WOTS 서명·카운터다. 중간 블록을 처음 생성할 때는 시드를 가진 기기나 신뢰된 프로비저너가 필요하다. 호스트가 공개 자료를 갖고 나면 시드에 접근할 이유가 없다. `compact.by_index`는 공개키와 상위 18비트의 중간 인덱스, 상단·블록의 공개 잎만 받아 증명을 만든다. 공개키를 배포하거나 펀딩하기 전에 신뢰하는 경로로 주소를 확인해야 한다.
+Public auxiliary data consists of the public WOTS leaves and Merkle nodes of the top and middle trees, plus a fixed top WOTS signature and counter for each middle root. A device holding the seed or a trusted provisioning service must build each middle block for the first time. Once the host has the public data it can work without the seed. `compact.by_index` takes the public key, the high 18 bits of the index identifying the middle leaf, and the public leaf data for the top tree and block to construct the proof. Confirm the address through a trusted channel before distributing the public key or funding the address.
 
-한 번 장치 응답을 내보내면 해당 메시지는 승인된 것으로 취급한다. 호스트가 조립 결과를 버렸더라도 요청량을 차감한다. 캐시는 삭제하거나 다시 생성해도 된다. 기기 여러 대나 백업 복구를 사용하더라도 키 전체의 누적 요청 수가 초기화되지는 않는다. 호스트의 누락, 지연, 신청 인덱스 노출 등 가용성과 메타데이터 문제를 암호학적 위조 가능성과 구분한다.
+Treat a message as authorized once the device releases its response. Count the request even if the host discards the result. The cache can be deleted and regenerated. Using multiple devices or restoring a backup leaves the cumulative request count for the key unchanged. A host can withhold data, delay responses or learn the requested index. These affect availability and metadata privacy independently of forgery resistance.
 
-## 수치 충분식
+## Numerical conditions
 
-상세 값은 [low-rates.json](low-rates.json)과 [fixed-rates.json](fixed-rates.json)에 유리수로 저장했다. [proofcheck.py](proofcheck.py)가 입력 형상, 정수 범위, 각 단계의 WOTS 단어 수, 노출률, 비용, 분모 `2^408`의 최종 부등식을 확인한다. 이 코드는 새 보안 정리를 증명하지 않는다.
+[low-rates.json](low-rates.json) and [fixed-rates.json](fixed-rates.json) store exact rational values. [proofcheck.py](proofcheck.py) checks the input structure, integer ranges, WOTS word counts at each layer, coverage, costs and the final inequality with denominator `2^408`. A separate argument is needed to establish a security theorem for this construction.
 
-**조건부 가정**은 원고의 고전적 이상 순열 모형과 비공개 표 논증을 새 역할과 공개 보조 자료까지 확장할 수 있다는 것이다. 단일 사용자 비용은 정방향·역방향 직접 순열 질의와 최종 검증이다. 다중 사용자는 모든 키에 대한 서명 요청 수도 합친다. 실패·반복도 요청에 포함한다. 최종 목표 키에만 한도 R이 적용된다. 프로필은 게임마다 고정한다. 새 프로필들을 함께 사용하는 복합 게임에 대한 주장도 없다.
+**Assumption.** The calculation assumes that the manuscript’s classical ideal-permutation model and hidden-table argument extend to the new roles and public auxiliary data. For one user, work counts direct forward and inverse permutation queries and final verification. For multiple users it also counts signing requests across all keys, including failures and repeats. The limit R applies only to the final target key. Each game fixes a single profile. The analysis gives no joint guarantee for mixed profiles.
 
-**두 경로의 계산**은 한 인덱스에 s번 서명이 모였을 때 각 분기의 공개 가능한 경로 비율을 Z₀, Z₁로 둔다. 균등한 혼합기수 선택에서 그 인덱스를 사용한 요청 집합을 고정하면 두 분기의 과거 선택은 독립이다. 각 분기 안에서는 서로 다른 과거 요청이 서로 다른 좌표를 공급할 수 있다. 합친 루트를 인증하므로 두 분기 모두 공급돼야 한다. 따라서 합친 공개 비율은 Z₀Z₁이고, s별 1차·2차 모멘트의 상한은 각각 fₛ²와 gₛ²다. s의 분포에 대한 평균은 이 다음에 낸다. 두 인덱스 사이의 비대각항은 원고의 단조성과 방문 수의 음의 상관 논증을 적용한다.
+**Two paths.** Given s signing requests at an index, let Z₀ and Z₁ denote the fractions of paths that can be opened in each branch. Under uniform mixed-radix selection, the two histories are independent conditional on the set of requests using that index. Different requests can supply different coordinates within a branch. Authentication of the combined root requires both branches, so the joint fraction is Z₀Z₁. For fixed s, the first and second moments are bounded by fₛ² and gₛ², respectively. Only then do we average over s. For the off-diagonal terms between indices, we use the manuscript’s monotonicity and negative correlation argument for visit counts.
 
-225에서 `B=2^24`, `s ~ Bin(33,981,680, 1/B)`이고 첫 계산의 꼬리 절단은 58, 2차 모멘트 절단은 24다. 원고의 `lean/scripts/levels.py`와 `local_tables.cross_check`로 J=8, 분모 2^336의 정수 모멘트를 만들고 곱을 위로 올림했다. 무필터·필터 적용 후 각각 2^-200 단위로 올림한다. 별도 계산은 `src/exact.py`와 `reference/moments.py`에서 J=10, 분모 2^432의 전이와 이항 확률을 다시 계산한다. 두 경로가 같은 원고의 공급 정의와 두 모멘트 방법을 공유한다.
+For 225, `B=2^24` and `s ~ Bin(33,981,680, 1/B)`. The initial calculation uses a tail cutoff of 58 and a second-moment cutoff of 24. We used the manuscript’s `lean/scripts/levels.py` and `local_tables.cross_check` with J=8 and denominator 2^336, rounding products upward. We round the results before and after filtering up to multiples of 2^-200. A separate computation with `src/exact.py` and `reference/moments.py` recomputes the transitions and binomial probabilities with J=10 and denominator 2^432. Both calculations use the manuscript’s definition of supply and its two-moment method.
 
-다음은 `U=2^40`, 모든 레벨의 WOTS 개수 합이 2^27 이하, 전체 라벨 위치가 2^46 이하라는 보수적인 수치식이다. ηₜ는 해당 WOTS 목표 단어 하나가 새 질의에서 나올 최대 확률이다. τ는 메시지 필터 통과 확률, K는 다중 사용자 중 가장 큰 공개 비율의 기대값 상한이다.
+The following sufficient condition uses `U=2^40` with at most 2^27 WOTS keys across all layers and at most 2^46 label positions. For layer t, ηₜ bounds the probability of obtaining a particular WOTS target word on a fresh query. The message filter accepts with probability τ. K bounds the expected maximum covered fraction over all users.
 
 ```text
 β₀ = 2^80 × [2 × 2^-256 + 2^-152 × (2^46 × 2^-162 + 2^27 × 2^-128)]
@@ -44,28 +44,28 @@
 β₀ + β₁ + 2^-200 < 2^-159
 ```
 
-225에서 159비트 허용량을 100%로 두면 초기 일치 사건 0.0076%, 시드·소금 추측 0.1953%, 구조적 일치 25%, WOTS 37.1260%, 필터 후 노출률 17.5942%다. 순열 전이 항을 합한 사용률은 79.9231%다. 원고식 24바이트 소금을 그대로 쓰면 `U × 2^-192 = 2^-152` 항이 159비트 목표보다 커진다. 소금을 26바이트로 늘려 이 항을 `2^-168`로 낮췄다. 식별자 전체와 시드의 우연한 일치를 각각 초기 비용에 넣었다.
+For profile 225, initial coincidences consume 0.0076% of the 159-bit budget, seed and salt guessing 0.1953%, structural matches 25%, WOTS 37.1260% and filtered coverage 17.5942%. Including the permutation transfer term gives 79.9231% in total. The original 24-byte salt would contribute `U × 2^-192 = 2^-152`, exceeding the 159-bit budget. A 26-byte salt reduces that term to `2^-168`. The initial cost includes accidental coincidences of complete identifiers and seeds separately.
 
-**감축에서 검증할 부분**은 다음과 같다.
+**Steps still needed in the reduction**
 
-- 역할 25부터 역으로 추적하면 다른 I 또는 다른 상단 루트는 배정된 출력의 새 일치 사건으로 잡혀야 한다. 역할 3은 P와 I로 한 사용자를 지목한다. 동일한 256비트 식별자 사건을 따로 세었다.
-- 미리 발행할 수 있는 모든 상단 WOTS 서명의 지정된 접미사와 모든 공개 머클 노드를 처음부터 보이는 것으로 둔다. 상단·중간·하단 입력은 각각 고정된 중간 루트·하단 루트·그래프 쌍이다. 각 WOTS의 고정합 조건으로 지정된 단어와 입력까지 추적하는 원고의 단계를 세 번 적용해야 한다.
-- 역할 15에서 두 그래프 루트 모두 지정된 값이어야 하고, 두 분기 모두 원고의 공급 조건에 도달해야 한다. 적응적 질의 순서와 비공개 표 교환의 단사성, 공개 캐시 노출을 포함한 게임과 실제 서명기 사이의 대응은 미형식화 상태다.
-- 최초 준비까지 모든 실제 스펀지 질의를 원고의 보수적 범위에 포함했다. `q ≤ 2^159`에서 `(2^113 + q × 2^73)^2 ≤ q × 2^309`를 사용한다. 구현의 오류·부채널·고장, 시드 유출, 악의적인 기기, 실제 Keccak 또는 양자 공격에 대한 보장은 없다.
+- Tracing back from role 25 must turn a different I or top root into a fresh match with an assigned output. Role 3 identifies one user by P and I. Coincidences of the complete 256-bit identifier are counted separately.
+- Give the observer all public Merkle nodes and the designated suffixes of every top-level WOTS signature that can be issued in advance. The inputs at the top, middle and bottom are fixed middle roots, bottom roots and graph pairs, respectively. Apply the manuscript’s fixed-sum argument at all three WOTS layers to recover the designated word and input.
+- At role 15, both graph roots must have their assigned values and each branch must satisfy the manuscript’s supply condition. Formalization must cover adaptive query order, injectivity of the hidden-table swap and the correspondence between the real signer and the game with a public cache.
+- The manuscript’s conservative allowance for sponge queries includes initial preparation. For `q ≤ 2^159` we use `(2^113 + q × 2^73)^2 ≤ q × 2^309`. This model gives no guarantee for implementation errors, side channels, faults, seed disclosure, malicious devices, a concrete instantiation with Keccak or quantum attacks.
 
-평균과 지연 상한도 구분한다. 225에서 평균 시도 횟수는 메시지 약 1,024.03회, WOTS 약 1,337.53회다. 32비트 카운터를 쓴다. 원고의 모든 문맥에 대한 합집합 상한을 적용하면 확률 2^-160 이하의 예외 밖에서 논리적인 준비 서명은 1,683,790회 이하, 시드 복구는 2,617,982회 이하다. SIMD가 마지막 한 레인을 더 계산할 수 있어 C++ 실제 호출에는 각각 최대 3회와 4회를 추가한다. [사용량 민감도](overrun.json)는 더 긴 꼬리 절단 164, 분모 2^672를 적용했다. 159비트를 넘는 소수점은 계수의 여유치이고 원고의 전이 범위를 넘는 별도 보안 정리는 아니다.
+**Expected and upper costs.** For profile 225, message selection takes about 1,024.03 trials on average and WOTS encoding about 1,337.53 trials. Counters are 32 bits. Applying the manuscript’s union bound over all contexts gives at most 1,683,790 logical permutations for prepared signing and 2,617,982 for seed recovery, except with probability at most 2^-160. Processing a final extra SIMD lane can add up to 3 and 4 calls, respectively, in C++. The [signing volume analysis](overrun.json) uses a longer tail cutoff of 164 and denominator 2^672. Decimal values above 159 bits quantify slack in the coefficient. The manuscript’s transfer argument covers only its stated range.
 
-## 230의 카운터 없는 변형
+## Profile 230 without counters
 
-같은 그래프 형상과 두 분기를 쓰되 머클 높이를 6, 10, 9로 정한다. 해시 입력에서 네 카운터를 모두 없앤다. 메시지 경로는 `SHAKE256(A3(P) || I || m || ρ, 80 bytes)`의 정수값을 혼합기수로 분해한다. 경로 수 D가 2^384보다 작으므로 640비트 정수를 D로 나눈 나머지의 균등분포와의 총변동거리는 보수적으로 2^-256 이하다. U명에게 R개씩 배정한 균등 경로와의 결합 및 새 질의에 `(UR+1) × 2^-256`을 추가했다. 두 분기의 모멘트 곱은 분모 2^672를 유지한 채 꼬리 절단 74, 2차 모멘트 절단 40 이내에서 계산한다.
+Keep the same graph geometry and two branches and use Merkle heights 6, 10 and 9. Omit all four counters from the hash inputs. For the message path, decode the integer `SHAKE256(A3(P) || I || m || ρ, 80 bytes)` in mixed radix. Since the path count D is less than 2^384, reducing the 640-bit integer modulo D has total variation distance at most 2^-256 from uniform. We add `(UR+1) × 2^-256` for coupling the R paths of each of U users to uniform paths and accounting for a fresh query. Products of branch moments use denominator 2^672, a tail cutoff of 74 and a second-moment cutoff of 40.
 
-WOTS는 50자리, 앞 41개 길이 10, 끝 9개 길이 11, 합 188이다. 해당 합의 단어 수 N을 먼저 계산하고 `H(A23 || child) mod N`을 사전식 번호로 쓴다. 각 자리의 허용 값별로 뒤에 올 수 있는 단어 수를 빼며 번호를 단어로 바꾼다. 같은 길이와 합을 가지므로 어느 서로 다른 두 단어도 좌표별로 완전히 지배하지 못한다. 한 단어가 나올 최대 확률은 `ceil(2^256/N)/2^256`이다. C++에서는 192비트 정수 표로 처리한다. 독립 Python 정수 구현과 경곗값을 포함한 2,144건을 대조했다. 출력 형식은 `ρ || I || pack(nodes)`다.
+WOTS uses 50 digits. The first 41 chains have length 10 and the last 9 have length 11. The target sum is 188. Compute the number N of words with that sum and use `H(A23 || child) mod N` as the lexicographic rank. Decode the rank by subtracting counts of possible suffixes for each admissible digit. Equal word lengths and sums prevent any distinct word from dominating another in every coordinate. The maximum probability of a word is `ceil(2^256/N)/2^256`. C++ uses a table of 192-bit integers. We checked 2,144 cases including boundary values against an independent Python integer implementation. The wire format is `ρ || I || pack(nodes)`.
 
-## 재현
+## Reproduction
 
-저장소의 기존 C++17 컴파일러 및 Python 인터프리터를 사용한다. 시험 자료는 세 개의 공개 순차 시드와 공개 40바이트 메시지다. 모든 명령을 이 디렉터리에서 실행한다. 파이썬의 검사문을 제거하는 -O 옵션은 쓰지 않는다. `build/`는 실행 결과다. 기존의 원고, 소스, Lean 파일은 변경하지 않는다.
+Use a C++17 compiler and the project’s Python environment. The test data consists of three public sequential seeds and public 40-byte messages. Run all commands from this directory. Keep Python assertions enabled by omitting `-O`. The scripts write results to `build/` and leave the original manuscript, source and Lean files unchanged.
 
-**핵심 후보를 빠르게 확인**하려면 아래 명령을 쓴다. `smoke.sh`는 저장된 파라미터를 실행하고 독립 서명기와 대조한다. 저장된 지표 전체를 검증하는 `audit_local.py`는 전체 실험 자료가 있어야 한다.
+**Quick checks.** The following commands check the main profiles. `smoke.sh` exercises the saved parameters and compares the results with an independent signer. Checking all stored metrics with `audit_local.py` requires the complete experimental data.
 
 ```sh
 sh smoke.sh
@@ -76,7 +76,7 @@ python3 -B cacheplans.py 225 222 230
 python3 -B display.py
 ```
 
-**주요 성능 표**를 다시 측정한다. `usage.sh`는 기존 GRAFT 세 지갑과 leanSPHINCS Standard, 225를 한 프로세스에서 잰다. 225의 압축 공개 데이터와 상단만 보관하는 환경도 포함한다. `lowbench.sh`와 `fixedbench.sh`는 각각 225와 직접 비교할 다른 우선순위의 프로필들을 넣는다. 운영체제 부하에 민감하므로 순차 실행을 권한다.
+**Main benchmarks.** The `usage.sh` script measures the three original GRAFT wallet profiles, leanSPHINCS Standard and 225 in one process. It also tests packed public data and a top-tree-only cache for 225. The `lowbench.sh` and `fixedbench.sh` scripts each compare 225 with profiles designed for different priorities. Run them sequentially to limit interference from system load.
 
 ```sh
 sh usage.sh
@@ -84,7 +84,7 @@ sh lowbench.sh > build/low-bench.log
 sh fixedbench.sh > build/fixed-bench.log
 ```
 
-**전체 시험**은 아래와 같다. 자료를 전부 다시 만들면 몇 분 이상 걸린다. `build/`의 기존 벡터를 그대로 쓰는 경우에는 고비용 벤치마크를 반복할 필요가 없다.
+**Full tests.** Regenerating everything takes several minutes or longer. If you use the saved vectors in `build/`, you can skip the expensive benchmarks.
 
 ```sh
 mkdir -p build
@@ -118,6 +118,6 @@ python3 -B audit_local.py
 "$PYTHON" -B replay.py
 ```
 
-`search_dual.py`와 `fixed_scan.py`는 각각 약 29만 및 60만 개 그래프의 실수 근사 탐색을 재현하는 선택 절차다. 이 결과는 보안 수치의 입력으로 신뢰하지 않는다. `choices.py`와 `fixed.py`의 채택 후보를 정수 계산으로 다시 검사한다. 전역 최적성은 주장하지 않는다.
+The optional `search_dual.py` and `fixed_scan.py` scripts repeat floating-point searches over approximately 290,000 and 600,000 graphs, respectively. We recheck the selected profiles in `choices.py` and `fixed.py` with integer arithmetic. The security calculations do not rely on the search estimates. The search establishes no global optimum.
 
-[원본 C++ 서명기](wallet.cpp) · [두 경로 동시 검증](dual.inc) · [고정합 번호 변환](fixed_words.hpp) · [독립 검증기](independent.py) · [공개 데이터 조립](helper.py) · [압축 캐시](compact.py) · [과거 서명 재사용](history.py) · [스트리밍 구현](stream.cpp)
+[Original C++ signer](wallet.cpp) · [Two-path verification](dual.inc) · [Fixed-sum ranking](fixed_words.hpp) · [Independent verifier](independent.py) · [Public data assembly](helper.py) · [Packed cache](compact.py) · [Signature history](history.py) · [Streaming signer](stream.cpp)

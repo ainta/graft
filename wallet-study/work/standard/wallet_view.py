@@ -25,32 +25,27 @@ def change(needle,val):
 change('  return {touch,history,rows};','''  if(d.id===225){
     const extra=%d, each=%d;
     rows.splice(3,0,
-      ["사용한 구간마다 32개 노드",c.kg/n+c.warm+touch*c.fill/n+(1-touch/n)*extra,d.top_bytes+each*touch],
-      ["모든 구간에 32개 노드",c.prep/n+c.warm+extra,d.top_bytes+each*a]);
+      ["32 nodes per region on first use",c.kg/n+c.warm+touch*c.fill/n+(1-touch/n)*extra,d.top_bytes+each*touch],
+      ["32 nodes per region in advance",c.prep/n+c.warm+extra,d.top_bytes+each*a]);
   }
   return {touch,history,rows};'''%(extra,shard))
 change('  el("size").textContent=', '  el("local").hidden = d.id!==225;\n  el("size").textContent=')
-change('기기 응답 + 보조 증명','전체 캐시의 기기 응답 + 보조 증명')
-change('상단만 보관','상단 트리만 보관')
-change('사용한 블록만 보관','사용한 구간 전체 보관')
-change('공개 잎 전체 압축','잎만 압축해 보관')
-change('준비 비용을 회수하는 시점','전체 캐시의 준비 비용 회수')
-change('같은 시드에서 얻는 경로가 메시지마다','각 메시지의 경로가')
+change('Device response + public proof','Full cache · device response + public proof')
 change('.cards{display:grid;grid-template-columns:repeat(3,1fr)', '.cards{display:grid;grid-template-columns:1fr 1fr 1.5fr')
 change('</style>', '''[hidden]{display:none!important}.tablewrap{overflow-x:auto}#local td:nth-child(2){width:auto}#local td:not(:first-child){white-space:nowrap}#local td:first-child{overflow-wrap:normal}
 tbody td:last-child,tbody td:nth-child(2){white-space:nowrap}
-@media(max-width:680px){.cards{grid-template-columns:1fr}.cards div{display:flex;align-items:center;justify-content:space-between;gap:8px}.cards b{font-size:17px}td,th{font-size:12px;white-space:normal;overflow-wrap:anywhere}#local td,#local th{padding:9px 2px}.cards small{font-size:12px}.copy p{font-size:14px}}
+@media(max-width:680px){.cards{grid-template-columns:1fr}.cards div{display:flex;align-items:center;justify-content:space-between;gap:8px}.cards b{font-size:17px}td,th{font-size:12px;white-space:normal;overflow-wrap:normal}#local td,#local th{padding:9px 2px}.cards small{font-size:12px}.copy p{font-size:14px}}
 @media(max-width:344px){#local td,#local th{font-size:11px}}
 </style>''')
 nr=[]
 for i,name in ((1,"leanSPHINCS Standard"),(225,"GRAFT 225"),(220,"GRAFT 220"),(216,"GRAFT 216")):
     r=profiles[i]
     nr.append('<tr><td>%s</td><td>%s</td><td>%s</td><td>%.2f</td><td>%.1f</td></tr>'%(name,format(r['signature_bytes'],','),format(r['cache_bytes'],','),r['sign_ms'],r['verify_us']))
-section='''<section id="local"><div class="label">APPLE M4 &nbsp; / &nbsp; 실측</div>
-<h2>구간마다 32개 노드를 미리 저장하면</h2>
-<p>GRAFT 225는 앱이 공개 데이터 875,990바이트를 보관하면 기기에서 5,397바이트를 받아 서명을 완성합니다. 남은 경로를 다시 계산하는 데 한 건당 7,277회 순열을 더 씁니다.</p>
-<div class="tablewrap"><table><thead><tr><th>후보</th><th>서명 B</th><th>캐시 B</th><th>서명 ms</th><th>검증 µs</th></tr></thead>
+section='''<section id="local"><div class="label">APPLE M4 MACBOOK AIR &nbsp; / &nbsp; MEASUREMENTS</div>
+<h2>Keeping 32 nodes per region</h2>
+<p>For GRAFT 225, an app with 875,990 bytes of public data can complete the signature from a 5,397-byte device response. Recomputing the missing path costs 7,277 extra permutations per signature.</p>
+<div class="tablewrap"><table><thead><tr><th>Profile</th><th>Signature (B)</th><th>Cache (B)</th><th>Sign (ms)</th><th>Verify (µs)</th></tr></thead>
 <tbody>'''+''.join(nr)+'''</tbody></table></div>
-<p class="small">이 표는 위의 예상 서명 횟수와 무관한 실측치입니다. 같은 한 코어에서 240개 메시지·시드 조합에 대해 실행 순서를 섞었습니다. 서명과 검증은 중앙값이며 준비와 통신 시간은 제외했습니다. 사용한 구간에만 32개를 저장하는 경우는 위 표에서 계산한 기댓값입니다.</p></section>'''
+<p class="small">These measurements stay the same as you change the message count above. We randomized the order of the profiles on a single core across 240 message and seed pairs. Signing and verification times are medians and exclude preparation and communication. The earlier table estimates the cost of keeping 32 nodes only in regions used so far.</p></section>'''
 change('<section class="pair">',section+'\n<section class="pair">')
-(here/'COMPARE.html').write_text(doc)
+(here.parents[1]/'COMPARE.html').write_text(doc)

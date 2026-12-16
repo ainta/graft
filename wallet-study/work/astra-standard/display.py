@@ -1,4 +1,4 @@
-"""Self-contained Korean cost explorer. Uses only the local integer records."""
+"""Build the offline cache calculator from the local integer records."""
 from cacheplans import *
 def model(i):
     data=record(i);cost={k:float(value(v)) for k,v in data['cost'].items()}

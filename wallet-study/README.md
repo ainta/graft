@@ -1,56 +1,56 @@
-# 같은 GRAFT 키로 일반 지갑과 자동 서명 지원하기
+# One GRAFT key for wallets and automated signing
 
-2026년 12월 14일 · Apple M4 · 연구용 구현 · [서명 횟수에 따른 비용 계산기](COMPARE.html)
+14 December 2026 · Apple M4 MacBook Air · Research implementation · [Signing cost calculator](COMPARE.html)
 
-**한 주소로 시작해 사용량에 맞춰 캐시를 늘릴 수 있다.** GRAFT 225에서는 시드만 있어도 첫 서명을 만들 수 있다. 자주 쓰는 계정이라면 지갑 앱에 공개 인증 경로를 보관해 서명을 빠르게 만든다. 캐시를 추가하거나 지워도 같은 시드와 메시지에서는 서명이 바이트 단위로 일치한다.
+**A wallet can keep the same address as its signing volume grows.** With GRAFT 225, the seed alone is enough to produce the first signature. For frequently used accounts, the wallet app can speed up signing by caching public authentication paths. Adding or deleting the cache leaves every byte of the signature unchanged for a given seed and message.
 
-[leanSPHINCS의 Standard와 Automated](https://github.com/ethereum/lean-sphincs/blob/27c690a43fef4df2077002ab50bbbd0fd5c79f49/formal/Scheme/Spec.lean#L222-L265)는 서명 형식과 검증기를 공유한다. Standard는 상단 잎 2²⁰개 중 2¹⁰개를 만들고 나머지 영역은 대체 노드로 채운다. Automated는 모든 잎을 만든다. 이 선택이 공개키에 반영된다. 이번 GRAFT에서는 한 프로필 안에서 캐시의 크기가 달라져도 공개키, 서명, 키당 서명 한도가 유지된다. 번호가 다른 프로필끼리는 공개키도 다르다.
+[leanSPHINCS Standard and Automated](https://github.com/ethereum/lean-sphincs/blob/27c690a43fef4df2077002ab50bbbd0fd5c79f49/formal/Scheme/Spec.lean#L222-L265) share a signature format and a verifier. Standard generates 2¹⁰ of the 2²⁰ leaves in the top tree and uses placeholder nodes for the rest. Automated generates every leaf. That choice affects the public key. Within a GRAFT profile, changing the cache size preserves the public key, the signature and the signing limit. Different profile numbers still give different public keys.
 
-## 기존 GRAFT-Wallet과 무엇이 달라지나
+## Comparison with GRAFT-Wallet
 
-| 방식 | 서명 | 시드부터 첫 서명 | 캐시 사용 서명 | 검증 | 이때의 캐시 |
+| Scheme | Signature | First signature from seed | Cached signing | Verification | Full cache |
 |---|---:|---:|---:|---:|---:|
 | leanSPHINCS Standard | 6,772 B | 47.3 ms | 6.06 ms | 70.1 µs | 41,140 B |
 | GRAFT-Wallet | 3,799 B | 1,062.0 ms | 6.08 ms | 71.3 µs | 49,140 B |
 | GRAFT-Wallet-Core | 3,819 B | 854.1 ms | 9.60 ms | 51.6 µs | 49,140 B |
 | GRAFT 225 | 6,677 B | 36.5 ms | 5.40 ms | 66.5 µs | 11,520,470 B |
 
-같은 Apple M4에서 후보를 섞어 측정한 단일 스레드 중앙값이다. 첫 서명은 시드부터 6번, 캐시 사용 서명과 검증은 240번씩 측정했다. 표에서는 각 후보의 전체 캐시를 썼다. 225번의 키 생성과 첫 서명에는 이 캐시를 미리 준비할 필요가 없다.
+These are single-threaded medians from interleaved measurements on the same Apple M4. We measured the first signature from the seed 6 times and cached signing and verification 240 times each. The cached timings use each profile’s full cache. GRAFT 225 can generate a key and sign the first message without preparing that cache.
 
-일반 지갑에서 캐시를 계속 쓸 수 있다면 기존 **GRAFT-Wallet**의 서명이 225번보다 2,878바이트 짧다. **225번**은 새 기기에서 복구해 서명하는 데 걸리는 시간을 약 97% 줄인다. 기존 Wallet의 기준은 키당 130,687회이고 225번은 33,981,680회를 목표로 한다. 225번을 시드와 상단 트리 21,462바이트만 보관하는 방식으로 사용하면 서명에 21.1ms가 걸렸다.
+With a persistent cache, **GRAFT-Wallet** saves 2,878 bytes per signature over GRAFT 225. On a new device, **GRAFT 225** cuts the time from seed recovery to the first signature by about 97%. GRAFT-Wallet targets 130,687 signatures per key and GRAFT 225 targets 33,981,680. With only the seed and the 21,462-byte top tree, GRAFT 225 took 21.1 ms to sign.
 
-## 공개 캐시를 1MB 아래로 줄이면
+## Public caches under 1 MB
 
-| 방식 | 서명 크기 | 앱에 보관하는 캐시 | 서명 중앙값 | 서명 95백분위 | 검증 중앙값 |
+| Scheme | Signature | App cache | Median signing | 95th percentile signing | Median verification |
 |---|---:|---:|---:|---:|---:|
 | leanSPHINCS Standard | 6,772 B | 41,140 B | 5.93 ms | 6.60 ms | 69.5 µs |
 | **GRAFT 225** | **6,677 B** | **875,990 B** | **5.77 ms** | **6.41 ms** | **65.8 µs** |
 | GRAFT 220 | 6,616 B | 865,238 B | 5.89 ms | 6.58 ms | 66.8 µs |
 | GRAFT 216 | 6,333 B | 844,758 B | 6.84 ms | 8.30 ms | 68.8 µs |
 
-캐시 크기를 바꿔 별도로 실시한 실험이다. 같은 실행 파일에 공개 시험 시드 3개와 시드당 메시지 80개를 넣었다. 각 메시지에서 후보와 캐시 크기의 실행 순서를 무작위로 섞었다. 서명과 검증은 한 코어에서 수행했다. 서명 시간에는 앱의 조립 시간이 포함된다. 실물 하드웨어 지갑과의 통신은 측정하지 않았다.
+We varied cache size in a separate experiment. One executable ran all profiles with 3 public test seeds and 80 messages per seed. For each message we randomized the order of the profiles and cache sizes. Signing and verification ran on one core. Signing times include assembly in the app. We did not measure communication with a physical hardware wallet.
 
-225번은 Standard에 비해 서명이 95바이트 짧고, 서명 시간은 0.16ms, 검증 시간은 3.8µs 줄었다. 가장 큰 비용은 추가 저장량이다. 이 구성에서는 Standard의 약 21배를 쓴다. [Vitalik이 비교한 전송량과 연산 비용](https://ethereum-magicians.org/t/notes-on-comparison-between-leansphincs-vs-bonsai-vs-shrincs/30776) 중 전송량 쪽에 비중을 더 두면 216번은 서명에서 439바이트를 절약한다.
+Compared with Standard, GRAFT 225 saves 95 bytes per signature, 0.16 ms per signing operation and 3.8 µs per verification. It uses about 21 times as much storage in this configuration. For applications that give more weight to bandwidth in [Vitalik Buterin’s comparison of bandwidth and computation](https://ethereum-magicians.org/t/notes-on-comparison-between-leansphincs-vs-bonsai-vs-shrincs/30776), GRAFT 216 saves 439 bytes per signature.
 
-## 시드만 있을 때와 자주 서명할 때
+## From the first signature to frequent signing
 
-225번은 키를 만들 때 상단 트리만 계산한다. 첫 서명에서는 메시지가 지정하는 중간 트리와 하단 트리만 계산하므로 나머지 트리의 준비를 나중으로 미룰 수 있다.
+GRAFT 225 builds only the top tree at key generation. The first signature needs just the middle and bottom trees selected by the message. The wallet can build the remaining trees later.
 
-**같은 키로 반복 서명하면** 중간 트리마다 몇 개의 공개 노드를 남길지 고를 수 있다. 보관하는 노드가 적을수록 서명할 때 다시 계산하는 부분이 커진다.
+**For repeated signing with the same key**, the wallet chooses how many public nodes to keep from each middle tree. Keeping fewer nodes means recomputing more of the tree at signing time.
 
-| 225번에 보관하는 자료 | 캐시 크기 | 서명 중앙값 |
+| Data retained for GRAFT 225 | Cache size | Median signing |
 |---|---:|---:|
-| 중간 트리당 16개 노드와 상단 인증 자료 | 703,958 B | 6.24 ms |
-| 중간 트리당 32개 노드와 상단 인증 자료 | 875,990 B | 5.77 ms |
-| 중간 트리당 64개 노드와 상단 인증 자료 | 1,220,054 B | 5.55 ms |
-| 전체 공개 인증 자료 | 11,520,470 B | 5.29 ms |
+| 16 nodes per middle tree and top-level authentication data | 703,958 B | 6.24 ms |
+| 32 nodes per middle tree and top-level authentication data | 875,990 B | 5.77 ms |
+| 64 nodes per middle tree and top-level authentication data | 1,220,054 B | 5.55 ms |
+| All public authentication data | 11,520,470 B | 5.29 ms |
 
-32개씩 보관하면 전체 캐시의 7.6%만 사용하고 서명 한 건에 0.48ms가 더 든다. 이 캐시를 처음부터 미리 만드는 데는 10개 스레드로 1.71초가 걸렸다. 앱에 캐시가 있으면 기기는 시드와 메시지로 5,397바이트를 만들고, 앱에서 공개 자료를 더해 6,677바이트 서명을 완성한다. 별도 Python 코드로도 동일한 서명을 조립했다.
+Keeping 32 nodes per tree uses 7.6% of the full cache and adds 0.48 ms per signature. Building this cache from scratch took 1.71 seconds with 10 threads. The device derives 5,397 bytes from the seed and message. The app adds public data from its cache to complete the 6,677-byte signature. An independent Python implementation assembled the same signature.
 
-## 검증과 보안
+## Verification and security
 
-225번은 길이가 15인 두 그래프 경로를 나란히 검증한다. 두 루트를 하나로 결합하고 세 단계의 WOTS 서명과 머클 경로로 인증한다. 검증에 필요한 Keccak-f 순열은 861회다. 비교 대상인 [leanSPHINCS](https://github.com/ethereum/lean-sphincs/tree/27c690a43fef4df2077002ab50bbbd0fd5c79f49)는 920회를 쓴다.
+GRAFT 225 verifies two graph paths of length 15 in parallel. It combines their roots and authenticates the result with three layers of WOTS signatures and Merkle paths. Verification takes 861 Keccak-f permutations, compared with 920 for [leanSPHINCS](https://github.com/ethereum/lean-sphincs/tree/27c690a43fef4df2077002ab50bbbd0fd5c79f49).
 
-키당 33,981,680회, 사용자 최대 2⁴⁰명을 가정했다. 고전적 이상 순열 모델에서 확장한 보안식으로 계산하면 225번의 계수는 단일 사용자 159.69비트, 다중 사용자 159.32비트에 해당한다. 서명 횟수를 두 배로 늘리면 다중 사용자 계산값은 148.75비트로 낮아진다. **새 구조의 전체 Lean 보안 증명은 아직 없다.** 세 단계 인증, 두 경로의 공개 확률, 식별자와 공개 캐시가 포함된 보안 게임까지 증명해야 한다.
+We assume 33,981,680 signing requests per key and up to 2⁴⁰ users. In the classical ideal-permutation model, the extended formula gives estimated security coefficients of 159.69 bits for one user and 159.32 bits for multiple users, expressed as negative base-two logarithms. Doubling the signing limit lowers the multi-user estimate to 148.75 bits. **GRAFT 225 still needs a full Lean proof.** It must cover three-layer authentication, joint disclosure along both paths and a security game that includes identifiers and the public cache.
 
-[Astra 실험 보고서](work/astra-standard/RESULT.md) · [실험 방법과 재현 명령](METHODS.md) · [첫 병렬 경로 실험](DUAL.md) · [단일 그래프 실험](EARLIER.md)
+[Astra report](work/astra-standard/RESULT.md) · [Methods and reproduction instructions](METHODS.md) · [First parallel-path experiment](DUAL.md) · [Single-graph experiments](EARLIER.md)
