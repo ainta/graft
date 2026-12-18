@@ -16,9 +16,9 @@ a:hover{color:var(--ink)}
 :focus-visible{outline:2px solid var(--guard);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
-header{text-align:center;padding:36px 0 44px}
+header{text-align:center;padding:32px 0 34px}
 h1{margin:0;font:400 clamp(56px,13vw,84px)/1 var(--serif);letter-spacing:.02em}
-.specimen{margin:20px auto 26px;max-width:460px}
+.specimen{margin:18px auto 24px;max-width:400px}
 .specimen img{display:block;width:100%;height:auto}
 nav{display:flex;justify-content:center;gap:clamp(20px,9vw,72px);flex-wrap:wrap}
 nav a{font:600 14px/1 var(--mono);color:var(--ink);text-decoration:none;padding:9px 16px;border:1px solid var(--ink);border-radius:4px;background:var(--wash)}
@@ -26,46 +26,48 @@ nav a:hover{background:var(--ink);color:var(--paper)}
 
 h2{margin:44px 0 14px;font:400 28px/1.15 var(--serif);letter-spacing:-.01em;text-wrap:balance}
 h3{margin:30px 0 10px;font:600 16px/1.3 var(--sans)}
-h4{margin:0 0 8px;font:400 14px/1.3 var(--sans);color:var(--soft)}
 p{margin:0 0 12px}
-hr{border:0;border-top:1px dashed #9fb0a4;margin:48px 0 0}
-ul{margin:0 0 12px;padding-left:22px}
-li{margin:5px 0}
-.props{list-style:none;padding-left:4px}
-.props li{display:grid;grid-template-columns:22px 1fr}
-.props li::before{font:600 16px/1.5 var(--mono)}
-.props .plus::before{content:"+";color:var(--green)}
-.props .minus::before{content:"\2212";color:var(--guard)}
-
+#scheme{margin-top:0}
+#scheme + p{font:400 19px/1.5 var(--serif)}
+.note,.links{font-size:14px;color:var(--soft)}
+.resources{list-style:none;margin:0;padding:0}
+.resources li{margin:5px 0}
+sup{font-size:.74em;line-height:0}
 .scroll{overflow-x:auto;margin:0 0 14px}
-table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
-th,td{padding:7px 18px;text-align:right;border-bottom:1px solid var(--rule)}
-th:first-child{text-align:left;padding-left:0}
-thead th{font-size:13px;font-weight:600;color:var(--soft);border-bottom:1px solid #9fb0a4}
-tbody th{font-weight:600}
-td small{font-size:.85em;color:var(--soft)}
-tr.ref th,tr.ref td{color:var(--soft);font-weight:400}
-
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--rule)}
+th{font-weight:500;line-height:1.3}
+th:first-child{text-align:left;padding-left:0;width:25%}
+thead th{font-size:13px;font-weight:600;vertical-align:bottom;color:var(--soft);border-bottom:1px solid #9fb0a4}
+thead .baseline{width:28%}
+thead .focus{color:var(--green)}
+tbody td{white-space:nowrap}
+tbody td:nth-child(2){font-weight:600;color:var(--green)}
+td small{font-size:.85em;color:var(--soft);font-weight:400}
+.group th{padding:16px 0 6px;font:600 13px/1.4 var(--sans);color:var(--soft);border-bottom:1px solid var(--rule)}
 .cite{position:relative}
 pre{margin:0;padding:14px 16px;background:var(--wash);border-radius:4px;font:13px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
-.cite button{position:absolute;top:8px;right:8px;font:600 12px/1 var(--mono);color:var(--ink);background:var(--paper);border:1px solid var(--ink);border-radius:4px;padding:6px 9px;cursor:pointer}
+.cite button{position:absolute;top:8px;right:8px;width:6.3em;height:2.4em;line-height:1;display:flex;align-items:center;justify-content:center;font:600 12px/1 var(--mono);color:var(--ink);background:var(--paper);border:1px solid var(--ink);border-radius:4px;padding:0;cursor:pointer}
 .cite button:hover{background:var(--ink);color:var(--paper)}
 
 th:last-child,td:last-child{padding-right:0}
-@media(max-width:590px){
+@media(max-width:630px){
   main{padding:6px 16px 40px}
   header{padding:24px 0}
   nav{gap:clamp(12px,6vw,30px)}
   nav a{padding:10px 14px}
   h2{margin-top:30px}
-  th,td{padding:8px 5px}
-  table{font-size:clamp(12px,3.4vw,15px)}
-  thead th{font-size:12px}
-  tr.ref th span{display:block;font-size:.9em}
+  #scheme + p{font-size:18px}
+  th,td{padding:8px 3px}
+  table{font-size:clamp(12px,3.3vw,15px)}
+  thead th{font-size:clamp(11px,3.1vw,13px)}
+  .baseline span{display:block;font-size:.93em}
   pre{padding:12px;font-size:12px}
 }
-@media(max-width:355px){
+@media(max-width:365px){
+  main{padding-inline:12px}
   nav a{padding:10px}
-  th,td{padding:7px 3px}
-  thead th{font-size:11px}
+  th,td{padding:7px 2px}
+  table{font-size:11px}
+  thead th{font-size:10.5px}
 }

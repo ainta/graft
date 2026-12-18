@@ -6,9 +6,11 @@ Open [index.html](index.html) locally, or run the following command at the repos
 python3 -m http.server 4174 --bind 127.0.0.1 --directory site
 ```
 
-The page uses the [GRAFT-160 manuscript](../v3/output/pdf/GRAFT-160.pdf), [median setup and signing times](../v3/result/timing.json) and [paired verification times](../v3/result/vector.json). The benchmarks ran on an Apple M4 MacBook Air. Both tables use the Automated quota. Signing and verification used one thread. Setup used ten.
+The homepage compares GRAFT Wallet-Core and Wallet with leanSPHINCS-160 Standard at 130,687 signing requests per target key. It uses [the pinned research snapshot](https://github.com/ainta/graft/tree/c5c74d93c560511749d02f54873453f1c16cf019) for the [AWS medians](../experiments/ethereum160/simd/measurements/native-summary.csv) and [formal statements](../v3/lean/Graft/FastTargets.lean). The two machines use the same optimized Keccak routines for both schemes on each architecture. The build column uses four cores. The other operations use one.
 
-The homepage links directly to the PDF and to the corresponding source, proofs and test vectors on GitHub. Run `python3 tools/site_downloads.py` to refresh the PDF and offline packages. The citation follows the 14 December 2026 manuscript by Sunghyeon Jo (QED).
+The manuscript by Sunghyeon Jo (QED) is dated 17 December 2026. The [PDF](downloads/GRAFT-160.pdf) matches the [standalone LaTeX source](../v3/paper/GRAFT-160.tex). Run `python3 tools/site_downloads.py` from the repository root to refresh the local downloads. The page links to the PDF and to source files on GitHub.
+
+Run `python3 tools/check_homepage.py` to check the tables, source links and paper metadata before publishing.
 
 ## Publishing
 

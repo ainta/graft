@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GRAFT</title>
-<meta name="description" content="GRAFT is a stateless hash-based signature scheme.">
+<title>GRAFT · Stateless hash-based signatures</title>
+<meta name="description" content="GRAFT uses guarded sharing to shorten stateless hash-based signatures. Wallet-Core has 40-byte public keys and 3,819-byte signatures.">
 <meta name="author" content="Sunghyeon Jo">
-<meta name="citation_title" content="GRAFT: Short and Efficient Stateless Hash-Based Signatures via Guarded Sharing">
+<meta name="citation_title" content="GRAFT: Short Stateless Hash-Based Signatures via Guarded Sharing">
 <meta name="citation_author" content="Sunghyeon Jo">
 <meta name="citation_author_institution" content="QED">
-<meta name="citation_publication_date" content="2026/12/14">
+<meta name="citation_publication_date" content="2026/12/17">
 <meta name="citation_pdf_url" content="https://graftsig.org/downloads/GRAFT-160.pdf">
+<link rel="canonical" href="https://graftsig.org/">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -24,73 +25,101 @@
 </figure>
 <nav aria-label="Materials">
 <a href="downloads/GRAFT-160.pdf">paper</a>
-<a href="https://github.com/ainta/graft">code</a>
-<a href="https://github.com/ainta/graft/tree/main/v3/lean">Lean</a>
+<a href="https://github.com/ainta/graft/tree/c5c74d93c560511749d02f54873453f1c16cf019">code</a>
+<a href="https://github.com/ainta/graft/tree/c5c74d93c560511749d02f54873453f1c16cf019/v3/lean">Lean</a>
 </nav>
 </header>
 
-<h2>core properties</h2>
-<ul class="props">
-<li class="plus">Stateless and hash-based.</li>
-<li class="plus">Short signatures.</li>
-<li class="plus">Fast verification.</li>
-<li class="minus">Slow key generation.</li>
-<li class="plus">Proofs checked in Lean.</li>
-</ul>
+<section aria-labelledby="scheme">
+<h2 id="scheme">Guarded sharing</h2>
+<p>GRAFT is a stateless hash-based signature scheme. Each signature opens a path through a graph of small Merkle trees. A separate hash chain guards each edge entering a shared subtree.</p>
 
-<h3 id="sizes">sizes</h3>
+<h3 id="sizes">Wallet-Core</h3>
+<p>Compared with <a href="https://github.com/ethereum/lean-sphincs/tree/27c690a43fef4df2077002ab50bbbd0fd5c79f49">leanSPHINCS-160 Standard</a>, Wallet-Core saves 2,953 bytes per signature and 529 Keccak-<i>f</i> permutations per verification. The trade-off is slower key generation and signing.</p>
 <div class="scroll">
 <table aria-labelledby="sizes">
-<thead><tr><th>profile</th><th>public key</th><th>signature</th></tr></thead>
+<thead>
+<tr>
+<th scope="col">Metric</th>
+<th scope="col" class="focus">Wallet-<wbr>Core</th>
+<th scope="col" class="baseline"><span>leanSPHINCS</span> Standard</th>
+<th scope="col">Wallet</th>
+</tr>
+</thead>
 <tbody>
-<tr><th>Relay</th><td>40 <small>bytes</small></td><td>3,981 <small>bytes</small></td></tr>
-<tr><th>Short</th><td>40 <small>bytes</small></td><td>3,090 <small>bytes</small></td></tr>
-<tr><th>Swift</th><td>40 <small>bytes</small></td><td>3,961 <small>bytes</small></td></tr>
-<tr><th>Verify</th><td>40 <small>bytes</small></td><td>4,467 <small>bytes</small></td></tr>
-<tr class="ref"><th>leanSPHINCS <span>Automated</span></th><td>40 <small>bytes</small></td><td>6,772 <small>bytes</small></td></tr>
+<tr><th scope="row">Signature</th><td>3,819 <small>B</small></td><td>6,772 <small>B</small></td><td>3,799 <small>B</small></td></tr>
+<tr><th scope="row">Verification<br>permutations</th><td>391</td><td>920</td><td>567</td></tr>
+<tr><th scope="row">Cached tree</th><td>49,140 <small>B</small></td><td>41,140 <small>B</small></td><td>49,140 <small>B</small></td></tr>
 </tbody>
 </table>
 </div>
+<p class="note">All three use 40-byte public keys and 40-byte messages. The limit is 130,687 signing requests per key. GRAFT Wallet trades some verification speed for faster signing with a cached tree.</p>
+</section>
 
-<h3 id="performance">performance</h3>
-<h4>Apple M4 MacBook Air</h4>
+<section aria-labelledby="performance">
+<h2 id="performance">Performance</h2>
 <div class="scroll">
-<table aria-labelledby="performance">
-<thead><tr><th>profile</th><th>keygen</th><th>signing</th><th>verifying</th></tr></thead>
+<table aria-labelledby="performance" aria-describedby="timing">
+<thead>
+<tr>
+<th scope="col">Operation</th>
+<th scope="col" class="focus">Wallet-<wbr>Core</th>
+<th scope="col" class="baseline"><span>leanSPHINCS</span> Standard</th>
+<th scope="col">Wallet</th>
+</tr>
+</thead>
 <tbody>
-<tr><th>Relay</th><td>25.72 <small>s</small></td><td>20.19 <small>ms</small></td><td>52.6 <small>µs</small></td></tr>
-<tr><th>Short</th><td>55.25 <small>s</small></td><td>37.58 <small>ms</small></td><td>73.0 <small>µs</small></td></tr>
-<tr><th>Swift</th><td>58.48 <small>s</small></td><td>6.56 <small>ms</small></td><td>72.0 <small>µs</small></td></tr>
-<tr><th>Verify</th><td>47.34 <small>s</small></td><td>20.17 <small>ms</small></td><td>39.7 <small>µs</small></td></tr>
-<tr class="ref"><th>leanSPHINCS <span>Automated</span></th><td>8.67 <small>s</small></td><td>6.95 <small>ms</small></td><td>74.0 <small>µs</small></td></tr>
+<tr class="group"><th scope="rowgroup" colspan="4">AWS Graviton4</th></tr>
+<tr><th scope="row">Build from seed</th><td>442.3 <small>ms</small></td><td>22.1 <small>ms</small></td><td>548.7 <small>ms</small></td></tr>
+<tr><th scope="row">Cached sign</th><td>19.12 <small>ms</small></td><td>12.08 <small>ms</small></td><td>11.32 <small>ms</small></td></tr>
+<tr><th scope="row">Verify one</th><td>90.6 <small>µs</small></td><td>152.8 <small>µs</small></td><td>125.6 <small>µs</small></td></tr>
+<tr><th scope="row">Verify 16</th><td>959.1 <small>µs</small></td><td>2,128.5 <small>µs</small></td><td>1,359.2 <small>µs</small></td></tr>
+</tbody>
+<tbody>
+<tr class="group"><th scope="rowgroup" colspan="4">Intel Xeon 8488C</th></tr>
+<tr><th scope="row">Build from seed</th><td>150.7 <small>ms</small></td><td>7.4 <small>ms</small></td><td>182.9 <small>ms</small></td></tr>
+<tr><th scope="row">Cached sign</th><td>6.96 <small>ms</small></td><td>4.01 <small>ms</small></td><td>3.94 <small>ms</small></td></tr>
+<tr><th scope="row">Verify one</th><td>59.2 <small>µs</small></td><td>71.2 <small>µs</small></td><td>81.1 <small>µs</small></td></tr>
+<tr><th scope="row">Verify 16</th><td>351.5 <small>µs</small></td><td>737.7 <small>µs</small></td><td>484.6 <small>µs</small></td></tr>
 </tbody>
 </table>
 </div>
+<p class="note" id="timing">Median times on AWS bare-metal instances. Building the key and cache from a 32-byte seed used four cores. Signing and verification used one. The last row on each processor gives the total for 16 signatures under distinct keys.</p>
+<p class="links"><a href="https://github.com/ainta/graft/tree/c5c74d93c560511749d02f54873453f1c16cf019/experiments/ethereum160/simd">Benchmark</a> · <a href="https://github.com/ainta/graft/tree/c5c74d93c560511749d02f54873453f1c16cf019/experiments/ethereum160/simd/measurements">Data</a> · <a href="https://github.com/ainta/graft/tree/c5c74d93c560511749d02f54873453f1c16cf019/v3#measured-profiles">Apple M4 MacBook Air</a></p>
+</section>
 
-<hr>
+<section aria-labelledby="security">
+<h2 id="security">Security</h2>
+<p>For Wallet-Core, the probability of a strong forgery is at most <i>q</i>/2<sup>159</sup> for one user and <i>q</i>/2<sup>140</sup> for up to 2<sup>40</sup> users in the classical random permutation model.</p>
+<p class="note">The work <i>q</i> counts direct permutation queries and final verification. For multiple users it also counts all signing requests. The limit applies to the target key. <a href="https://github.com/ainta/graft/blob/c5c74d93c560511749d02f54873453f1c16cf019/v3/lean/Graft/FastTargets.lean">Lean proofs</a> cover the byte-level scheme. <a href="https://github.com/ainta/graft/blob/c5c74d93c560511749d02f54873453f1c16cf019/v3/lean/AUDIT-SCOPE.md">Proof scope</a> · <a href="https://github.com/ainta/graft/tree/c5c74d93c560511749d02f54873453f1c16cf019/experiments/ethereum160#signing-beyond-the-quota">Beyond the limit</a></p>
+<p>For higher signing volumes, <a href="https://github.com/ainta/graft/tree/c5c74d93c560511749d02f54873453f1c16cf019/v3">GRAFT Relay</a> supports 33,981,680 requests per key with a 3,981-byte signature and 399 verification permutations.</p>
+</section>
 
-<h2>resources</h2>
-<ul>
-<li>paper · <a href="downloads/GRAFT-160.pdf">PDF</a> · <a href="https://github.com/ainta/graft/blob/main/v3/paper/GRAFT-160.tex">LaTeX</a></li>
-<li>reference implementation · <a href="https://github.com/ainta/graft/tree/main/v3/reference">Python</a> · <a href="https://github.com/ainta/graft/tree/main/v3/native">C++</a></li>
-<li><a href="https://github.com/ainta/graft/tree/main/v3/lean">Lean proofs</a></li>
-<li><a href="https://github.com/ainta/graft/tree/main/v3/result/test-a">test vectors</a></li>
+<section aria-labelledby="resources">
+<h2 id="resources">Resources</h2>
+<ul class="resources">
+<li><a href="downloads/GRAFT-160.pdf">Paper</a> · <a href="https://github.com/ainta/graft/blob/eprint-v1/v3/paper/GRAFT-160.tex">LaTeX</a></li>
+<li><a href="https://github.com/ainta/graft/tree/c5c74d93c560511749d02f54873453f1c16cf019/v3/reference">Python</a> · <a href="https://github.com/ainta/graft/tree/c5c74d93c560511749d02f54873453f1c16cf019/v3/native">C++</a> · <a href="https://github.com/ainta/graft/tree/c5c74d93c560511749d02f54873453f1c16cf019/v3/result/test-a">Test vectors</a></li>
+<li><a href="https://github.com/ainta/graft/tree/c5c74d93c560511749d02f54873453f1c16cf019/experiments/ethereum160">Ethereum experiments</a> · <a href="https://github.com/ainta/graft/tree/c5c74d93c560511749d02f54873453f1c16cf019/wallet-study">Wallet study</a></li>
 </ul>
+</section>
 
-<h2>citation</h2>
+<section aria-labelledby="citation">
+<h2 id="citation">Citation</h2>
 <p>Sunghyeon Jo · QED</p>
 <div class="cite">
 <button type="button" id="copy" aria-live="polite">copy</button>
 <pre id="bib">@misc{graft2026,
   author = {Sunghyeon Jo},
-  title  = {{GRAFT}: Short and Efficient
-    Stateless Hash-Based Signatures
-    via Guarded Sharing},
+  title  = {{GRAFT}: Short Stateless
+    Hash-Based Signatures via
+    Guarded Sharing},
   year   = {2026},
   url    = {https://graftsig.org/},
-  note   = {Preprint, 14 December 2026}
+  note   = {Preprint, 17 Dec 2026}
 }</pre>
 </div>
+</section>
 </main>
 <script>
 document.getElementById('copy').addEventListener('click', async function () {
