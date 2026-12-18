@@ -1,0 +1,10 @@
+{
+  "instance_type": "c7i.metal-24xl",
+  "ami": {
+    "image": "ami-0a084a1652a5603a3",
+    "device": "/dev/sda1",
+    "name": "ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-20261211"
+  },
+  "zone": "us-east-1a",
+  "source_sha256": "1df930808d6975ff44c62fb1b77598ed6227432e9b88feac26b4c11fd774c0c4"
+}

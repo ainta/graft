@@ -1,4 +1,4 @@
-"""Shared coverage diagnostic for the four fixed profiles. No security theorem is inferred."""
+"""Shared coverage diagnostic for the five fixed profiles. No security theorem is inferred."""
 import csv
 import json
 from math import log2
@@ -76,17 +76,21 @@ def main():
     output = csv.writer(sys.stdout, lineterminator="\n")
     output.writerow(["profile", "multiple", "requests", "index_bits", "tail_last",
                      "split", "mean_coverage_bits", "max_coverage_bound_bits_2pow40"])
-    for label, h, number, source in [("Standard", 20, 72, "wallet"),
-                                     ("Automated", 30, 68, "parameters")]:
+    for label, h, ids, source in [("Standard", 20, (77, 72), "wallet"),
+                                  ("Automated", 30, (68,), "parameters")]:
         rows = json.loads((V3 / "result" / (source+".json")).read_text())["profiles"]
-        row = next(r for r in rows if r["id"] == number)
+        row = next(r for r in rows if r["id"] == ids[0])
         c = row["certificate"]
         quota = c["requests"]
         output.writerows(run("leanSPHINCS "+label, quota, h, 1 << (256+h-30)))
         sys.stdout.flush()
-        output.writerows(run("GRAFT "+row["name"], quota, c["params"]["h"],
-                             int(c["message_limit"],16), c["params"]))
-        sys.stdout.flush()
+        for ident in ids:
+            instance = next(r for r in rows if r["id"] == ident)
+            cert = instance["certificate"]
+            assert cert["requests"] == quota
+            output.writerows(run("GRAFT "+instance["name"], quota, cert["params"]["h"],
+                                 int(cert["message_limit"], 16), cert["params"]))
+            sys.stdout.flush()
 
 
 if __name__ == "__main__":

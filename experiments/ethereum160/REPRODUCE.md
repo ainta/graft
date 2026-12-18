@@ -2,7 +2,13 @@
 
 Use only the public deterministic test inputs in this repository. Everything below runs locally. The tests use no RPC, live wallet or transaction submission.
 
-The recorded runs used macOS on an Apple M4 MacBook Air with 24 GiB of memory, Apple Clang 17, Python 3.13 and Rust 1.98.0. The CPU also ran other workloads. Use the same compiler and machine for both rows of each timing comparison.
+## Native verification on AWS
+
+The [native study](simd/) provides the build, public fixtures and raw CSVs. Run `python3 simd/check.py` from this directory to reproduce the summaries without an AWS account. The [experimental leanVM extension](leanvm-extension/) has its own proof replay.
+
+## Earlier experiments on an Apple M4 MacBook Air
+
+The earlier runs used macOS on an Apple M4 MacBook Air with 24 GiB of memory, Apple Clang 17, Python 3.13 and Rust 1.98.0. The CPU also ran other workloads. Use the same compiler and machine for both rows of each timing comparison.
 
 From the repository root, create an environment and check the published measurements.
 

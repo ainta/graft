@@ -1,0 +1,21 @@
+{
+  "samples_per_seed": 80,
+  "seeds": [
+    0,
+    37,
+    93
+  ],
+  "verification_repeats": 16,
+  "pinned_cpus": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "machine": "x86_64",
+  "kernel": "7.0.0-1021-aws",
+  "widths": {
+    "original": 1,
+    "tuned": 8
+  }
+}

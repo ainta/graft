@@ -140,9 +140,9 @@ def lifetime():
     series = defaultdict(list)
     for row in rows(D / "lifetime.csv"):
         series[row["profile"]].append(row)
-    assert len(series) == 4
+    assert len(series) == 5
     for name, group in series.items():
-        q = 130687 if name.endswith(("Standard", "Wallet")) else 33981680
+        q = 130687 if name.endswith(("Standard", "Wallet", "Wallet-Core")) else 33981680
         assert [int(r["requests"]) for r in group] == [q, 2*q, 4*q, 10*q]
         mean = [float(r["mean_coverage_bits"]) for r in group]
         maximum = [float(r["max_coverage_bound_bits_2pow40"]) for r in group]

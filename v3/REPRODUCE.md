@@ -1,6 +1,6 @@
 # Reproducing the GRAFT-160 snapshot
 
-Start in the extracted package directory. The [HTML comparison](output/GRAFT-160.html) opens locally without a server or network access. Its two download buttons export the evidence embedded in the page. The [article](paper/GRAFT-160.tex) is a standalone LaTeX source file. It can be typeset without the rest of this package.
+Start in the extracted package directory. The [HTML comparison](output/GRAFT-160.html) opens locally without a server or network access. Its two download buttons export the evidence embedded in the page. The [paper source](https://github.com/ainta/graft/blob/eprint-v1/v3/paper/GRAFT-160.tex) is a standalone LaTeX file.
 
 ## Evidence already in the package
 
@@ -17,7 +17,7 @@ Start in the extracted package directory. The [HTML comparison](output/GRAFT-160
 | Logged Lean build and axiom inventory | `lean/logs` |
 | Generator, scalar signature, public-tree and proof replay reports | `result/generation.log`, `result/crosscheck-final.log`, `result/roots.log`, `result/replay.log` |
 
-The raw files contain only public regression fixtures. Each native `pID.raw` is a concatenation of records with a 40-byte public key, 40-byte message and fixed-size signature. `pID.pk` and `pID.sig` are the first public key and signature. Profile IDs 0 and 1 are local labels for leanSPHINCS Automated and Standard. GRAFT IDs 61–68 and 71–77 are sparse, with the actual list in Table 2 of the paper.
+The raw files contain only public regression fixtures. Each native `pID.raw` is a concatenation of records with a 40-byte public key, 40-byte message and fixed-size signature. `pID.pk` and `pID.sig` are the first public key and signature. Profile IDs 0 and 1 are local labels for leanSPHINCS Automated and Standard. GRAFT IDs 61–68 and 71–77 are sparse, with the full list in the [parameter table](README.md#measured-profiles).
 
 ## Reading stored results
 
@@ -32,6 +32,7 @@ python3 src/linkage.py
 python3 src/fast_targets.py --check
 python3 lean/scripts/audit.py lean/logs/audit.log
 python3 paper/article.py --check
+python3 paper/check_tables.py --recompute
 python3 src/check.py result/test-a --sign
 ```
 
@@ -96,11 +97,12 @@ To generate fresh proofs from the distributed witnesses, use `sh vm/bench.sh`, `
 
 ## Rebuilding the paper and interactive page
 
-```sh
+The [paper release](https://github.com/ainta/graft/tree/eprint-v1/v3/paper) includes the standalone TeX file. From the v3 directory of that release, run
+
+~~~sh
 python3 site/build.py
-python3 paper/article.py
 mkdir -p output/pdf
 tectonic --outdir output/pdf paper/GRAFT-160.tex
-```
+~~~
 
-The paper generator inserts tables from the archived results into `paper/article.in`. Its interpretive prose describes this snapshot. Review those sentences before reusing it with measurements from a different machine. To typeset the archived standalone source directly, only the last two commands are needed. Optional browser checks in `site/test.py` use Playwright and Chromium.
+The program `paper/article.py --check` compares the theorem constants with `result/bounds.json`. The separate `paper/check_tables.py --recompute` command rebuilds the two occupancy vectors from the local counting rules, compares them with the Lean constants, and checks the paper’s rates, costs and rounding. Neither command edits the TeX file.

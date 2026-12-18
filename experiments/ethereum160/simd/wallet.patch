@@ -1,0 +1,395 @@
+--- a/wallet-study/code/sponge.hpp
++++ b/wallet-study/code/sponge.hpp
+@@ -26,14 +26,14 @@
+   if (!cond) throw std::invalid_argument(msg);
+ }
+ inline u64 rotl(u64 x,int n){ return (x<<n) | (x>>(64-n)); }
+-inline void permute(u64 a[25]){
+-  static constexpr u64 rc[24]={
++inline constexpr u64 rc[24]={
+    0x0000000000000001ULL,0x0000000000008082ULL,0x800000000000808aULL,0x8000000080008000ULL,
+    0x000000000000808bULL,0x0000000080000001ULL,0x8000000080008081ULL,0x8000000000008009ULL,
+    0x000000000000008aULL,0x0000000000000088ULL,0x0000000080008009ULL,0x000000008000000aULL,
+    0x000000008000808bULL,0x800000000000008bULL,0x8000000000008089ULL,0x8000000000008003ULL,
+    0x8000000000008002ULL,0x8000000000000080ULL,0x000000000000800aULL,0x800000008000000aULL,
+    0x8000000080008081ULL,0x8000000000008080ULL,0x0000000080000001ULL,0x8000000080008008ULL};
++inline void permute_ref(u64 a[25]){
+   static constexpr int rho[25]={0,1,62,28,27,36,44,6,55,20,3,10,43,25,39,41,45,15,21,8,18,2,61,56,14};
+   for (int round=0;round<24;round++){
+     u64 c[5],d[5],b[25];
+@@ -50,6 +50,31 @@
+     for (int i=0;i<25;i++) a[i]=b[i]^((~b[i/5*5+(i+1)%5])&b[i/5*5+(i+2)%5]);
+     a[0]^=rc[round];
+   }
++}
++} // namespace hf
++#include "native.hpp"
++#ifdef FAST_INTEL
++#include "cyclic.hpp"
++#endif
++namespace hf {
++inline void permute(u64 a[25]){
++#if defined(FAST_ARM) && defined(NEO_SCALAR)
++  fast::graft_scalar(a,rc);
++#elif defined(FAST_ARM) && defined(NEO_PAIR)
++  permute_ref(a);
++#elif defined(FAST_ARM)
++  fast::keccak_arm(a,0);
++#elif defined(FAST_INTEL) && !defined(KEEP_SCALAR)
++#if defined(X86_PERM6)
++  cyclic::permutation(a);
++#elif defined(X86_PERM4)
++  cyclic::four(a);
++#else
++  fast::keccak_one(a);
++#endif
++#else
++  permute_ref(a);
++#endif
+ }
+ struct Span {
+   const byte* p;
+--- a/wallet-study/native/common.hpp
++++ b/wallet-study/native/common.hpp
+@@ -1,6 +1,6 @@
+ #pragma once
+ #include "../code/sponge.hpp"
+-#if defined(__ARM_FEATURE_SHA3) && defined(__aarch64__) && !defined(GS_SCALAR)
++#if defined(FAST_ARM)
+ #include "keccak2.hpp"
+ #define GS_SIMD 1
+ #else
+@@ -130,7 +130,7 @@
+             if(i==16)pad|=u64(1)<<63;
+             a[i]=Duo{x|pad,z|pad};
+         }
+-        keccak2(a);
++        fast::keccak(a);
+         #pragma unroll
+         for(unsigned i=0;i<(N+7)/8;i++){
+             u64 x=a[i][0],z=a[i][1];
+@@ -196,7 +196,7 @@
+         y[base+2]=data[2]|vdupq_n_u64(pad);
+         }
+         y[16]=vdupq_n_u64(u64(1)<<63);
+-        keccak2(y);
++        fast::keccak(y);
+         data[0]=y[0];data[1]=y[1];data[2]=y[2]&vdupq_n_u64(mask);
+     }
+     #pragma unroll
+@@ -233,16 +233,16 @@
+ }
+ template<class Point>using Layers=std::vector<std::vector<Point>>;
+ // Retain public tree levels at the selected maximum depth, then every stride levels.
+-template<class Point,class LeafFn,class PairFn,class SingleFn>
++template<class Point,unsigned LeafWidth=2,class LeafFn,class PairFn,class SingleFn>
+ Layers<Point> maketree(Hash& h,int levels,unsigned nt,LeafFn leaf,PairFn pair,SingleFn one,int stride=2,int deepest=20) {
+     Layers<Point> tree(levels+1);
+     unsigned n=1u<<levels;
+     tree[0].resize(n);
+     constexpr unsigned block=128;
+     jobs((n+block-1)/block,nt,h,[&](Hash& H,unsigned k) {
+-        for(unsigned i=k*block;i<std::min(n,(k+1)*block);i+=2) {
++        for(unsigned i=k*block;i<std::min(n,(k+1)*block);i+=LeafWidth) {
+             auto p=leaf(H,i);
+-            tree[0][i]=p[0];tree[0][i+1]=p[1];
++            for(unsigned l=0;l<LeafWidth;l++)tree[0][i+l]=p[l];
+         }
+     });
+     for(int j=1;j<=levels;j++){
+@@ -275,3 +275,5 @@
+ }
+ }
+
++
++#include "wide.hpp"
+--- a/wallet-study/native/gs.hpp
++++ b/wallet-study/native/gs.hpp
+@@ -186,7 +186,13 @@
+         return {norm(h.h<width>(A(WLEAF,first),Span(out[0].data(),one.size()))),
+                 norm(h.h<width>(A(WLEAF,first+1),Span(out[1].data(),two.size())))};
+     }
++#if FAST_NATIVE
++#include "graft-keys.inc"
++#endif
+     Point leaf(Hash& h,u32 i)const{
++#if FAST_NATIVE
++        if(p.w.size()<=80)return single_leaf(h,i);
++#endif
+         auto v=h.xof(width*p.w.size(),A(WSEEDS,i),seed);
+         for(unsigned k=0;k<p.w.size();k++){
+             Point x=norm(hf::read<width>(v.data()+k*width));
+@@ -201,8 +207,13 @@
+     void keygen(Hash& h,const B32& s,unsigned threads) {
+         check(p.w.size()<=80,"digit bound");
+         setup(h,s);
++#if FAST_NATIVE
++        cache=maketree<Point,fast::W>(h,p.a,threads,
++            [&](Hash& g,u32 i){return key_batch(g,i);},
++#else
+         cache=maketree<Point>(h,p.a,threads,
+             [&](Hash& g,u32 i){return keys(g,i);},
++#endif
+             [&](Hash& g,int z,u32 i,const Point* q){
+                 return norm(g.pair<1,width>(join(Two<32>{A(PARENT,i,0,z),A(PARENT,i+1,0,z)},
+                        Two<2*width>{join(q[0],q[1]),join(q[2],q[3])})));
+@@ -242,32 +253,65 @@
+     }
+     Route challenge(Hash& h,const Message& m,const Salt& salt,Stats& info)const{
+         auto a=join(join(join(A(MESSAGE),root),m),salt);
++#if FAST_NATIVE
++        for(u64 k=0;k<cap;k+=fast::W){
++            fast::Batch<sizeof(a)+4> trial;
++            for(unsigned j=0;j<fast::W;j++)trial[j]=join(a,be32(u32(k+j)));
++            auto y=fast::hashes<32>(h,trial);
++            for(unsigned j=0;j<fast::W;j++)if(y[j]<p.limit){
++                info.msg=u32(k+j);info.extra+=fast::W-1-j;return decode(y[j]);
++            }
++        }
++#else
+         for(u64 k=0;k<cap;k+=2){
+             auto y=h.pair<1,32>(join(bothof(a),Two<4>{be32(u32(k)),be32(u32(k+1))}));
+             for(int j=0;j<2;j++)if(y[j]<p.limit){
+                 info.msg=u32(k+j);info.extra+=1-j;return decode(y[j]);
+             }
+         }
++#endif
+         throw std::runtime_error("message trial cap");
+     }
+     Vec bind(Hash& h,u32 i,const Point& x,Stats& info)const{
+         auto a=join(A(WCODE,i),x);
+         Vec v(p.w.size());
++#if FAST_NATIVE
++        for(u64 k=0;k<cap;k+=fast::W){
++            fast::Batch<sizeof(a)+4> trial;
++            for(unsigned j=0;j<fast::W;j++)trial[j]=join(a,be32(u32(k+j)));
++            auto d=fast::hashes<32>(h,trial);
++            for(unsigned j=0;j<fast::W;j++)if(code(d[j],v)){
++                info.wots=u32(k+j);info.extra+=fast::W-1-j;return v;
++            }
++        }
++#else
+         for(u64 k=0;k<cap;k+=2){
+             auto d=h.pair<1,32>(join(bothof(a),Two<4>{be32(u32(k)),be32(u32(k+1))}));
+             for(int j=0;j<2;j++)if(code(d[j],v)){
+                 info.wots=u32(k+j);info.extra+=1-j;return v;
+             }
+         }
++#endif
+         throw std::runtime_error("one-time trial cap");
+     }
+     void wsign(Hash& h,u32 i,const Point& x,Nodes& points,Stats& info)const{
+         Vec digits=bind(h,i,x,info);
+         auto v=h.xof(width*p.w.size(),A(WSEEDS,i),seed);
++#if FAST_NATIVE
++        fast::Chains<32,width> batch;
++        unsigned off=points.size();points.resize(off+digits.size());
++        for(unsigned k=0;k<digits.size();k++){
++            auto& label=points[off+k];
++            label=norm(hf::read<width>(v.data()+k*width));
++            batch.add(A(WSTEP,i,0,k),label,0,p.w[k]-digits[k]);
++        }
++        batch.run(h);
++#else
+         for(unsigned k=0;k<digits.size();k++){
+             Point y=norm(hf::read<width>(v.data()+k*width));
+             points.push_back(chain(h,A(WSTEP,i,0,k),y,0,p.w[k]-digits[k]));
+         }
++#endif
+     }
+
+     struct Graph {
+@@ -331,6 +375,9 @@
+         }
+         g.now[first]=tree[1][0];g.now[first+1]=tree[1][1];
+     }
++#if FAST_NATIVE
++#include "graft-wide.inc"
++#endif
+     Point forest(Hash& h,const Route& route,Nodes& points,unsigned threads)const{
+         unsigned count=1u<<p.b;
+         std::vector<Graph> graphs(count);
+@@ -343,6 +390,15 @@
+         for(int j=p.r-1;j>=0;j--){
+             unsigned num=p.owners(j);
+             for(auto& g:graphs)g.now.resize(num);
++#if FAST_NATIVE
++            if(p.m()==p.L+1 && p.L<=5 && p.pos.size()==1 &&
++               p.pos[0]==p.L && num%fast::W==0){
++                jobs(count*(num/fast::W),threads,h,[&](Hash& q,unsigned job){
++                    unsigned first=job*fast::W;
++                    owner_batch(q,graphs[first/num],j,first%num,route,points);
++                });
++            }else
++#endif
+             jobs(count*(num/2),threads,h,[&](Hash& q,unsigned job){
+                 owner_pair(q,graphs[(job*2)/num],j,(job*2)%num,route,points);
+             });
+--- a/wallet-study/native/lean.cpp
++++ b/wallet-study/native/lean.cpp
+@@ -7,6 +7,9 @@
+ using namespace leanbench;
+
+ struct Runner:Benchmark {
++#if FAST_NATIVE
++#include "lean-wide.inc"
++#endif
+     Two<20> leaf2(Hash& g,int layer,u32 tree,u32 first)const{
+         Two<40*20> ends;
+         auto x=g.xof(40*20,P,address(layer,tree,5,first),S);
+@@ -36,10 +39,17 @@
+         cache.clear();surrogates.clear();cache.emplace_back(n);
+         constexpr unsigned block=128;
+         jobs(n/block,threads,g,[&](Hash& q,unsigned j) {
++#if FAST_NATIVE
++            for(unsigned i=j*block;i<(j+1)*block;i+=fast::W){
++                auto batch=leaf_batch(q,2,0,i);
++                std::copy(batch.begin(),batch.end(),cache[0].begin()+i);
++            }
++#else
+             for(unsigned i=j*block;i<(j+1)*block;i+=2){
+                 auto z=leaf2(q,2,0,i);
+                 cache[0][i]=z[0];cache[0][i+1]=z[1];
+             }
++#endif
+         });
+         for(int k=1;k<=height;k++){
+             n/=2;cache.emplace_back(n);
+@@ -88,41 +98,76 @@
+         U digits{};
+         auto block=join(join(P,address(lay,tree,7,j)),msg);
+         bool done=false;
++#if FAST_NATIVE
++        constexpr unsigned W=fast::W;
++        for(u64 c=0;c<(1ULL<<32) && !done;c+=W){
++            fast::Batch<66> trial;
++            for(unsigned j=0;j<W;j++)trial[j]=join(block,be32(c+j));
++            auto hh=fast::hashes<32>(g,trial);
++#else
++        constexpr unsigned W=2;
+         for(u64 c=0;c<(1ULL<<32) && !done;c+=2){
+             auto hh=g.pair<1,32>(join(bothof(block),Two<4>{be32(c),be32(c+1)}));
+-            for(unsigned r=0;r<2;r++){
++#endif
++            for(unsigned r=0;r<W;r++){
+                 int tot=0;
+                 for(int i=0;i<40;i++)tot+=(digits[i]=(hh[r][i/2]>>(i&1?0:4))&15);
+-                if(tot==375){extra+=1-r;append(sig,be32(c+r));done=true;break;}
++                if(tot==375){extra+=W-1-r;append(sig,be32(c+r));done=true;break;}
+             }
+         }
+         check(done,"WOTS+C cap");
+         auto priv=g.xof(40*20,P,address(lay,tree,5,j),S);
++#if FAST_NATIVE
++        fast::Chains<42,20> q;
++        std::array<L,40> x;
++        for(unsigned i=0;i<40;i++){
++            x[i]=hf::read<20>(priv.data()+20*i);
++            q.add(join(P,address(lay,tree,0,j,i)),x[i],0,digits[i]);
++        }
++        q.run(g);
++        for(auto& v:x)append(sig,v);
++#else
+         for(int i=0;i<40;i++){
+             auto x=hf::read<20>(priv.data()+20*i);
+             for(int k=0;k<digits[i];k++)x=g.h<20>(P,address(lay,tree,0,j,i,k),x);
+             append(sig,x);
+         }
++#endif
+     }
+     Vec sign_full(Hash& g,const U& msg,unsigned threads,unsigned& extra)const{
+         Vec sig;sig.reserve(length);
+         L R=g.h<20>(prf,P,framing,context,msg);B32 d{};
++#if FAST_NATIVE
++        d=randomizer(g,msg,R,extra);
++#else
+         for(u64 i=0;;i++){
+             check(i<(1ULL<<32),"randomizer cap");
+             d=g.h(R,P,root,framing,context,msg);
+             if((index(d)>>10)<(1u<<bits))break;
+             for(int k=19;k>=0;k--)if(++R[k])break;
+         }
++#endif
+         u32 idx=index(d);append(sig,R);
++#if FAST_NATIVE
++        L child=fors_wide(g,idx>>5,idx&31,d,sig,threads);
++#else
+         L child=fors_parallel(g,idx>>5,idx&31,d,sig,threads);
++#endif
+         for(int layer=0;layer<2;layer++){
+             u32 tree=idx>>5,k=idx%32;
+             sign_wots(g,layer,tree,k,child,sig,extra);
+             Tree x(32);
++#if FAST_NATIVE
++            jobs(32/fast::W,threads,g,[&](Hash& q,unsigned j){
++                auto batch=leaf_batch(q,layer,tree,j*fast::W);
++                std::copy(batch.begin(),batch.end(),x.begin()+j*fast::W);
++            });
++#else
+             jobs(16,threads,g,[&](Hash& q,unsigned pair_id){
+                 auto a=leaf2(q,layer,tree,pair_id*2);
+                 x[2*pair_id]=a[0];x[2*pair_id+1]=a[1];
+             });
++#endif
+             for(int z=1;z<=5;z++){
+                 append(sig,x[k^1]);k>>=1;
+                 if(z==5)x[0]=g.h<20>(P,address(layer,tree,2,0,z,0),x[0],x[1]);
+--- a/wallet-study/native/paired.cpp
++++ b/wallet-study/native/paired.cpp
+@@ -34,6 +34,14 @@
+     }
+     void run(Hash& g){
+         if(!n)return;
++#if FAST_NATIVE
++        fast::Chains<A,N> chains;
++        for(unsigned k=0;k<n;k++){
++            auto& x=list[k];chains.add(x.addr,*x.node,x.addr.back(),x.end);
++        }
++        chains.run(g);
++        return;
++#endif
+         unsigned i=0,j=1,k=2;
+         while(i<n&&j<n){
+             auto& a=list[i];auto& b=list[j];
+@@ -137,6 +145,33 @@
+         u32 idx=index(d),tree=idx>>5,leaf=idx&31;
+         Bytes<340> roots;
+         // Adjacent FORS trees have independent paths of the same depth.
++#if FAST_NATIVE
++        for(unsigned k=0;k<16;k+=fast::W){
++            fast::Batch<42> a;
++            fast::Batch<20> x,l,r;
++            u32 indices[fast::W];
++            for(unsigned j=0;j<fast::W;j++){
++                indices[j]=((k+j)<<10)+slot(d,k+j);
++                a[j]=join(P,address(0,tree,3,leaf,0,indices[j]));
++                x[j]=hf::read<20>(s+220*j);
++            }
++            auto val=fast::compress(fast::Header<42>::gather_from(a),fast::Node::load(x));
++            for(unsigned z=1;z<=10;z++){
++                val.store<20>(reinterpret_cast<byte*>(&x),20);
++                for(unsigned j=0;j<fast::W;j++){
++                    auto other=hf::read<20>(s+220*j+20*z);
++                    l[j]=(indices[j]&1)?other:x[j];r[j]=(indices[j]&1)?x[j]:other;
++                    indices[j]>>=1;
++                    a[j]=join(P,address(0,tree,3,leaf,z,indices[j]));
++                }
++                auto right=fast::Node::load(r);
++                val=fast::compress<42,true>(fast::Header<42>::gather_from(a),fast::Node::load(l),&right);
++            }
++            g.p+=11*fast::W;g.calls+=11*fast::W;
++            val.store<20>(roots.data()+20*k,20);
++            s+=220*fast::W;
++        }
++#else
+         for(int k=0;k<16;k+=2){
+             auto u=s;auto v=s+220;s+=440;
+             u32 i=(k<<10)+slot(d,k),j=((k+1)<<10)+slot(d,k+1);
+@@ -153,6 +188,7 @@
+             std::memcpy(roots.data()+20*k,x[0].data(),20);
+             std::memcpy(roots.data()+20*(k+1),x[1].data(),20);
+         }
++#endif
+         auto parent=[&](const Addr& a,const L& x,u32 j){
+             auto y=take();
+             return j&1?g.h<20>(P,a,y,x):g.h<20>(P,a,x,y);
